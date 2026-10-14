@@ -335,6 +335,7 @@ jobs:
       fail-fast: false
       matrix:
         machine:
+          - eliza-evk-emmc
           - glymur-crd
           - hawi-mtp
           - iq-615-evk
@@ -397,6 +398,12 @@ jobs:
             kernel:
                 type: rt-6.18
           # Exclude jobs from compile_stage2
+          - machine: eliza-evk-emmc
+            kernel:
+                type: 6.18
+          - machine: eliza-evk-emmc
+            kernel:
+                type: rt-6.18
           - machine: glymur-crd
             distro:
                 name: nodistro
