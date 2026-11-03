@@ -18,10 +18,10 @@ do_install:append() {
     # Workaround: the prebuilt camxlib-nord tarball still installs
     # libbitml_nsp_73na_skel.so under the legacy *-Embedded path.
     # Relocate it to the path fastrpc expects until the prebuilt is rebuilt.
-    install -d ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride/dsp/cdsp
-    mv ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp/libbitml_nsp_73na_skel.so \
-        ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride/dsp/cdsp/
-    rmdir ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp \
-          ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp \
-          ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded
+    install -d ${D}${HEXAGON_DSP_DIR}/nord/Qualcomm/SA8797P-Ride/dsp/cdsp
+    mv ${D}${HEXAGON_DSP_DIR}/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp/libbitml_nsp_73na_skel.so \
+        ${D}${HEXAGON_DSP_DIR}/nord/Qualcomm/SA8797P-Ride/dsp/cdsp/
+    rmdir ${D}${HEXAGON_DSP_DIR}/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp \
+          ${D}${HEXAGON_DSP_DIR}/nord/Qualcomm/SA8797P-Ride-Embedded/dsp \
+          ${D}${HEXAGON_DSP_DIR}/nord/Qualcomm/SA8797P-Ride-Embedded
 }
