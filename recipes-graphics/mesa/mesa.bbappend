@@ -8,6 +8,7 @@ SRC_URI:append:qcom = " \
     file://0001-freedreno-Increase-reg_size_vec4-for-A702.patch \
     file://0001-freedreno-Enable-A753-and-A735.patch \
     file://0001-freedreno-Add-chip-support-for-a722.patch \
+    file://0001-freedreno-Take-only-in-fence-as-a-hint-for-explicit-.patch \
 "
 
 # Enable freedreno driver
