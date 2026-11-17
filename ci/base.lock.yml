@@ -23,6 +23,6 @@ overrides:
         meta-dpdk:
             commit: 7b1d81a157636bc1c16707b5bc656a986dfd3e35
         meta-ai:
-            commit: ec488d7f302c0bccd4a903c0963e9794f4409592
+            commit: 5ef2c9520ce865a30b3cf618387c2655747f26c0
         meta-yocto:
             commit: 6ee74fbbe3a36dabb7f8f85ee10691eaf8aa3252
