@@ -9,6 +9,7 @@ PACKAGES = " \
     ${PN}-qcom-glymur-soc \
     ${PN}-qcom-hamoa-soc \
     ${PN}-qcom-hawi-soc \
+    ${PN}-qcom-maili-soc \
     ${PN}-qcom-nord-soc \
     ${PN}-qcom-purwa-soc \
     ${PN}-qcom-qcm2290-soc \
@@ -163,6 +164,19 @@ RRECOMMENDS:${PN}-qcom-hawi-soc += " \
     kernel-module-pmic-glink-altmode \
     kernel-module-pwrseq-qcom-wcn \
     kernel-module-videocc-hawi \
+"
+
+RRECOMMENDS:${PN}-qcom-maili-soc += " \
+    ${PN}-board-generic \
+    ${PN}-qcom-generic \
+    kernel-module-ath12k \
+    kernel-module-cambistmclkcc-kaanapali \
+    kernel-module-gpucc-hawi \
+    kernel-module-gxclkctl-kaanapali \
+    kernel-module-pmic-glink \
+    kernel-module-pmic-glink-altmode \
+    kernel-module-pwrseq-qcom-wcn \
+    kernel-module-videocc-maili \
 "
 
 RRECOMMENDS:${PN}-qcom-nord-soc += " \
