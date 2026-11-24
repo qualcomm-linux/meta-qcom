@@ -11,5 +11,5 @@ SRC_URI[camxtest.sha256sum] = "690e1e55d9fb64af042bbe583b28b838e2ab4b07d6581630f
 
 DEPENDS += "opencv4 userspace-resource-manager"
 
-CAMXLIB_SKEL_SOCS = "x1e80100"
+CAMXLIB_SKEL_SOCS = "x1e80100 glymur"
 require camxlib-skel.inc
