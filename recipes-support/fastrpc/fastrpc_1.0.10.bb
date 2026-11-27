@@ -7,11 +7,10 @@ LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=b67986b6880754696d418dbaa2cf51d1 \
                     file://inc/uthash.h;beginline=1;endline=23;md5=631f7c791a1dd4295cc46ca38c9c0540"
 DEPENDS = "libbsd libyaml"
 
-SRCREV = "89508eaeed55833bcb381fafa91e2224201f4ad7"
+SRCREV = "84e3eff90ab902b39ec07eb1b4a87d796b507fcc"
 SRC_URI = "\
     git://github.com/qualcomm/fastrpc.git;branch=main;protocol=https;tag=v${PV} \
     file://run-ptest \
-    file://0001-inc-add-SPDX-License-Identifier-to-uthash.h.patch \
 "
 
 inherit autotools systemd ptest pkgconfig useradd
