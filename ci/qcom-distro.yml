@@ -55,7 +55,6 @@ repos:
   meta-security:
     url: https://git.yoctoproject.org/meta-security
     layers:
-      .:
       meta-tpm:
 
 local_conf_header:
