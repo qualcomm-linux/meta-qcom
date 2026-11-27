@@ -5,6 +5,9 @@
 # SPDX-License-Identifier: MIT
 #
 
+# Qualcomm Linux baseline
+QLI_BASELINE ?= "main"
+
 QLI_MIRRORS_URI ?= "https://artifacts.codelinaro.org/artifactory/qli-ci/downloads/${QLI_BASELINE}"
 
 QLI_MIRRORS ?= " \

@@ -69,6 +69,7 @@ bitbake-layers add-layer "$REPO_DIR"
 # Configure for selftest
 cat >> conf/local.conf << EOF
 MACHINE = "${MACHINE:-rb3gen2-core-kit}"
+OE_FRAGMENTS += "qcom/qli-mirrors"
 EOF
 
 # Use shared sstate/download caches when available
