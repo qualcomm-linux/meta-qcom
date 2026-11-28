@@ -13,6 +13,7 @@ RRECOMMENDS:${PN}-firmware = " \
     ${@bb.utils.contains('DISTRO_FEATURES', 'bluetooth', 'linux-firmware-qca-wcn7850', '', d)} \
     linux-firmware-qcom-glymur-audio \
     linux-firmware-qcom-glymur-compute \
+    linux-firmware-qcom-glymur-soccp \
     linux-firmware-qcom-vpu \
 "
 
