@@ -127,7 +127,7 @@ jobs:
       LAVATOKEN: ${{ secrets.LAVATOKEN }}
     with:
       build_id: "${{ inputs.build_id }}"
-      devices: "nord-rrd"
+      devices: "nord-rrd,nord-rrd-open-fw"
       project_name: "meta-qcom"
       distro_name: "qcom-distro"
       distro_suffix: "_linux-qcom-7.3-es"
