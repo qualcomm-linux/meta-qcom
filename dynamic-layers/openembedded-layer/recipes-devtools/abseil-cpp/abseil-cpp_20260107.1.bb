@@ -56,3 +56,11 @@ BBCLASSEXTEND = "native nativesdk"
 
 # Add CVE_PRODUCT to match the NVD CPE product name
 CVE_PRODUCT = "abseil:common_libraries"
+
+# The layer priority would let this copy replace the meta-openembedded
+# abseil-cpp for every machine, so only use it where VERSION_abseil-cpp
+# asks for it
+python () {
+    if d.getVar('VERSION_abseil-cpp') != d.getVar('PV'):
+        raise bb.parse.SkipRecipe("only used when VERSION_abseil-cpp is %s" % d.getVar('PV'))
+}
