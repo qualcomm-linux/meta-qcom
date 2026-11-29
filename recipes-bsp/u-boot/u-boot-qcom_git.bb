@@ -40,6 +40,7 @@ SRC_URI += " \
     ${@bb.utils.contains('MACHINE_FEATURES', 'optee', 'file://tfa-optee.cfg', '', d)} \
     ${@bb.utils.contains('MACHINE_FEATURES', 'kvm', 'file://gunyah-exit.cfg', 'file://no-gunyah-exit.cfg', d)} \
     ${@bb.utils.contains('SPL_SIGN_ENABLE', '1', 'file://spl-fit-signature.cfg', '', d)} \
+    ${@bb.utils.contains('UBOOT_SIGN_ENABLE', '1', 'file://fit-signature.cfg', '', d)} \
 "
 
 python __anonymous() {
@@ -97,6 +98,11 @@ uboot_assemble_fitimage_helper:append() {
         else
             install -m 0644 spl/u-boot-spl.mbn u-boot-spl.mbn
         fi
+    elif [ "${UBOOT_SIGN_ENABLE}" = "1" ] && [ -e ${B}/${builddir}/${UBOOT_DTB_SIGNED} ]; then
+        # u-boot.mbn was made in do_compile, before uboot-sign added the
+        # public key to u-boot.dtb. Remake it with the signed DTB.
+        (unset LDFLAGS CFLAGS; oe_runmake -C ${S} O=${B}/${builddir} ${UBOOT_MAKE_OPTS} \
+            EXT_DTB=${B}/${builddir}/${UBOOT_DTB_SIGNED} u-boot.mbn)
     fi
 }
 
