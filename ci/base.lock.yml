@@ -5,7 +5,7 @@ overrides:
         oe-core:
             commit: 33a6bd6cc8a9a976902081642414bd67adc74879
         meta-lts-mixins:
-            commit: d0fd372d1da9cacca04585f7a1b088fdfb32b77e
+            commit: fcfc28dc7b71da5de548d1069a422a682afd2c1e
         meta-lts-mixins-connectivity:
             commit: 77a32a0dac7c29d4699e630599a841fe66b396e7
         bitbake:
