@@ -8,6 +8,8 @@ overrides:
             commit: 0861e6e5ba87923b9c20e2878c3920b969e3f556
         meta-arm:
             commit: 3aa2fc50b7573ef367d0bb356140727762279e0e
+        meta-linux-mainline:
+            commit: 97911d74822f93055be2730c459e1f89fd5374d4
         meta-openembedded:
             commit: e90cdc7fcbe3b874588188216cff03207a74f7be
         meta-virtualization:

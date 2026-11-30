@@ -97,6 +97,22 @@ This reuses the same `ci/<board>.yml` configurations that CI uses. See
 > [kas installation guide](https://kas.readthedocs.io/en/latest/userguide/getting-started.html#installation),
 > then use `kas build` in place of `kas-container build` in the steps above.
 
+### Building with the upstream (mainline) kernel
+
+meta-qcom can build the vanilla upstream kernel provided by the `linux-mainline`
+recipe from [meta-linux-mainline](https://github.com/betafive/meta-linux-mainline),
+which follows the release candidates and releases on Linus' tree. Add
+`ci/linux-mainline.yml` to the KAS configuration:
+
+```bash
+kas-container build meta-qcom/ci/qcom-armv8a.yml:meta-qcom/ci/linux-mainline.yml
+```
+
+For a non-KAS build, add the meta-linux-mainline layer to `BBLAYERS` and select
+the kernel in `local.conf` with `require conf/linux-mainline/mainline.inc`.
+When the layer is present, meta-qcom applies the same Qualcomm patches and
+kernel configuration fragments that it carries for `linux-yocto-dev`.
+
 For a manual build without KAS, refer to the [Yocto Project Quick Build](https://docs.yoctoproject.org/brief-yoctoprojectqs/index.html).
 
 ## Flash
