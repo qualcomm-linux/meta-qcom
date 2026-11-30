@@ -461,6 +461,14 @@ jobs:
                 type: additional
                 dirname: "_linux-yocto-dev"
                 yamlfile: ":ci/linux-yocto-dev.yml"
+          - machine: qcom-armv8a
+            distro:
+                name: qcom-distro
+                yamlfile: ':ci/qcom-distro.yml'
+            kernel:
+                type: additional
+                dirname: "_linux-mainline"
+                yamlfile: ":ci/linux-mainline.yml"
           - machine: iq-9075-evk
             distro:
                 name: qcom-distro
