@@ -343,6 +343,7 @@ jobs:
           - kaanapali-mtp
           - mahua-crd
           - nord-rrd
+          - nord-rrd-open-fw
           - qcm6490-idp
           - qcom-armv8a
           - qcs8300-ride-sx
@@ -413,6 +414,12 @@ jobs:
             kernel:
                 type: 6.18
           - machine: nord-rrd
+            kernel:
+                type: rt-6.18
+          - machine: nord-rrd-open-fw
+            kernel:
+                type: 6.18
+          - machine: nord-rrd-open-fw
             kernel:
                 type: rt-6.18
           - machine: qcom-armv8a
@@ -553,14 +560,6 @@ jobs:
                 type: kernel-fit
                 dirname: "_kernel-fit"
                 yamlfile: ":ci/kernel-fit-image.yml"
-          - machine: nord-rrd-open-fw
-            distro:
-                name: qcom-distro
-                yamlfile: ':ci/qcom-distro.yml'
-            kernel:
-                type: default
-                dirname: ""
-                yamlfile: ""
           - machine: rb3gen2-core-kit
             distro:
                 name: nodistro
@@ -595,8 +594,50 @@ jobs:
                 yamlfile: ":ci/linux-qcom-6.18.yml:ci/u-boot-qcom.yml:ci/kernel-fit-image.yml"
           - machine: nord-rrd
             distro:
+                name: nodistro
+                yamlfile: ""
+            kernel:
+                type: 7.3-es
+                dirname: "_linux-qcom-7.3-es"
+                yamlfile: ":ci/linux-qcom-7.3-es.yml"
+          - machine: nord-rrd
+            distro:
                 name: qcom-distro
                 yamlfile: ':ci/qcom-distro.yml'
+            kernel:
+                type: 7.3-es
+                dirname: "_linux-qcom-7.3-es"
+                yamlfile: ":ci/linux-qcom-7.3-es.yml"
+          - machine: nord-rrd
+            distro:
+                name: qcom-distro-catchall
+                yamlfile: ':ci/qcom-distro-catchall.yml'
+            kernel:
+                type: 7.3-es
+                dirname: "_linux-qcom-7.3-es"
+                yamlfile: ":ci/linux-qcom-7.3-es.yml"
+          - machine: nord-rrd
+            distro:
+                name: debug
+                yamlfile: ':ci/qcom-distro-catchall.yml:ci/debug.yml:ci/nospdx.yml'
+                profile: extended
+            kernel:
+                type: 7.3-es
+                dirname: "_linux-qcom-7.3-es"
+                yamlfile: ":ci/linux-qcom-7.3-es.yml"
+          - machine: nord-rrd
+            distro:
+                name: performance
+                yamlfile: ':ci/qcom-distro-catchall.yml:ci/performance.yml:ci/nospdx.yml'
+                profile: full
+            kernel:
+                type: 7.3-es
+                dirname: "_linux-qcom-7.3-es"
+                yamlfile: ":ci/linux-qcom-7.3-es.yml"
+          - machine: nord-rrd-open-fw
+            distro:
+                name: nodistro
+                yamlfile: ""
             kernel:
                 type: 7.3-es
                 dirname: "_linux-qcom-7.3-es"
@@ -605,6 +646,32 @@ jobs:
             distro:
                 name: qcom-distro
                 yamlfile: ':ci/qcom-distro.yml'
+            kernel:
+                type: 7.3-es
+                dirname: "_linux-qcom-7.3-es"
+                yamlfile: ":ci/linux-qcom-7.3-es.yml"
+          - machine: nord-rrd-open-fw
+            distro:
+                name: qcom-distro-catchall
+                yamlfile: ':ci/qcom-distro-catchall.yml'
+            kernel:
+                type: 7.3-es
+                dirname: "_linux-qcom-7.3-es"
+                yamlfile: ":ci/linux-qcom-7.3-es.yml"
+          - machine: nord-rrd-open-fw
+            distro:
+                name: debug
+                yamlfile: ':ci/qcom-distro-catchall.yml:ci/debug.yml:ci/nospdx.yml'
+                profile: extended
+            kernel:
+                type: 7.3-es
+                dirname: "_linux-qcom-7.3-es"
+                yamlfile: ":ci/linux-qcom-7.3-es.yml"
+          - machine: nord-rrd-open-fw
+            distro:
+                name: performance
+                yamlfile: ':ci/qcom-distro-catchall.yml:ci/performance.yml:ci/nospdx.yml'
+                profile: full
             kernel:
                 type: 7.3-es
                 dirname: "_linux-qcom-7.3-es"
