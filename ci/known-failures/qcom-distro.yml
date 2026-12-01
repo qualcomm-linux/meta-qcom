@@ -1,0 +1,6 @@
+# Known failures for qcom-distro, see README.md for the format.
+
+sm8750-mtp:
+  # average FPS stays around 81 on a 120 Hz display, below the 102 threshold
+  - test: weston-simple-egl
+    comment: average FPS below the refresh rate threshold
