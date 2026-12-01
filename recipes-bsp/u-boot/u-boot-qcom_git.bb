@@ -27,10 +27,10 @@ QCOM_UBOOT_SPL_FIT_FILES = "${@' '.join(filter(None, (d.getVarFlag('UBOOT_FIT_LO
 
 COMPATIBLE_MACHINE:aarch64 = "(qcom)"
 
-PV = "2026.10+git"
+PV = "2026.10+2027.01-rc3+git"
 
-SRC_TAG = "tag=qcom-next-v2026.10-20261115"
-SRCREV_uboot = "331595c5af3baf383c482b24538ce2a717be5e49"
+SRC_TAG = "tag=qcom-next-v2027.01-rc3-20261128"
+SRCREV_uboot = "84f911ae2cd6841a39828916ede8660380d398f7"
 
 SRC_URI = "git://github.com/qualcomm-linux/u-boot.git;protocol=https;name=uboot;nobranch=1;${SRC_TAG}"
 SRC_URI += " \

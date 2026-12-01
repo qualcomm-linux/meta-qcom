@@ -10,7 +10,7 @@ UBOOT_INITIAL_ENV = ""
 
 # Don't forget to add config to qcom-armv8a.conf when adding it here
 UBOOT_CONFIG[iq-615-evk] = "qcom_qcs615_defconfig"
-UBOOT_CONFIG[iq-8275-evk] = "qcom_qcs8300_defconfig"
+UBOOT_CONFIG[iq-8275-evk] = "qcom_monaco_defconfig"
 UBOOT_CONFIG[iq-9075-evk] = "qcom_lemans_defconfig"
 UBOOT_CONFIG[iq-9075-evk-spl] = "qcom_lemans_spl_defconfig"
 UBOOT_CONFIG[nord-spl] = "qcom_nord_ride_spl_defconfig"
