@@ -8,7 +8,7 @@ DEPENDS += "dtc-native"
 
 SRC_URI = "git://github.com/qualcomm-linux/qcom-dtb-metadata.git;branch=main;protocol=https;tag=v${PV}"
 
-SRCREV = "d0f9554010fd67e1e69596110ca7fef41ae6cb0c"
+SRCREV = "5b42a7a9d001a4d326e12caa4b6a73acbba0358e"
 
 INHIBIT_DEFAULT_DEPS = "1"
 
