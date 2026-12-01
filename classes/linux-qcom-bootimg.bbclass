@@ -43,7 +43,7 @@ python do_qcom_img_deploy() {
     if d.getVar('INITRAMFS_IMAGE') != '':
         initrd_image_name = d.getVar("INITRAMFS_IMAGE_NAME")
         baseinitrd = os.path.join(d.getVar("DEPLOY_DIR_IMAGE"), initrd_image_name)
-        for img in (".cpio.gz", ".cpio.lz4", ".cpio.lzo", ".cpio.lzma", ".cpio.xz", ".cpio"):
+        for img in (".cpio.gz", ".cpio.lz4", ".cpio.lzo", ".cpio.lzma", ".cpio.xz", ".cpio.zst", ".cpio"):
             if os.path.exists(baseinitrd + img):
                 initrd = baseinitrd + img
                 break
