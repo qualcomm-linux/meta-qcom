@@ -13,15 +13,13 @@ DEPENDS += "${@bb.utils.contains('QCOM_UBOOT_SPL_FIT', '1', '${QCOM_UBOOT_SPL_FI
 
 COMPATIBLE_MACHINE:aarch64 = "(qcom)"
 
-PV = "2026.10+git"
+PV = "2026.10+2027.01-rc3+git"
 
-# tag: qcom-next-v2026.10-20261106
-SRCREV = "0766fef311064ef58a78282fd92c1eed74aa494b"
-SRCBRANCH = "nobranch=1"
+SRC_TAG = "tag=qcom-next-v2027.01-rc3-20261128"
+SRCREV_uboot = "84f911ae2cd6841a39828916ede8660380d398f7"
 
-SRC_URI = "git://github.com/qualcomm-linux/u-boot.git;${SRCBRANCH};protocol=https;name=uboot"
+SRC_URI = "git://github.com/qualcomm-linux/u-boot.git;protocol=https;name=uboot;nobranch=1;${SRC_TAG}"
 SRC_URI += " \
-    file://0002-configs-qcom-re-enable-the-SoC-clock-drivers-in-SPL.patch \
     file://disable-eficapsule-tool.cfg \
     file://efi-rt-volatile-store.cfg \
     ${@bb.utils.contains('MACHINE_FEATURES', 'optee', 'file://tfa-optee.cfg', '', d)} \
