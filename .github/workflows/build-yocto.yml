@@ -353,6 +353,7 @@ jobs:
           - rb1-core-kit
           - rb3gen2-core-kit
           - shikra-evk
+          - shikra-evk-open-fw
           - sm8750-mtp
         distro:
           - name: nodistro
