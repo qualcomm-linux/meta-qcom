@@ -20,6 +20,9 @@ repos:
       rsyslog-journal-forward:
         repo: meta-qcom
         path: patches/meta-oe/0001-rsyslog-enable-journal-forwarding-to-syslog.socket.patch
+      php-xxhash-og-fix:
+        repo: meta-qcom
+        path: patches/meta-oe/0002-php-fix-build-of-the-bundled-xxHash-with-Og.patch
     layers:
       meta-filesystems:
       meta-gnome:
