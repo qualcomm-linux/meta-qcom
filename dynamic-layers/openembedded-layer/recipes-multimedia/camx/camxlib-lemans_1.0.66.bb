@@ -10,7 +10,7 @@ SRC_URI[camxcommon.sha256sum] = "cef3e0fb2c03547dd42a5999829eda0dd7e470e59a5fa72
 SRC_URI[camxtest.sha256sum] = "69faab4260b4d214e0e52f01c808276cdfbec83eac1a059ba7b7c27b3a4d8248"
 
 DEPENDS += " \
-    opencv \
+    opencv4 \
     userspace-resource-manager \
     ${@bb.utils.contains('DISTRO_FEATURES', 'opencl', 'virtual/libopencl1', '', d)} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'opengl', 'virtual/egl virtual/libgles2', '', d)} \

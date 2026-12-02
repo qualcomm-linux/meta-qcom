@@ -13,13 +13,13 @@ repos:
   meta-qcom-distro:
     url: https://github.com/qualcomm-linux/meta-qcom-distro
     branch: main
+    patches:
+      refpolicy-upstreamed:
+        repo: meta-qcom
+        path: patches/meta-qcom-distro/0001-refpolicy-targeted-drop-patches-merged-upstream.patch
 
   meta-openembedded:
     url: https://github.com/openembedded/meta-openembedded
-    patches:
-      rsyslog-journal-forward:
-        repo: meta-qcom
-        path: patches/meta-oe/0001-rsyslog-enable-journal-forwarding-to-syslog.socket.patch
     layers:
       meta-filesystems:
       meta-gnome:

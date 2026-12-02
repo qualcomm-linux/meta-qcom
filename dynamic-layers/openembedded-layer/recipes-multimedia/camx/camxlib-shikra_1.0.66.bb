@@ -10,7 +10,7 @@ SRC_URI[camxcommon.sha256sum] = "15ace725cf7239071e211099b58ce5ac3a936f07e6c7279
 SRC_URI[camxtest.sha256sum] = "c0039cc06d5e79b5973537a8b31d3cf05324bbb3ba871188d92c5318834f09a7"
 
 DEPENDS += " \
-    opencv \
+    opencv4 \
     sensinghub \
     userspace-resource-manager \
     ${@bb.utils.contains('DISTRO_FEATURES', 'opencl', 'virtual/libopencl1', '', d)} \

@@ -46,10 +46,10 @@ Upstream-Status: Submitted [https://gitlab.com/gpsd/gpsd/-/merge_requests/139]
  create mode 100644 include/driver_pds.h
 
 diff --git a/SConscript b/SConscript
-index 28105fa7b..f5689da1c 100644
+index 85560b8..b15e2d6 100644
 --- a/SConscript
 +++ b/SConscript
-@@ -336,6 +336,8 @@ boolopts = (
+@@ -364,6 +364,8 @@ boolopts = (
      ("tnt",           True,  "True North Technologies support"),
      ("tripmate",      True,  "DeLorme TripMate support"),
      ("tsip",          True,  "Trimble TSIP support"),
@@ -58,7 +58,7 @@ index 28105fa7b..f5689da1c 100644
      # Non-GPS protocols
      ("aivdm",         True,  "AIVDM support"),
      ("gpsclock",      True,  "Furuno GPSClock support"),
-@@ -1256,6 +1258,14 @@ if not cleaning and not helping:
+@@ -1284,6 +1286,14 @@ if not cleaning and not helping:
          announce("You do not have kernel CANbus available.")
          config.env["nmea2000"] = False
  
@@ -73,7 +73,7 @@ index 28105fa7b..f5689da1c 100644
      # check for C11 or better, and __STDC__NO_ATOMICS__ is not defined
      # before looking for stdatomic.h
      if ((config.CheckC11() and
-@@ -1829,6 +1839,7 @@ libgpsd_sources = [
+@@ -1861,6 +1871,7 @@ libgpsd_sources = [
      "drivers/driver_nmea0183.c",
      "drivers/driver_nmea2000.c",
      "drivers/driver_oncore.c",
@@ -83,7 +83,7 @@ index 28105fa7b..f5689da1c 100644
      "drivers/drivers.c",
 diff --git a/drivers/driver_pds.c b/drivers/driver_pds.c
 new file mode 100644
-index 000000000..ddddd1c82
+index 0000000..438b76b
 --- /dev/null
 +++ b/drivers/driver_pds.c
 @@ -0,0 +1,407 @@
@@ -495,10 +495,10 @@ index 000000000..ddddd1c82
 +
 +#endif /* of defined(PDS_ENABLE) */
 diff --git a/drivers/drivers.c b/drivers/drivers.c
-index ecf5140e7..a1e85d307 100644
+index 75d49c4..606bc3d 100644
 --- a/drivers/drivers.c
 +++ b/drivers/drivers.c
-@@ -1698,6 +1698,7 @@ extern const struct gps_type_t driver_italk;
+@@ -1764,6 +1764,7 @@ extern const struct gps_type_t driver_italk;
  extern const struct gps_type_t driver_navcom;
  extern const struct gps_type_t driver_nmea2000;
  extern const struct gps_type_t driver_oncore;
@@ -506,8 +506,8 @@ index ecf5140e7..a1e85d307 100644
  extern const struct gps_type_t driver_sirf;
  extern const struct gps_type_t driver_skytraq;
  extern const struct gps_type_t driver_superstar2;
-@@ -1786,6 +1787,10 @@ static const struct gps_type_t *gpsd_driver_array[] = {
-     &driver_nmea2000,
+@@ -1853,6 +1854,10 @@ static const struct gps_type_t *gpsd_driver_array[] = {
+         &driver_nmea2000,
  #endif  // NMEA2000_ENABLE
  
 +#ifdef PDS_ENABLE
@@ -518,10 +518,10 @@ index ecf5140e7..a1e85d307 100644
      &driver_rtcm104v3,
  #ifdef GARMINTXT_ENABLE
 diff --git a/gpsd/libgpsd_core.c b/gpsd/libgpsd_core.c
-index f328648f7..abc385867 100644
+index 62340b8..5788d83 100644
 --- a/gpsd/libgpsd_core.c
 +++ b/gpsd/libgpsd_core.c
-@@ -39,6 +39,9 @@
+@@ -38,6 +38,9 @@
  #if defined(NMEA2000_ENABLE)
      #include "../include/driver_nmea2000.h"
  #endif  // defined(NMEA2000_ENABLE)
@@ -531,7 +531,7 @@ index f328648f7..abc385867 100644
  
  // pass low-level data to devices straight through
  ssize_t gpsd_write(struct gps_device_t *session,
-@@ -380,6 +383,11 @@ void gpsd_deactivate(struct gps_device_t *session)
+@@ -385,6 +388,11 @@ void gpsd_deactivate(struct gps_device_t *session)
          (void)nmea2000_close(session);
      } else
  #endif  // NMEA2000_ENABLE
@@ -543,7 +543,7 @@ index f328648f7..abc385867 100644
      {
          // could be serial, udp://, tcp://, etc.
          gpsd_close(session);
-@@ -682,6 +690,11 @@ int gpsd_open(struct gps_device_t *session)
+@@ -727,6 +735,11 @@ int gpsd_open(struct gps_device_t *session)
  #endif  // defined(NMEA2000_ENABLE)
      /* fall through to plain serial open.
       * could be a naked /dev/ppsX */
@@ -555,7 +555,7 @@ index f328648f7..abc385867 100644
      return gpsd_serial_open(session);
  }
  
-@@ -729,7 +742,8 @@ int gpsd_activate(struct gps_device_t *session, const int mode)
+@@ -774,7 +787,8 @@ int gpsd_activate(struct gps_device_t *session, const int mode)
  
      // if it's a sensor, it must be probed
      if ((SERVICE_SENSOR == session->servicetype) &&
@@ -567,7 +567,7 @@ index f328648f7..abc385867 100644
          for (dp = gpsd_drivers; *dp; dp++) {
 diff --git a/include/driver_pds.h b/include/driver_pds.h
 new file mode 100644
-index 000000000..3b373743d
+index 0000000..3b37374
 --- /dev/null
 +++ b/include/driver_pds.h
 @@ -0,0 +1,20 @@
@@ -592,10 +592,10 @@ index 000000000..3b373743d
 +#endif /* of defined(PDS_ENABLE) */
 +#endif /* of ifndef _DRIVER_PDS_H_ */
 diff --git a/include/gpsd.h b/include/gpsd.h
-index fb8e63586..e85e0c37d 100644
+index 926db6c..4a00b07 100644
 --- a/include/gpsd.h
 +++ b/include/gpsd.h
-@@ -489,6 +489,7 @@ typedef enum {SOURCE_UNKNOWN,
+@@ -509,6 +509,7 @@ typedef enum {SOURCE_UNKNOWN,
                SOURCE_USB,       // potential GPS source, discoverable
                SOURCE_BLUETOOTH, // potential GPS source, discoverable
                SOURCE_CAN,       // potential GPS source, fixed CAN format
@@ -603,7 +603,7 @@ index fb8e63586..e85e0c37d 100644
                SOURCE_PTY,       // PTY: we don't require exclusive access
                SOURCE_TCP,       // TCP/IP stream: case detected but not used
                SOURCE_UDP,       // UDP stream: case detected but not used
-@@ -857,6 +858,14 @@ struct gps_device_t {
+@@ -915,6 +916,14 @@ struct gps_device_t {
              char ais_channel;
          } aivdm;
  #endif  // AIVDM_ENABLE
@@ -619,7 +619,7 @@ index fb8e63586..e85e0c37d 100644
  
      /*
 diff --git a/man/gpsd.adoc b/man/gpsd.adoc
-index a5fbb4e8c..12376a5d1 100644
+index a5fbb4e..12376a5 100644
 --- a/man/gpsd.adoc
 +++ b/man/gpsd.adoc
 @@ -242,6 +242,14 @@ NMEA2000 CAN data::
@@ -637,6 +637,7 @@ index a5fbb4e8c..12376a5d1 100644
  
  (The "ais:://" source type supported in some older versions of the
  daemon has been retired in favor of the more general "tcp://".)
+
 -- 
 2.47.3
 
