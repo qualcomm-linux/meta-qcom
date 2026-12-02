@@ -24,6 +24,11 @@ XSERVER ?= " \
 
 PREFERRED_PROVIDER_virtual/kernel ??= "linux-yocto"
 
+# optee-client and optee-test must match the OP-TEE OS release (see
+# optee-os-qcom.inc) or the ABI and xtest break.
+PREFERRED_VERSION_optee-client ?= "4.11.%"
+PREFERRED_VERSION_optee-test ?= "4.11.%"
+
 VIRTUAL-RUNTIME_qcom-capsule-firmware ?= ""
 MACHINE_EXTRA_RRECOMMENDS += "${VIRTUAL-RUNTIME_qcom-capsule-firmware}"
 

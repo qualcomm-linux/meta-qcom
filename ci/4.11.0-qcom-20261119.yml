@@ -1,0 +1,12 @@
+header:
+  version: 14
+
+# Select OP-TEE OS from qcom-next tag qcom-next-4.11-20261119, which is also the
+# default. optee-client and optee-test are pinned to the same release. To select
+# another release, copy this file and change the tag, commit and versions.
+local_conf_header:
+  opteeversion: |
+    OPTEE_QCOM_TAGS = "qcom-next-4.11-20261119"
+    OPTEE_QCOM_REVS = "e7510c9199ebbb8d2949204f57c0f8103f688129"
+    PREFERRED_VERSION_optee-client = "4.11.%"
+    PREFERRED_VERSION_optee-test = "4.11.%"

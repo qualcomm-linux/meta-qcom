@@ -2,11 +2,18 @@ require recipes-security/optee/optee-os.inc
 
 DEPENDS += "dtc-native"
 
-PV = "4.11.0-qcom-20261119+git"
+# Upstream OP-TEE has no long-term releases, so the release is the qcom-next
+# commit chosen as the cut-off, pinned by tag and commit. These are the defaults;
+# ci/<version>.0-qcom-<date>.yml overrides them to select another release.
+# PV is <version>+g<commit>, with the version taken from the tag.
+OPTEE_QCOM_TAGS ?= "qcom-next-4.11-20261119"
+OPTEE_QCOM_REVS ?= "e7510c9199ebbb8d2949204f57c0f8103f688129"
 
-SRC_TAG = "tag=qcom-next-4.11-20261119"
+PV = "${@d.getVar('OPTEE_QCOM_TAGS').split('-')[2]}+g${@d.getVar('OPTEE_QCOM_REVS')[:12]}"
+SRC_TAG = "tag=${OPTEE_QCOM_TAGS}"
+
 SRC_URI = "git://github.com/qualcomm-linux/optee_os.git;protocol=https;name=optee;nobranch=1;${SRC_TAG}"
-SRCREV_optee = "e7510c9199ebbb8d2949204f57c0f8103f688129"
+SRCREV_optee = "${OPTEE_QCOM_REVS}"
 
 # Enable PKCS#11 TA as part of the OP-TEE build
 EXTRA_OEMAKE:append = " CFG_PKCS11_TA=y"
