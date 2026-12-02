@@ -12,13 +12,18 @@ SRC_URI[camxtest.sha256sum] = "9420528ee30d1177855311df26cc349b015355cf1ecdb613d
 DEPENDS += "opencv userspace-resource-manager"
 
 do_install:append() {
+    # copy Deep Learning based binary
+    cp -r ${S}/usr/share/camx ${D}${datadir}
     # copy skel file
     install -d ${D}${datadir}/qcom
     cp -r ${S}/usr/share/qcom/nord ${D}${datadir}/qcom/
 }
 PACKAGE_BEFORE_PN += "${PN}-skel"
 RDEPENDS:${PN} += "${PN}-skel"
-FILES:${PN}-skel = "${datadir}/qcom"
+FILES:${PN}-skel = "\
+    ${datadir}/camx \
+    ${datadir}/qcom \
+"
 # - skel binaries/library are not AArch64 (arch mismatch)      (arch)
 # - Files are installed under /usr/share (non-libdir path) (libdir)
 # Skipping QA checks:'ldflags' because:
