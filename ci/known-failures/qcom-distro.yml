@@ -1,6 +1,14 @@
 # Known failures for qcom-distro, see README.md for the format.
 
+shikra-iqs-evk:
+  # fastrpc-healthcheck finds no build ID in the Coral-built 00131 CDSP images
+  - test: fastrpc_test_cdsp
+    comment: https://github.com/qualcomm/fastrpc/pull/430
+
 sm8750-mtp:
   # average FPS stays around 81 on a 120 Hz display, below the 102 threshold
   - test: weston-simple-egl
     comment: average FPS below the refresh rate threshold
+  # fastrpc-healthcheck finds no build ID in the Coral-built 00080 LPAIDSP images
+  - test: fastrpc_test_adsp
+    comment: https://github.com/qualcomm/fastrpc/pull/430
