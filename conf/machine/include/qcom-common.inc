@@ -27,6 +27,8 @@ PREFERRED_PROVIDER_virtual/kernel ??= "linux-yocto"
 VIRTUAL-RUNTIME_qcom-capsule-firmware ?= ""
 MACHINE_EXTRA_RRECOMMENDS += "${VIRTUAL-RUNTIME_qcom-capsule-firmware}"
 
+QCOM_CAMXLIB_PACKAGE ?= "camxlib-lemans camxlib-nord camxlib-hamoa camxlib-shikra camxlib-talos"
+
 # Device Trees specific to linux-qcom family of kernels
 LINUX_QCOM_KERNEL_DEVICETREE ??= ""
 KERNEL_DEVICETREE:append:pn-linux-qcom = " ${LINUX_QCOM_KERNEL_DEVICETREE}"
