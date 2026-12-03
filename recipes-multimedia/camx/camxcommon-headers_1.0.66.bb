@@ -7,7 +7,7 @@ LIC_FILES_CHKSUM = "file://usr/share/doc/${BPN}/LICENSE.QCOM-2.txt;md5=165287851
 
 PBT_BUILD_DATE = "261127"
 PBT_BRANCH = "master"
-SRC_URI = "https://qartifactory-edge.qualcomm.com/artifactory/qsc_releases/software/chip/component/camx.qclinux.0.0/${PBT_BUILD_DATE}/prebuilt_yocto_${PBT_BRANCH}/${BPN}_${PV}_armv8-2a.tar.gz"
+SRC_URI = "https://softwarecenter.qualcomm.com/nexus/generic/software/chip/component/camx.qclinux.0.0/${PBT_BUILD_DATE}/prebuilt_yocto_${PBT_BRANCH}/${BPN}_${PV}_armv8-2a.tar.gz"
 SRC_URI[sha256sum] = "e21f0bdbc1b4edbdd15d605f63374bd0104b4d752c3b23e78e9c4455957a5805"
 
 S = "${UNPACKDIR}"
