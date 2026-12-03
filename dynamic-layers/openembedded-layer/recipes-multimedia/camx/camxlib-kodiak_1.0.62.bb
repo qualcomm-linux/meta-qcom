@@ -8,7 +8,7 @@ LICENSE = "LICENSE.qcom-2"
 LIC_FILES_CHKSUM = "file://usr/share/doc/${BPN}/LICENSE.QCOM-2.txt;md5=165287851294f2fb8ac8cbc5e24b02b0 \
                     file://usr/share/doc/${BPN}/NOTICE;md5=04facc2e07e3d41171a931477be0c690"
 
-PBT_BUILD_DATE = "261113"
+PBT_BUILD_DATE = "261127"
 PBT_BRANCH = "wrynose"
 SRC_URI = " \
    https://qartifactory-edge.qualcomm.com/artifactory/qsc_releases/software/chip/component/camx.qclinux.0.0/${PBT_BUILD_DATE}/prebuilt_yocto_${PBT_BRANCH}/${BPN}_${PV}_armv8-2a.tar.gz;downloadfilename=${PBT_BRANCH}-${BPN}_${PV}_armv8-2a.tar.gz;name=camxlib \
@@ -16,10 +16,10 @@ SRC_URI = " \
    https://qartifactory-edge.qualcomm.com/artifactory/qsc_releases/software/chip/component/camx.qclinux.0.0/${PBT_BUILD_DATE}/prebuilt_yocto_${PBT_BRANCH}/chicdk-kodiak_${PV}_armv8-2a.tar.gz;downloadfilename=${PBT_BRANCH}-chicdk-kodiak_${PV}_armv8-2a.tar.gz;name=chicdk \
    https://qartifactory-edge.qualcomm.com/artifactory/qsc_releases/software/chip/component/camx.qclinux.0.0/${PBT_BUILD_DATE}/prebuilt_yocto_${PBT_BRANCH}/camxtest-kodiak_${PV}_armv8-2a.tar.gz;downloadfilename=${PBT_BRANCH}-camxtest-kodiak_${PV}_armv8-2a.tar.gz;name=camxtest \
    "
-SRC_URI[camxlib.sha256sum] = "63603bd6ea9202f0aa43a9048d8ef0f4f9a12e6945db7fc8fb9460a7b37fb0c0"
-SRC_URI[camx.sha256sum] = "4620d4b9a174d11d0ecff1c85813191f59d78e94468ba90e8903c4bee0cc1fd9"
-SRC_URI[chicdk.sha256sum] = "f46df9c6d2fab11442ab8690141408c6d51b479f3db96e2882473538407084a0"
-SRC_URI[camxtest.sha256sum] = "045f96ca8fa0301c58e295fc050cac1324cdf8af53210f6164a81ced709cee56"
+SRC_URI[camxlib.sha256sum] = "1be2f4183d4790d99b6c5abc883400fa1e682db043a13e24b74cb0ef17a7733e"
+SRC_URI[camx.sha256sum] = "d68886d91705869597dfb48f1124ea8e72ff6d2466bf79802daf8749f12fa4ec"
+SRC_URI[chicdk.sha256sum] = "8c17c9c65ab72b17193fa3c5532b8701896478c3d4a8b57981183770452b4aca"
+SRC_URI[camxtest.sha256sum] = "512a67bc8293c61ff661f9f941ba1e70ecad3fb6a6424e6eaa8e04ff5492a7e4"
 
 S = "${UNPACKDIR}"
 

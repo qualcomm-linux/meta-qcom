@@ -1,13 +1,13 @@
 PLATFORM = "shikra"
-PBT_BUILD_DATE = "261113"
+PBT_BUILD_DATE = "261127"
 
 require common.inc
 
-SRC_URI[camxlib.sha256sum] = "3f3cf746b98ec150e2f597e38fd0cc2c2fc05e3d5a3834f5dc82a0009da2664a"
-SRC_URI[camx.sha256sum] = "08f8b83c980c281809ee9477ea522687e5d916eccba58e8cbe34d594d15c5d35"
-SRC_URI[chicdk.sha256sum] = "4afe11187a1182d6ca07b793695ded3c4f42814aff65060ec5653c2b2851ab54"
-SRC_URI[camxcommon.sha256sum] = "4bde76a5c5aa424f87e236f14ad125057199fd28f583ad47c9c1afae6c0ae937"
-SRC_URI[camxtest.sha256sum] = "b62c77e889a0a9f5c83fc893965a5544a73a395fcd3a466494cedca245119d5d"
+SRC_URI[camxlib.sha256sum] = "a7d926cf92d96955b13f5fe0cf643d67419bf08d37fa699febef601e8ffc3e14"
+SRC_URI[camx.sha256sum] = "8c016e93072b605ffd5bb5f8b302d87dc2c46928547d910a41a77f4c880b7523"
+SRC_URI[chicdk.sha256sum] = "113d1be3dafa3d68952c60dcbf1cbfbee25ec499cd231349d44c4c48d55396af"
+SRC_URI[camxcommon.sha256sum] = "dd2494a65ebb8c23413619805f2eeb23792e728ac12dcd5349ecd89705f7cc16"
+SRC_URI[camxtest.sha256sum] = "c63e2c99102728834d458e6978f7d1b8d0b33775a71d090176e0b134b8776c2a"
 
 DEPENDS += " \
     opencv \
