@@ -70,7 +70,13 @@ RDEPENDS:${PN} += " \
 "
 
 # Add camx libraries as runtime deps since they are dlopened
-RDEPENDS:${PN}-server-lib += "camxlib-lemans"
+RDEPENDS:${PN}-server-lib += " \
+    camxlib-lemans \
+    camxlib-nord \
+    camxlib-hamoa \
+    camxlib-shikra \
+    camxlib-talos \
+"
 RDEPENDS:${PN}-server-lib-kodiak += "camxlib-kodiak"
 
 # Preserve ${PN} naming to avoid ambiguity in package identification.
