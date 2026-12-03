@@ -31,6 +31,10 @@ QCOM_PARTITION_FILES_SUBDIR_SPINOR ??= ""
 
 QCOM_PARTITION_CONF ?= "qcom-partition-conf"
 
+# QUP SE firmware, relative to the firmware directory, flashed to the qupfw
+# partitions as qupv3fw.elf. Taken from what linux-firmware deploys.
+QCOM_QUP_FIRMWARE ??= ""
+
 # Programmer the bundle is flashed with.
 QCOM_FLASH_PROGRAMMER ?= "prog_firehose_ddr.elf"
 
@@ -53,6 +57,7 @@ do_image_qcomflash[depends] += "${@ ['', '${QCOM_PARTITION_CONF}:do_deploy'][d.g
                                 ${@ ['', '${QCOM_BOOT_FIRMWARE}:do_deploy'][d.getVar('QCOM_BOOT_FIRMWARE') != '']} \
                                 ${@ ['', '${QCOM_CDT_FIRMWARE}:do_deploy'][d.getVar('QCOM_CDT_FIRMWARE') != '']} \
                                 ${@ ['', '${QCOM_CAPSULE_FIRMWARE}:do_deploy'][d.getVar('QCOM_CAPSULE_FIRMWARE') != '']} \
+                                ${@ ['', 'linux-firmware:do_deploy'][d.getVar('QCOM_QUP_FIRMWARE') != '']} \
                                 pigz-native:do_populate_sysroot virtual/kernel:do_deploy \
 				${@'virtual/kernel:do_qcom_dtbbin_deploy' if 'linux-qcom-dtbbin' in (d.getVar('KERNEL_CLASSES') or '').split() else ''} \
 				${@'virtual/kernel:do_qcom_img_deploy' if 'linux-qcom-bootimg' in (d.getVar('KERNEL_CLASSES') or '').split() else ''} \
@@ -246,6 +251,14 @@ create_qcomflash_pkg() {
             # copy programer to support flash of HLOS images
             find "${DEPLOY_DIR_IMAGE}/${QCOM_BOOT_FILES_SUBDIR}/spinor" -maxdepth 1 -type f -name 'xbl_s_devprg_ns.melf' -exec install -m 0644 {} . \;
         fi
+    fi
+
+    # QUP SE firmware, installed after the boot firmware so it takes precedence
+    if [ -n "${QCOM_QUP_FIRMWARE}" ]; then
+        if [ ! -f "${DEPLOY_DIR_IMAGE}/linux-firmware/${QCOM_QUP_FIRMWARE}" ]; then
+            bbfatal "qcomflash: QUP firmware ${QCOM_QUP_FIRMWARE} not deployed by linux-firmware"
+        fi
+        install -m 0644 "${DEPLOY_DIR_IMAGE}/linux-firmware/${QCOM_QUP_FIRMWARE}" qupv3fw.elf
     fi
 
     # abl2esp
