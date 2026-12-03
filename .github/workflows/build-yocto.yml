@@ -345,8 +345,6 @@ jobs:
           - nord-rrd-open-fw
           - qcm6490-idp
           - qcom-armv8a
-          - qcs8300-ride-sx
-          - qcs9100-ride-sx
           - rb1-core-kit
           - rb3gen2-core-kit
           - shikra-evk
