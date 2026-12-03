@@ -5,6 +5,9 @@ require qcom-ptool.inc
 
 DEPENDS = "qcom-ptool-native python3-jsonschema-native python3-pyyaml-native"
 
+# Both are needed to keep the Makefile from installing uv
+EXTRA_OEMAKE = "QCOM_PTOOL=qcom-ptool RUN="
+
 inherit deploy allarch
 
 do_install[noexec] = "1"
