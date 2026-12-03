@@ -572,7 +572,7 @@ jobs:
           - machine: rb3gen2-core-kit
             distro:
                 name: nodistro
-                yamlfile: ':ci/meta-arm.yml:ci/capsule.yml:ci/capsule-test-keys.yml'
+                yamlfile: ':ci/capsule.yml:ci/capsule-test-keys.yml'
             kernel:
                 type: capsule
                 dirname: "_capsule"
