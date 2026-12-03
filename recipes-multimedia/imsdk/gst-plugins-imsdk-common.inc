@@ -9,7 +9,12 @@ inherit cmake features_check pkgconfig gobject-introspection
 
 REQUIRED_DISTRO_FEATURES = "opengl"
 
-SRC_URI = "git://github.com/qualcomm/qimsdk;protocol=https;nobranch=1;tag=${PV}"
+FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
+
+SRC_URI = " \
+    git://github.com/qualcomm/qimsdk;protocol=https;nobranch=1;tag=${PV} \
+    file://0001-cmake-link-OpenCV-by-full-library-path.patch \
+"
 
 SRCREV = "fd39157d7819fcc45997e49315dcc8c49d148f9f"
 

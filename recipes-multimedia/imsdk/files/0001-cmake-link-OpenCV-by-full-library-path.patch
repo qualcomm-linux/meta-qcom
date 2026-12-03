@@ -1,0 +1,66 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Fri, 4 Dec 2026 17:54:06 +0000
+Subject: [PATCH] cmake: link OpenCV by full library path
+
+The OpenCV consumers link the bare library names from pkg-config and
+ignore the library directory it reports. That only works while the
+opencv4 link libraries sit in a default linker path, and fails with
+"cannot find -lopencv_core" otherwise, as with the meta-openembedded
+opencv4 recipe, which keeps them in ${libdir}/opencv4 so OpenCV 4 can
+be installed next to OpenCV 5.
+
+Link <PREFIX>_LINK_LIBRARIES instead, the full paths FindPkgConfig
+resolves using that directory. Quote the generator expression in the
+base video library, as CMake older than 3.23 splits an unquoted one at
+each list separator.
+
+Upstream-Status: Submitted [https://github.com/qualcomm/qimsdk/pull/50]
+
+Assisted-by: Claude Code:claude-opus-5-5
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+---
+ gstreamer/gst-plugin-base/gst/video/CMakeLists.txt              | 2 +-
+ .../modules/object-detection/CMakeLists.txt                     | 2 +-
+ gstreamer/gst-plugin-restricted-zone/CMakeLists.txt             | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/gstreamer/gst-plugin-base/gst/video/CMakeLists.txt b/gstreamer/gst-plugin-base/gst/video/CMakeLists.txt
+index bc560740..03db7a8e 100644
+--- a/gstreamer/gst-plugin-base/gst/video/CMakeLists.txt
++++ b/gstreamer/gst-plugin-base/gst/video/CMakeLists.txt
+@@ -74,7 +74,7 @@ target_link_libraries(${TARGET_NAME} PRIVATE
+   gstqtiallocatorsbase
+   gstqtigfxbase
+   gstqtiutilsbase
+-  $<$<BOOL:${OPEN_CV_FOUND}>:${OPEN_CV_LIBRARIES}>
++  "$<$<BOOL:${OPEN_CV_FOUND}>:${OPEN_CV_LINK_LIBRARIES}>"
+ )
+ 
+ install(
+diff --git a/gstreamer/gst-plugin-mlpostprocess/modules/object-detection/CMakeLists.txt b/gstreamer/gst-plugin-mlpostprocess/modules/object-detection/CMakeLists.txt
+index 77518398..0d3ea40a 100644
+--- a/gstreamer/gst-plugin-mlpostprocess/modules/object-detection/CMakeLists.txt
++++ b/gstreamer/gst-plugin-mlpostprocess/modules/object-detection/CMakeLists.txt
+@@ -129,7 +129,7 @@ target_include_directories(${TARGET_NAME} PUBLIC
+ )
+ 
+ target_link_libraries(${TARGET_NAME} PRIVATE
+-  ${OPENCV_LIBRARIES}
++  ${OPENCV_LINK_LIBRARIES}
+ )
+ 
+ install(
+diff --git a/gstreamer/gst-plugin-restricted-zone/CMakeLists.txt b/gstreamer/gst-plugin-restricted-zone/CMakeLists.txt
+index 396409a9..326ad38f 100644
+--- a/gstreamer/gst-plugin-restricted-zone/CMakeLists.txt
++++ b/gstreamer/gst-plugin-restricted-zone/CMakeLists.txt
+@@ -51,7 +51,7 @@ target_link_libraries(${GST_QTI_RESTRICTED_ZONE} PRIVATE
+   ${GST_LIBRARIES}
+   ${GST_BASE_LIBRARIES}
+   ${GST_VIDEO_LIBRARIES}
+-  ${OPEN_CV_LIBRARIES}
++  ${OPEN_CV_LINK_LIBRARIES}
+   ${GST_QCOM_UTILS_LIBRARIES}
+   ${GST_QCOM_VIDEO_LIBRARIES}
+ )
