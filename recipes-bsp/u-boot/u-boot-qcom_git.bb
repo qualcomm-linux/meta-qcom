@@ -35,8 +35,8 @@ COMPATIBLE_MACHINE:aarch64 = "(qcom)"
 
 PV = "2026.10+2027.01-rc3+git"
 
-SRC_TAG = "tag=qcom-next-v2027.01-rc3-20261128"
-SRCREV_uboot = "84f911ae2cd6841a39828916ede8660380d398f7"
+SRC_TAG = "tag=qcom-next-v2027.01-rc3-20261202"
+SRCREV_uboot = "c6cf91784b275784e4ec05418adefd92224aa5e8"
 
 SRC_URI = "git://github.com/qualcomm-linux/u-boot.git;protocol=https;name=uboot;nobranch=1;${SRC_TAG}"
 SRC_URI += " \
