@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 #
 
-UBOOT_CONFIG ?= ""
+UBOOT_CONFIG ??= ""
 UBOOT_CONFIG_DEFAULT ?= "${UBOOT_CONFIG}"
 
 UBOOT_INITIAL_ENV = ""
