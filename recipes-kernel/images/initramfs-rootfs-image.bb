@@ -25,3 +25,6 @@ IMAGE_ROOTFS_EXTRA_SPACE = "0"
 
 # Exclude all kernel images from the rootfs
 PACKAGE_EXCLUDE = "kernel-image-*"
+
+# Nothing runs a syslog daemon before switching to the rootfs
+BAD_RECOMMENDATIONS += "${VIRTUAL-RUNTIME_base-utils-syslog}"

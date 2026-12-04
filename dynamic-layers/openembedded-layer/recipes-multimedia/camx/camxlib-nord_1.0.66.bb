@@ -9,7 +9,7 @@ SRC_URI[chicdk.sha256sum] = "49941d252270e11c0e6622ed822d29ef3d9ea167b22a1aff666
 SRC_URI[camxcommon.sha256sum] = "793cd3706afa11ebb44959eb9c5b7daa8694a78027cb02ca257985037ad16665"
 SRC_URI[camxtest.sha256sum] = "9420528ee30d1177855311df26cc349b015355cf1ecdb613da8078b1d64e20bd"
 
-DEPENDS += "opencv userspace-resource-manager"
+DEPENDS += "opencv4 userspace-resource-manager"
 
 do_install:append() {
     # copy Deep Learning based binary
