@@ -346,8 +346,6 @@ jobs:
           - nord-rrd-open-fw
           - qcm6490-idp
           - qcom-armv8a
-          - qcs8300-ride-sx
-          - qcs9100-ride-sx
           - rb1-core-kit
           - rb3gen2-core-kit
           - shikra-evk
@@ -571,7 +569,7 @@ jobs:
                 type: u-boot-qcom-fit
                 dirname: "_u-boot-qcom-fit"
                 yamlfile: ":ci/u-boot-qcom.yml:ci/kernel-fit-image.yml"
-          - machine: qcs9100-ride-sx
+          - machine: iq-9075-evk
             distro:
                 name: qcom-distro
                 yamlfile: ':ci/qcom-distro.yml'
