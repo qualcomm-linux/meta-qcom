@@ -1,5 +1,7 @@
 require trusted-firmware-a-qcom.inc
 
+COMPATIBLE_MACHINE = "(nord)"
+
 DEPENDS += "optee-os-qcom-nord"
 
 TFA_PLATFORM = "nord"
