@@ -2,7 +2,6 @@ require optee-os-qcom.inc
 
 OPTEEMACHINE = "qcom-lemans"
 
-COMPATIBLE_MACHINE = "^$"
-COMPATIBLE_MACHINE:aarch64 = "(qcom)"
+COMPATIBLE_MACHINE = "(qcs9100)"
 
 OPTEE_DEPLOY = "optee-lemans"
