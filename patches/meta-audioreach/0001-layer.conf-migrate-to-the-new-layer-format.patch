@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Fri, 27 Nov 2026 03:01:37 +0000
+Subject: [PATCH] layer.conf: migrate to the new layer format
+
+bitbake and OE-Core moved to a new layer format (OE-Core
+b45a643af881 "core: Migrate to new layer format"): layer.conf is
+parsed on its own and only a few variables leave it, collections and
+priorities are gone, layers are identified by LAYERNAME, and recipes
+for optional layers are found under dynamic-recipes/<layername>/.
+
+Keep the layer name meta-audioreach and depend on meta-multimedia under
+its new name, meta-oe-multimedia.
+
+Upstream-Status: Submitted [https://github.com/AudioReach/meta-audioreach/pull/270]
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+---
+ conf/layer.conf | 10 +++-------
+ 1 file changed, 3 insertions(+), 7 deletions(-)
+
+diff --git a/conf/layer.conf b/conf/layer.conf
+index e586ac1..e9e65f0 100644
+--- a/conf/layer.conf
++++ b/conf/layer.conf
+@@ -1,8 +1,4 @@
+-BBFILES += "${LAYERDIR}/recipes/*/*.bb ${LAYERDIR}/recipes/*/*.bbappend ${LAYERDIR}/recipes-*/*/*.bb ${LAYERDIR}/recipes-*/*/*.bbappend"
+-BBPATH .= ":${LAYERDIR}"
+-BBFILE_COLLECTIONS += "meta-audioreach"
+-BBFILE_PRIORITY_meta-audioreach = "6"
+-BBFILE_PATTERN_meta-audioreach := "^${LAYERDIR}/"
++LAYERNAME = "meta-audioreach"
+ 
+-LAYERDEPENDS_meta-audioreach = "multimedia-layer"
+-LAYERSERIES_COMPAT_meta-audioreach = "wrynose blacksail"
++LAYERDEPENDS = "meta-oe-multimedia"
++LAYERSERIES_COMPAT = "garburn"
+-- 
+2.43.0
+

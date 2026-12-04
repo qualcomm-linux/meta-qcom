@@ -1,0 +1,177 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Richard Purdie <richard.purdie@linuxfoundation.org>
+Date: Fri, 30 Oct 2026 16:26:51 +0000
+Subject: [PATCH 3/5] layer.conf: Move layer config to fragments
+
+Instead of controlling meta-virtualization from DISTRO_FEATURES, switch it to
+use fragments. This provides a discoverable mechanism for configuration and one
+we can warn automatically if it isn't enabled. This should be cleaner and provider
+a simpler way for layers to pass yocto-check-layer tests too.
+
+LAYER_FRAGEMENTS_RECOMMEND_ANY is used to warn when fragments aren't selected
+and the user can override with LAYER_FRAGEMENTS_OPTED_OUT to hide the warnings.
+
+Upstream-Status: Pending [conversion from https://git.yoctoproject.org/experimental-layers/log/?h=meta-virtualization]
+Signed-off-by: Richard Purdie <richard.purdie@linuxfoundation.org>
+---
+ classes/meta-virt-cfg.bbclass           |  6 ------
+ classes/meta-virt-container-cfg.bbclass | 10 ----------
+ classes/meta-virt-k8s-cfg.bbclass       |  6 ------
+ classes/meta-virt-xen-cfg.bbclass       |  6 ------
+ conf/fragments/container.conf           |  8 ++++++++
+ conf/fragments/k8s.conf                 |  5 +++++
+ conf/fragments/virt.conf                |  6 ++++++
+ conf/fragments/xen.conf                 |  6 ++++++
+ conf/layer.conf                         | 19 +++++++------------
+ 9 files changed, 32 insertions(+), 40 deletions(-)
+ delete mode 100644 classes/meta-virt-cfg.bbclass
+ delete mode 100644 classes/meta-virt-container-cfg.bbclass
+ delete mode 100644 classes/meta-virt-k8s-cfg.bbclass
+ delete mode 100644 classes/meta-virt-xen-cfg.bbclass
+ create mode 100644 conf/fragments/container.conf
+ create mode 100644 conf/fragments/k8s.conf
+ create mode 100644 conf/fragments/virt.conf
+ create mode 100644 conf/fragments/xen.conf
+
+diff --git a/classes/meta-virt-cfg.bbclass b/classes/meta-virt-cfg.bbclass
+deleted file mode 100644
+index a20f9fea..00000000
+--- a/classes/meta-virt-cfg.bbclass
++++ /dev/null
+@@ -1,6 +0,0 @@
+-# We need to load the meta-virt config components, only if "virtualization"
+-# is in the distro features.  Since we don't know the distro flags during
+-# layer.conf load time, we delay using a special bbclass that simply includes
+-# the META_VIRT_CONFIG_PATH file.
+-
+-include ${@bb.utils.contains('DISTRO_FEATURES', 'virtualization', '${META_VIRT_CONFIG_PATH}', '', d)}
+diff --git a/classes/meta-virt-container-cfg.bbclass b/classes/meta-virt-container-cfg.bbclass
+deleted file mode 100644
+index 9a4b144e..00000000
+--- a/classes/meta-virt-container-cfg.bbclass
++++ /dev/null
+@@ -1,10 +0,0 @@
+-# We need to set the Xen meta-virt config components, only if "xen"
+-# is in the distro features.  Since we don't know the distro flags during
+-# layer.conf load time, we delay using a special bbclass that simply includes
+-# the META_VIRT_CONTAINER_CONFIG_PATH file.
+-
+-# the defaults are valid if we do or don't have virtualization enabled, so
+-# we include it in either case below. But we leave the pattern in place, to
+-# match the other configs of the layer and in case the above statement isn't
+-# always true in the future.
+-include ${@bb.utils.contains('DISTRO_FEATURES', 'virtualization', '${META_VIRT_CONTAINER_CONFIG_PATH}', '${META_VIRT_CONTAINER_CONFIG_PATH}', d)}
+diff --git a/classes/meta-virt-k8s-cfg.bbclass b/classes/meta-virt-k8s-cfg.bbclass
+deleted file mode 100644
+index f1d7f81e..00000000
+--- a/classes/meta-virt-k8s-cfg.bbclass
++++ /dev/null
+@@ -1,6 +0,0 @@
+-# We need to load the meta-virt config components, only if "k8s"
+-# is in the distro features.  Since we don't know the distro flags during
+-# layer.conf load time, we delay using a special bbclass that simply includes
+-# the K8S_CONFIG_PATH file.
+-
+-include ${@bb.utils.contains('DISTRO_FEATURES', 'k8s', '${K8S_CONFIG_PATH}', '', d)}
+diff --git a/classes/meta-virt-xen-cfg.bbclass b/classes/meta-virt-xen-cfg.bbclass
+deleted file mode 100644
+index 61b32aa3..00000000
+--- a/classes/meta-virt-xen-cfg.bbclass
++++ /dev/null
+@@ -1,6 +0,0 @@
+-# We need to load the Xen meta-virt config components, only if "xen"
+-# is in the distro features.  Since we don't know the distro flags during
+-# layer.conf load time, we delay using a special bbclass that simply includes
+-# the META_VIRT_XEN_CONFIG_PATH file.
+-
+-include ${@bb.utils.contains('DISTRO_FEATURES', 'xen', '${META_VIRT_XEN_CONFIG_PATH}', '', d)}
+diff --git a/conf/fragments/container.conf b/conf/fragments/container.conf
+new file mode 100644
+index 00000000..c2fda045
+--- /dev/null
++++ b/conf/fragments/container.conf
+@@ -0,0 +1,8 @@
++BB_CONF_FRAGMENT_SUMMARY = "x"
++BB_CONF_FRAGMENT_DESCRIPTION = "x"
++
++# profile can be: docker, podman, containerd, k3s, k8s, runc
++CONTAINER_PROFILE ?= "default"
++
++require conf/distro/include/meta-virt-container-${CONTAINER_PROFILE}.inc
++require conf/fragments/virt/virt.conf
+\ No newline at end of file
+diff --git a/conf/fragments/k8s.conf b/conf/fragments/k8s.conf
+new file mode 100644
+index 00000000..1dc5cf15
+--- /dev/null
++++ b/conf/fragments/k8s.conf
+@@ -0,0 +1,5 @@
++BB_CONF_FRAGMENT_SUMMARY = "x"
++BB_CONF_FRAGMENT_DESCRIPTION = "x"
++
++DISTRO_FEATURES += "k8s"
++require conf/distro/include/k8s-versions.inc
+diff --git a/conf/fragments/virt.conf b/conf/fragments/virt.conf
+new file mode 100644
+index 00000000..2341303b
+--- /dev/null
++++ b/conf/fragments/virt.conf
+@@ -0,0 +1,6 @@
++DISTRO_FEATURES += "virtualization"
++include conf/distro/include/meta-virt-default-versions.inc
++
++BB_CONF_FRAGMENT_SUMMARY = "x"
++BB_CONF_FRAGMENT_DESCRIPTION = "x"
++
+diff --git a/conf/fragments/xen.conf b/conf/fragments/xen.conf
+new file mode 100644
+index 00000000..9788da63
+--- /dev/null
++++ b/conf/fragments/xen.conf
+@@ -0,0 +1,6 @@
++BB_CONF_FRAGMENT_SUMMARY = "x"
++BB_CONF_FRAGMENT_DESCRIPTION = "x"
++
++DISTRO_FEATURES += "xen"
++require conf/distro/include/meta-virt-xen.inc
++
+diff --git a/conf/layer.conf b/conf/layer.conf
+index 617c7910..ebe135c5 100644
+--- a/conf/layer.conf
++++ b/conf/layer.conf
+@@ -22,6 +22,8 @@ LAYERRECOMMENDS = " \
+     selinux \
+ "
+ 
++LAYER_FRAGMENT_RECOMMENDS_ANY = "meta-virtualization/container smeta-virtualization/k8s meta-virtualization/virt meta-virtualization/xen"
++
+ PREFERRED_PROVIDER_virtual/runc ?= "runc"
+ PREFERRED_PROVIDER_virtual/containerd ?= "containerd"
+ PREFERRED_PROVIDER_virtual/docker ?= "docker-moby"
+@@ -35,18 +37,11 @@ VIRTUALIZATION_PROFILE ?= "default"
+ # Setting SKIP_META_VIRT_SANITY_CHECK to "1" would skip the bbappend files check.
+ INHERIT += "sanity-meta-virt"
+ 
+-# We need to load the meta-virt config components, only if "virtualization"
+-# is in the distro features.  Since we don't know the distro flags during
+-# layer.conf load time, we delay using a special bbclass that simply includes
+-# the META_VIRT_CONFIG_PATH file, and likewise for the Xen and k8s configs
+-META_VIRT_CONFIG_PATH = "${LAYERDIR}/conf/distro/include/meta-virt-default-versions.inc"
+-META_VIRT_CONTAINER_CONFIG_PATH = "${LAYERDIR}/conf/distro/include/meta-virt-container-${CONTAINER_PROFILE}.inc"
+-META_VIRT_XEN_CONFIG_PATH = "${LAYERDIR}/conf/distro/include/meta-virt-xen.inc"
+-K8S_CONFIG_PATH = "${LAYERDIR}/conf/distro/include/k8s-versions.inc"
+-USER_CLASSES:append = " meta-virt-cfg"
+-USER_CLASSES:append = " meta-virt-container-cfg"
+-USER_CLASSES:append = " meta-virt-k8s-cfg"
+-USER_CLASSES:append = " meta-virt-xen-cfg"
++# profile can be: docker, podman, containerd, k3s, k8s, runc
++CONTAINER_PROFILE ?= "default"
++# virt profile can be: kvm, xen, runx
++VIRTUALIZATION_PROFILE ?= "default"
++
+ USER_CLASSES:append = " meta-virt-hosts"
+ 
+ HOSTTOOLS_NONFATAL += "getent"
+-- 
+2.43.0
+

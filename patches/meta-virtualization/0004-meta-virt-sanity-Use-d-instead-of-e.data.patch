@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Richard Purdie <richard.purdie@linuxfoundation.org>
+Date: Thu, 5 Nov 2026 14:58:47 +0000
+Subject: [PATCH 4/5] meta-virt-sanity: Use d instead of e.data
+
+Upstream-Status: Pending [conversion from https://git.yoctoproject.org/experimental-layers/log/?h=meta-virtualization]
+Signed-off-by: Richard Purdie <richard.purdie@linuxfoundation.org>
+---
+ classes/sanity-meta-virt.bbclass | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/classes/sanity-meta-virt.bbclass b/classes/sanity-meta-virt.bbclass
+index 631b0c43..88b9a942 100644
+--- a/classes/sanity-meta-virt.bbclass
++++ b/classes/sanity-meta-virt.bbclass
+@@ -16,21 +16,21 @@ addhandler vcontainer_sanity_check
+ vcontainer_sanity_check[eventmask] = "bb.event.SanityCheck"
+ python vcontainer_sanity_check() {
+     # Only run for main multiconfig (avoid duplicate messages)
+-    mc = e.data.getVar('BB_CURRENT_MC') or ''
++    mc = d.getVar('BB_CURRENT_MC') or ''
+     if mc != '':
+         return
+ 
+-    skip_check = e.data.getVar('SKIP_META_VIRT_SANITY_CHECK') == "1"
++    skip_check = d.getVar('SKIP_META_VIRT_SANITY_CHECK') == "1"
+     if skip_check:
+         return
+ 
+-    distro_features = (e.data.getVar('DISTRO_FEATURES') or "").split()
++    distro_features = (d.getVar('DISTRO_FEATURES') or "").split()
+ 
+     if 'vcontainer' not in distro_features:
+         return
+ 
+     # Check for required BBMULTICONFIG
+-    bbmulticonfig = e.data.getVar('BBMULTICONFIG') or ""
++    bbmulticonfig = d.getVar('BBMULTICONFIG') or ""
+     required_mcs = ['vruntime-aarch64', 'vruntime-x86-64']
+     missing_mcs = [mc for mc in required_mcs if mc not in bbmulticonfig]
+ 
+-- 
+2.43.0
+

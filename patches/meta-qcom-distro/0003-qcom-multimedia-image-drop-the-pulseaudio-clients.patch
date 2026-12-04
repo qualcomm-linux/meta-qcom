@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Fri, 4 Dec 2026 19:51:36 +0000
+Subject: [PATCH] qcom-multimedia-image: drop the pulseaudio clients
+
+OE-Core removed the pulseaudio recipe, so pulseaudio-pactl, and the
+pulseaudio-misc entry of packagegroup-qcom-test-pkgs, can no longer be
+installed. Drop them. The image runs PipeWire: wpctl from wireplumber
+takes over from pactl, and the qcom-linux-testkit audio tests use
+pw-play and pw-record from pipewire-tools when PipeWire is running.
+
+Upstream-Status: Pending
+Assisted-by: Claude Code:claude-opus-5-5
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+---
+ recipes-products/images/qcom-multimedia-image.bb              | 1 -
+ recipes-products/packagegroups/packagegroup-qcom-test-pkgs.bb | 1 -
+ 2 files changed, 2 deletions(-)
+
+diff --git a/recipes-products/images/qcom-multimedia-image.bb b/recipes-products/images/qcom-multimedia-image.bb
+index b1c805af3..8e8594114 100644
+--- a/recipes-products/images/qcom-multimedia-image.bb
++++ b/recipes-products/images/qcom-multimedia-image.bb
+@@ -31,7 +31,6 @@ CORE_IMAGE_BASE_INSTALL += " \
+     pipewire-pulse \
+     pipewire-spa-tools \
+     pipewire-tools \
+-    pulseaudio-pactl \
+     quickboot-camera-camss \
+     tensorflow-lite-tools \
+     thermald \
+diff --git a/recipes-products/packagegroups/packagegroup-qcom-test-pkgs.bb b/recipes-products/packagegroups/packagegroup-qcom-test-pkgs.bb
+index 25a4d42ec..54f487752 100644
+--- a/recipes-products/packagegroups/packagegroup-qcom-test-pkgs.bb
++++ b/recipes-products/packagegroups/packagegroup-qcom-test-pkgs.bb
+@@ -18,7 +18,6 @@ RDEPENDS:${PN} = "\
+     media-ctl \
+     opencv-apps \
+     openssh-sftp-server \
+-    pulseaudio-misc \
+     python3-dbus \
+     rng-tools \
+     sigma-dut \
+-- 
+2.43.0
+

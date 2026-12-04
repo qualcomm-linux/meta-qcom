@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Fri, 27 Nov 2026 03:01:37 +0000
+Subject: [PATCH] layer.conf: migrate to the new layer format
+
+bitbake and OE-Core moved to a new layer format (OE-Core
+b45a643af881 "core: Migrate to new layer format"): layer.conf is
+parsed on its own and only a few variables leave it, collections and
+priorities are gone, layers are identified by LAYERNAME, and recipes
+for optional layers are found under dynamic-recipes/<layername>/.
+
+Name the layer meta-dpdk and depend on oe-core under its new name.
+
+Upstream-Status: Pending
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+---
+ conf/layer.conf | 17 ++++-------------
+ 1 file changed, 4 insertions(+), 13 deletions(-)
+
+diff --git a/conf/layer.conf b/conf/layer.conf
+index 3f5edfc..fc11a3e 100644
+--- a/conf/layer.conf
++++ b/conf/layer.conf
+@@ -1,17 +1,8 @@
+-# We have a conf and classes directory, add to BBPATH
+-BBPATH .= ":${LAYERDIR}"
++LAYERNAME = "meta-dpdk"
+ 
+-# We have recipes-* directories, add to BBFILES
+-BBFILES += "${LAYERDIR}/recipes-*/*/*.bb \
+-            ${LAYERDIR}/recipes-*/*/*.bbappend"
+-
+-BBFILE_COLLECTIONS += "dpdk"
+-BBFILE_PATTERN_dpdk := "^${LAYERDIR}/"
+-BBFILE_PRIORITY_dpdk = "5"
+-
+-LAYERDEPENDS_dpdk = "core"
++LAYERDEPENDS = "oe-core"
+ 
+ # This should only be incremented on significant changes that will
+ # cause compatibility issues with other layers
+-LAYERVERSION_dpdk = "1"
+-LAYERSERIES_COMPAT_dpdk = "blacksail"
++LAYERVERSION = "1"
++LAYERSERIES_COMPAT = "garburn"
+-- 
+2.43.0
+

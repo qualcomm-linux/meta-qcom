@@ -1,0 +1,216 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Richard Purdie <richard.purdie@linuxfoundation.org>
+Date: Thu, 5 Nov 2026 14:59:48 +0000
+Subject: [PATCH 5/5] fixes
+
+Upstream-Status: Pending [conversion from https://git.yoctoproject.org/experimental-layers/log/?h=meta-virtualization]
+Signed-off-by: Richard Purdie <richard.purdie@linuxfoundation.org>
+---
+ classes/sanity-meta-virt.bbclass              | 11 --------
+ conf/distro/vcontainer.conf                   |  2 ++
+ conf/fragments/container.conf                 |  2 +-
+ conf/layer.conf                               | 28 ++++---------------
+ .../images/app-container-nginx.bb             |  2 +-
+ recipes-devtools/python/python3-udica_git.bb  |  2 +-
+ .../cockpit-machines/cockpit-machines_355.bb  |  2 +-
+ recipes-extended/nagios/nagios-core_git.bb    |  2 +-
+ recipes-extended/nagios/nagios-nrpe_4.1.3.bb  |  2 +-
+ recipes-extended/nagios/nagios-nsca_2.10.3.bb |  2 +-
+ recipes-extended/nagios/nagios-plugins_git.bb |  2 +-
+ 11 files changed, 15 insertions(+), 42 deletions(-)
+
+diff --git a/classes/sanity-meta-virt.bbclass b/classes/sanity-meta-virt.bbclass
+index 88b9a942..8dbc2d2e 100644
+--- a/classes/sanity-meta-virt.bbclass
++++ b/classes/sanity-meta-virt.bbclass
+@@ -1,16 +1,5 @@
+ SKIP_META_VIRT_SANITY_CHECK ?= "1"
+ 
+-addhandler virt_bbappend_distrocheck
+-virt_bbappend_distrocheck[eventmask] = "bb.event.SanityCheck"
+-python virt_bbappend_distrocheck() {
+-    skip_check = e.data.getVar('SKIP_META_VIRT_SANITY_CHECK') == "1"
+-    if 'virtualization' not in e.data.getVar('DISTRO_FEATURES').split() and not skip_check:
+-        bb.warn("You have included the meta-virtualization layer, but \
+-'virtualization' has not been enabled in your DISTRO_FEATURES. Some bbappend files \
+-may not take effect. See the meta-virtualization README for details on enabling \
+-virtualization support.")
+-}
+-
+ # Check for vcontainer requirements when vcontainer distro feature is enabled
+ addhandler vcontainer_sanity_check
+ vcontainer_sanity_check[eventmask] = "bb.event.SanityCheck"
+diff --git a/conf/distro/vcontainer.conf b/conf/distro/vcontainer.conf
+index 97d4bc96..0236b34f 100644
+--- a/conf/distro/vcontainer.conf
++++ b/conf/distro/vcontainer.conf
+@@ -27,3 +27,5 @@ DISTRO_VERSION = "1.0"
+ # which only container image recipes inherit. Setting it distro-wide would
+ # break non-container images (e.g., core-image-*) parsed in this distro.
+ # Container recipes like container-base.bb set their own IMAGE_FSTYPES.
++
++INHERIT += "sanity-meta-virt"
+\ No newline at end of file
+diff --git a/conf/fragments/container.conf b/conf/fragments/container.conf
+index c2fda045..5c0353cd 100644
+--- a/conf/fragments/container.conf
++++ b/conf/fragments/container.conf
+@@ -5,4 +5,4 @@ BB_CONF_FRAGMENT_DESCRIPTION = "x"
+ CONTAINER_PROFILE ?= "default"
+ 
+ require conf/distro/include/meta-virt-container-${CONTAINER_PROFILE}.inc
+-require conf/fragments/virt/virt.conf
+\ No newline at end of file
++require conf/fragments/virt.conf
+\ No newline at end of file
+diff --git a/conf/layer.conf b/conf/layer.conf
+index ebe135c5..5157ffbd 100644
+--- a/conf/layer.conf
++++ b/conf/layer.conf
+@@ -1,6 +1,6 @@
+ LAYERNAME = "meta-virtualization"
+ LAYERVERSION = "1"
+-LAYERSERIES_COMPAT = "wrynose blacksail"
++LAYERSERIES_COMPAT = "garburn"
+ LAYERDEPENDS = " \
+     oe-core \
+     meta-oe \
+@@ -9,10 +9,6 @@ LAYERDEPENDS = " \
+     meta-oe-python \
+ "
+ 
+-
+-# Custom licenses used by some packages in this layer
+-LICENSE_PATH += "${LAYERDIR}/files/custom-licenses"
+-
+ # webserver:
+ # - naigos requires apache2
+ # - cockpit-machines requires cockpit
+@@ -22,34 +18,20 @@ LAYERRECOMMENDS = " \
+     selinux \
+ "
+ 
+-LAYER_FRAGMENT_RECOMMENDS_ANY = "meta-virtualization/container smeta-virtualization/k8s meta-virtualization/virt meta-virtualization/xen"
++LAYER_FRAGMENT_RECOMMENDS_ANY = "meta-virtualization/container meta-virtualization/k8s meta-virtualization/virt meta-virtualization/xen"
+ 
+ PREFERRED_PROVIDER_virtual/runc ?= "runc"
+ PREFERRED_PROVIDER_virtual/containerd ?= "containerd"
+ PREFERRED_PROVIDER_virtual/docker ?= "docker-moby"
+ 
+-# profile can be: docker, podman, containerd, k3s, k8s, runc
+-CONTAINER_PROFILE ?= "default"
+-# virt profile can be: kvm, xen, runx
+-VIRTUALIZATION_PROFILE ?= "default"
+-
+-# Sanity check for meta-virtualization layer.
+-# Setting SKIP_META_VIRT_SANITY_CHECK to "1" would skip the bbappend files check.
+-INHERIT += "sanity-meta-virt"
+-
+-# profile can be: docker, podman, containerd, k3s, k8s, runc
+-CONTAINER_PROFILE ?= "default"
+-# virt profile can be: kvm, xen, runx
+-VIRTUALIZATION_PROFILE ?= "default"
+-
+-USER_CLASSES:append = " meta-virt-hosts"
++IMAGE_CLASSES += " meta-virt-hosts"
+ 
+ HOSTTOOLS_NONFATAL += "getent"
+ 
+ # Propagate virtualization/vcontainer to native DISTRO_FEATURES for qemu virtfs support
+ # This enables virtio-9p in qemu-system-native for container-cross-install batch imports
+-DISTRO_FEATURES_FILTER_NATIVE:append = " vcontainer virtualization"
++DISTRO_FEATURES_FILTER_NATIVE += " vcontainer virtualization"
+ 
+-NON_MULTILIB_RECIPES:append:x86-64 = " kubernetes"
++NON_MULTILIB_RECIPES += " kubernetes"
+ 
+ DUMMY_PACKAGE_ARCHS_TARGET += "container-dummy-provides"
+diff --git a/recipes-containers/images/app-container-nginx.bb b/recipes-containers/images/app-container-nginx.bb
+index 9401b10b..56b75a5e 100644
+--- a/recipes-containers/images/app-container-nginx.bb
++++ b/recipes-containers/images/app-container-nginx.bb
+@@ -65,4 +65,4 @@ OCI_IMAGE_ENTRYPOINT_ARGS = "-g 'daemon off; error_log stderr notice;'"
+ OCI_IMAGE_PORTS = "80/tcp"
+ OCI_IMAGE_TAG = "latest"
+ 
+-SKIP_RECIPE[app-container-nginx] ?= "${@bb.utils.contains('BBFILE_COLLECTIONS', 'webserver', '', 'Depends on meta-webserver which is not included', d)}"
++SKIP_RECIPE[app-container-nginx] ?= "${@bb.utils.have_layer('meta-oe-webserver', d, '', 'Depends on meta-webserver which is not included')}"
+diff --git a/recipes-devtools/python/python3-udica_git.bb b/recipes-devtools/python/python3-udica_git.bb
+index 99b993c2..2fb3e279 100644
+--- a/recipes-devtools/python/python3-udica_git.bb
++++ b/recipes-devtools/python/python3-udica_git.bb
+@@ -11,7 +11,7 @@ PV = "0.2.9+git"
+ SRC_URI[md5sum] = "9cc5156a2ff6458a8f52114b9bbc0d7e"
+ SRC_URI[sha256sum] = "3e8bc47534e0ca9331d72c32f2881bb13b93ded0bcdeab3c833fb7cf61c0a9a5"
+ 
+-SKIP_RECIPE[python3-udica] ?= "${@bb.utils.contains('BBFILE_COLLECTIONS', 'selinux', '', 'Depends on libselinux from meta-selinux which is not included', d)}"
++SKIP_RECIPE[python3-udica] ?= "${@bb.utils.have_layer('meta-selinux', d, '', 'Depends on libselinux from meta-selinux which is not included')}"
+ 
+ RDEPENDS:${PN} += " \
+               selinux-python \
+diff --git a/recipes-extended/cockpit-machines/cockpit-machines_355.bb b/recipes-extended/cockpit-machines/cockpit-machines_355.bb
+index a75846bd..d5e4a93e 100644
+--- a/recipes-extended/cockpit-machines/cockpit-machines_355.bb
++++ b/recipes-extended/cockpit-machines/cockpit-machines_355.bb
+@@ -40,5 +40,5 @@ FILES:${PN} = "\
+     ${datadir}/metainfo/org.cockpit_project.machines.metainfo.xml \
+ "
+ 
+-SKIP_RECIPE[cockpit-machines] ?= "${@bb.utils.contains('BBFILE_COLLECTIONS', 'webserver', '', 'Depends on meta-webserver which is not included', d)}"
++SKIP_RECIPE[cockpit-machines] ?= "${@bb.utils.have_layer('meta-oe-webserver', d, '', 'Depends on meta-webserver which is not included')}"
+ 
+diff --git a/recipes-extended/nagios/nagios-core_git.bb b/recipes-extended/nagios/nagios-core_git.bb
+index ca814e20..6b110a42 100644
+--- a/recipes-extended/nagios/nagios-core_git.bb
++++ b/recipes-extended/nagios/nagios-core_git.bb
+@@ -36,7 +36,7 @@ RDEPENDS:${PN} += "\
+     nagios-base \
+ "
+ 
+-SKIP_RECIPE[nagios-core] ?= "${@bb.utils.contains('BBFILE_COLLECTIONS', 'webserver', '', 'Depends on apache2 from meta-webserver which is not included', d)}"
++SKIP_RECIPE[nagios-core] ?= "${@bb.utils.have_layer('meta-oe-webserver', d, '', 'Depends on apache2 from meta-webserver which is not included')}"
+ 
+ acpaths = "-I ${S}/autoconf-macros"
+ EXTRA_AUTORECONF += "-I ${S}/m4 -I ${S}/autoconf-macros"
+diff --git a/recipes-extended/nagios/nagios-nrpe_4.1.3.bb b/recipes-extended/nagios/nagios-nrpe_4.1.3.bb
+index 69894df4..6884abae 100644
+--- a/recipes-extended/nagios/nagios-nrpe_4.1.3.bb
++++ b/recipes-extended/nagios/nagios-nrpe_4.1.3.bb
+@@ -26,7 +26,7 @@ S = "${UNPACKDIR}/${SRCNAME}-${PV}"
+ 
+ inherit autotools-brokensep update-rc.d systemd update-alternatives pkgconfig
+ 
+-SKIP_RECIPE[nagios-nrpe] ?= "${@bb.utils.contains('BBFILE_COLLECTIONS', 'webserver', '', 'Depends on nagios-core which depends on apache2 from meta-webserver which is not included', d)}"
++SKIP_RECIPE[nagios-nrpe] ?= "${@bb.utils.have_layer('meta-oe-webserver', d, '', 'Depends on nagios-core which depends on apache2 from meta-webserver which is not included')}"
+ 
+ # IP address of server which proxy should connect to
+ MONITORING_PROXY_SERVER_IP ??= "192.168.7.2"
+diff --git a/recipes-extended/nagios/nagios-nsca_2.10.3.bb b/recipes-extended/nagios/nagios-nsca_2.10.3.bb
+index f52999ea..bd4bf13e 100644
+--- a/recipes-extended/nagios/nagios-nsca_2.10.3.bb
++++ b/recipes-extended/nagios/nagios-nsca_2.10.3.bb
+@@ -24,7 +24,7 @@ S = "${UNPACKDIR}/${SRCNAME}-${PV}"
+ 
+ inherit update-rc.d autotools-brokensep systemd dos2unix
+ 
+-SKIP_RECIPE[nagios-nsca] ?= "${@bb.utils.contains('BBFILE_COLLECTIONS', 'webserver', '', 'Rdepends on nagios-base provided by nagios-core which depends on apache2 from meta-webserver which is not included', d)}"
++SKIP_RECIPE[nagios-nsca] ?= "${@bb.utils.have_layer('meta-oe-webserver', d, '', 'Rdepends on nagios-base provided by nagios-core which depends on apache2 from meta-webserver which is not included')}"
+ 
+ DEPENDS = "libmcrypt"
+ 
+diff --git a/recipes-extended/nagios/nagios-plugins_git.bb b/recipes-extended/nagios/nagios-plugins_git.bb
+index 6cc32bd8..261f7095 100644
+--- a/recipes-extended/nagios/nagios-plugins_git.bb
++++ b/recipes-extended/nagios/nagios-plugins_git.bb
+@@ -15,7 +15,7 @@ PV = "2.5+git"
+ 
+ inherit autotools gettext pkgconfig autotools-brokensep
+ 
+-SKIP_RECIPE[nagios-plugins] ?= "${@bb.utils.contains('BBFILE_COLLECTIONS', 'webserver', '', 'Depends on nagios-core which depends on apache2 from meta-webserver which is not included', d)}"
++SKIP_RECIPE[nagios-plugins] ?= "${@bb.utils.have_layer('meta-oe-webserver', d, '', 'Depends on nagios-core which depends on apache2 from meta-webserver which is not included')}"
+ 
+ EXTRA_OECONF += "--with-sysroot=${STAGING_DIR_HOST} \
+                  --with-nagios-user=${NAGIOS_USER} \
+-- 
+2.43.0
+
