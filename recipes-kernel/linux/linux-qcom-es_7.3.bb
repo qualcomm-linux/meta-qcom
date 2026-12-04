@@ -21,8 +21,8 @@ KERNEL_PAHOLE ?= '${@bb.utils.contains("BBFILE_COLLECTIONS", "openembedded-layer
 do_configure[depends] += '${@oe.utils.vartrue("KERNEL_PAHOLE", "pahole-native:do_populate_sysroot", "", d)}'
 EXTRA_OEMAKE += '${@oe.utils.vartrue("KERNEL_PAHOLE", "", "PAHOLE=false", d)}'
 
-# tag:qcom-7.3-es-20261202
-SRCREV ?= "c2ca8335a2f4fca9cddbe08b3b98162f6442eb16"
+# tag:qcom-7.3-es-20261203
+SRCREV ?= "b096643c1b3fd305ef3c4c0f966a46c128a2544d"
 
 SRCBRANCH ?= "nobranch=1"
 SRCBRANCH:class-devupstream ?= "branch=qcom-7.3-es"
