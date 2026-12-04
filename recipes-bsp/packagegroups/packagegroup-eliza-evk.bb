@@ -2,6 +2,8 @@ SUMMARY = "Packages for the Eliza-EVK platform"
 
 inherit packagegroup
 
+COMPATIBLE_MACHINE = "(qcom)"
+
 PACKAGES = " \
     ${PN}-firmware \
     ${PN}-hexagon-dsp-binaries \
