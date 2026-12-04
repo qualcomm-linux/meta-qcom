@@ -3,4 +3,4 @@ LICENSE = "BSD-3-Clause"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=b0a8acd90d872086b279ead88af03369"
 
 SRC_URI = "git://github.com/qualcomm-linux/qcom-ptool.git;branch=main;protocol=https"
-SRCREV = "1a78031c22dde47cf80193c0745e6352e6a74b7b"
+SRCREV = "89df90552f9711eb6d9edd7489e46e083945a4b9"
