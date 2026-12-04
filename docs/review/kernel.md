@@ -1,6 +1,6 @@
 +++
 title = "Kernel recipes"
-paths = ["recipes-kernel/linux/", "dynamic-layers/selinux/recipes-kernel/linux/"]
+paths = ["recipes-kernel/linux/", "dynamic-recipes/meta-selinux/recipes-kernel/linux/"]
 symbols = ["KERNEL_DEVICETREE", "KBUILD_DEFCONFIG", "LINUX_VERSION"]
 +++
 
@@ -12,7 +12,7 @@ patches they carry.
   `Upstream-Status` that says where it stands, with a link when it was
   submitted.
 - The `linux-qcom*` recipes live in this layer: change the recipe itself,
-  not a bbappend to it. The exception is under `dynamic-layers/`, where a
+  not a bbappend to it. The exception is under `dynamic-recipes/`, where a
   bbappend adds what needs another layer. The `linux-yocto` kernels come
   from OE-Core and are adjusted through the bbappends here.
 - The layer provides several kernels. For a change made to one recipe, say

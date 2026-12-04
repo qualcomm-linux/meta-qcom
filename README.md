@@ -37,17 +37,17 @@ revision: HEAD
 
 The dependency is optional, and not strictly required. When meta-oe is enabled
 in the build (e.g. it is used in BBLAYERS) then additional recipes from
-meta-qcom are added to the metadata. You can refer to meta-qcom/conf/layer.conf
-for the implementation details.
+meta-qcom are added to the metadata, from `dynamic-recipes/<layername>/`.
 
 ## Download mirrors
 
-The `qcom/qli-mirrors` configuration fragment adds the Qualcomm Linux download
-mirrors as a fallback for sources that are no longer available upstream. The
-kas configurations in `ci/` enable it; in other setups, enable it with:
+The `meta-qcom/qli-mirrors` configuration fragment adds the Qualcomm Linux
+download mirrors as a fallback for sources that are no longer available
+upstream. The kas configurations in `ci/` enable it; in other setups, enable it
+with:
 
 ```shell
-bitbake-config-build enable-fragment qcom/qli-mirrors
+bitbake-config-build enable-fragment meta-qcom/qli-mirrors
 ```
 
 ## Branches

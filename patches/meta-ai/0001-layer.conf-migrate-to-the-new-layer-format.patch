@@ -1,0 +1,64 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Fri, 27 Nov 2026 03:01:37 +0000
+Subject: [PATCH] layer.conf: migrate to the new layer format
+
+bitbake and OE-Core moved to a new layer format (OE-Core
+b45a643af881 "core: Migrate to new layer format"): layer.conf is
+parsed on its own and only a few variables leave it, collections and
+priorities are gone, layers are identified by LAYERNAME, and recipes
+for optional layers are found under dynamic-recipes/<layername>/.
+
+Name the layer meta-ai, use the new names of its dependencies and
+rename the world build override to layer-meta-ai.
+
+Upstream-Status: Pending
+Assisted-by: Claude Code:claude-opus-5-5
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+---
+ conf/layer.conf | 19 +++++--------------
+ kas/world.yml   |  2 +-
+ 2 files changed, 6 insertions(+), 15 deletions(-)
+
+diff --git a/conf/layer.conf b/conf/layer.conf
+index 710b5e6..9f87f0d 100644
+--- a/conf/layer.conf
++++ b/conf/layer.conf
+@@ -1,16 +1,7 @@
+-# We have a conf and classes directory, add to BBPATH
+-BBPATH .= ":${LAYERDIR}"
++LAYERNAME = "meta-ai"
+ 
+-# We have a packages directory, add to BBFILES
+-BBFILES += "${LAYERDIR}/recipes-*/*/*.bb \
+-            ${LAYERDIR}/recipes-*/*/*.bbappend"
+-
+-BBFILE_COLLECTIONS        += "ai"
+-BBFILE_PATTERN_ai := "^${LAYERDIR}/"
+-BBFILE_PRIORITY_ai = "10"
+-
+-LAYERDEPENDS_ai = " \
+-    core \
+-    openembedded-layer \
++LAYERDEPENDS = " \
++    oe-core \
++    meta-oe \
+ "
+-LAYERSERIES_COMPAT_ai = "blacksail"
++LAYERSERIES_COMPAT = "garburn"
+diff --git a/kas/world.yml b/kas/world.yml
+index 544cbf7..d81addd 100644
+--- a/kas/world.yml
++++ b/kas/world.yml
+@@ -6,7 +6,7 @@ header:
+ local_conf_header:
+   world_build: |
+     EXCLUDE_FROM_WORLD = "1"
+-    EXCLUDE_FROM_WORLD:layer-ai = "0"
++    EXCLUDE_FROM_WORLD:layer-meta-ai = "0"
+ 
+ target:
+   - world
+-- 
+2.43.0
+

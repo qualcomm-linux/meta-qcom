@@ -1,0 +1,174 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Richard Purdie <richard.purdie@linuxfoundation.org>
+Date: Wed, 28 Oct 2026 14:03:03 +0000
+Subject: [PATCH 1/5] Migrate to new layer format
+
+Upstream-Status: Pending [conversion from https://git.yoctoproject.org/experimental-layers/log/?h=meta-virtualization]
+Signed-off-by: Richard Purdie <richard.purdie@linuxfoundation.org>
+---
+ conf/layer.conf                               | 43 ++++++-------------
+ .../distro/include/xen-raspberrypi4-64.inc    |  0
+ .../xen-rpi-u-boot-scr/files/boot.cmd.xen.in  |  0
+ .../xen-rpi-u-boot-scr/xen-rpi-u-boot-scr.bb  |  0
+ .../linux/linux-yocto_xen-rpi.inc             |  0
+ .../device-tree/device-tree.bbappend          |  0
+ .../files/versal-net-xen-qemu.dtsi            |  0
+ .../device-tree/files/versal-net-xen.dtsi     |  0
+ .../device-tree/files/versal-xen-qemu.dtsi    |  0
+ .../device-tree/files/versal-xen.dtsi         |  0
+ .../device-tree/files/zynqmp-xen-qemu.dtsi    |  0
+ .../device-tree/files/zynqmp-xen.dtsi         |  0
+ .../u-boot/u-boot-xlnx-scr.bbappend           |  0
+ .../u-boot/u-boot-xlnx-scr/boot.cmd.xen       |  0
+ .../recipes-bsp/u-boot/xen-boot-cmd.inc       |  0
+ .../recipes-extended/xen/xen-xilinx.inc       |  0
+ .../recipes-extended/xen/xen_%.bbappend       |  0
+ 17 files changed, 13 insertions(+), 30 deletions(-)
+ rename {dynamic-layers => dynamic-recipes}/raspberrypi/conf/distro/include/xen-raspberrypi4-64.inc (100%)
+ rename {dynamic-layers => dynamic-recipes}/raspberrypi/recipes-bsp/xen-rpi-u-boot-scr/files/boot.cmd.xen.in (100%)
+ rename {dynamic-layers => dynamic-recipes}/raspberrypi/recipes-bsp/xen-rpi-u-boot-scr/xen-rpi-u-boot-scr.bb (100%)
+ rename {dynamic-layers => dynamic-recipes}/raspberrypi/recipes-kernel/linux/linux-yocto_xen-rpi.inc (100%)
+ rename {dynamic-layers => dynamic-recipes}/xilinx/recipes-bsp/device-tree/device-tree.bbappend (100%)
+ rename {dynamic-layers => dynamic-recipes}/xilinx/recipes-bsp/device-tree/files/versal-net-xen-qemu.dtsi (100%)
+ rename {dynamic-layers => dynamic-recipes}/xilinx/recipes-bsp/device-tree/files/versal-net-xen.dtsi (100%)
+ rename {dynamic-layers => dynamic-recipes}/xilinx/recipes-bsp/device-tree/files/versal-xen-qemu.dtsi (100%)
+ rename {dynamic-layers => dynamic-recipes}/xilinx/recipes-bsp/device-tree/files/versal-xen.dtsi (100%)
+ rename {dynamic-layers => dynamic-recipes}/xilinx/recipes-bsp/device-tree/files/zynqmp-xen-qemu.dtsi (100%)
+ rename {dynamic-layers => dynamic-recipes}/xilinx/recipes-bsp/device-tree/files/zynqmp-xen.dtsi (100%)
+ rename {dynamic-layers => dynamic-recipes}/xilinx/recipes-bsp/u-boot/u-boot-xlnx-scr.bbappend (100%)
+ rename {dynamic-layers => dynamic-recipes}/xilinx/recipes-bsp/u-boot/u-boot-xlnx-scr/boot.cmd.xen (100%)
+ rename {dynamic-layers => dynamic-recipes}/xilinx/recipes-bsp/u-boot/xen-boot-cmd.inc (100%)
+ rename {dynamic-layers => dynamic-recipes}/xilinx/recipes-extended/xen/xen-xilinx.inc (100%)
+ rename {dynamic-layers => dynamic-recipes}/xilinx/recipes-extended/xen/xen_%.bbappend (100%)
+
+diff --git a/conf/layer.conf b/conf/layer.conf
+index cefb8279..5245ca47 100644
+--- a/conf/layer.conf
++++ b/conf/layer.conf
+@@ -1,46 +1,29 @@
+-# We have a conf and classes directory, append to BBPATH
+-BBPATH .= ":${LAYERDIR}"
+-
+-# We have a recipes directory, add to BBFILES
+-BBFILES += "${LAYERDIR}/recipes*/*/*.bb ${LAYERDIR}/recipes*/*/*.bbappend"
++LAYERNAME = "meta-virtualization"
++LAYERVERSION = "1"
++LAYERSERIES_COMPAT = "wrynose blacksail"
++LAYERDEPENDS = " \
++    oe-core \
++    meta-oe \
++    meta-oe-networking \
++    meta-oe-filesystems \
++    meta-oe-python \
++"
+ 
+-BBFILE_COLLECTIONS += "virtualization-layer"
+-BBFILE_PATTERN_virtualization-layer := "^${LAYERDIR}/"
+-BBFILE_PRIORITY_virtualization-layer = "8"
+ 
+ # Custom licenses used by some packages in this layer
+ LICENSE_PATH += "${LAYERDIR}/files/custom-licenses"
+ 
+-BBFILES_DYNAMIC += " \
+-    raspberrypi:${LAYERDIR}/dynamic-layers/raspberrypi/*/*/*.bb \
+-    raspberrypi:${LAYERDIR}/dynamic-layers/raspberrypi/*/*/*.bbappend \
+-    xilinx:${LAYERDIR}/dynamic-layers/xilinx/*/*/*.bb \
+-    xilinx:${LAYERDIR}/dynamic-layers/xilinx/*/*/*.bbappend \
+-"
+-
+-# This should only be incremented on significant changes that will
+-# cause compatibility issues with other layers
+-LAYERVERSION_virtualization-layer = "1"
+-LAYERSERIES_COMPAT_virtualization-layer = "wrynose blacksail"
+-LAYERDEPENDS_virtualization-layer = " \
+-    core \
+-    openembedded-layer \
+-    networking-layer \
+-    filesystems-layer \
+-    meta-python \
+-"
+-
+ # webserver:
+ # - naigos requires apache2
+ # - cockpit-machines requires cockpit
+ # - app-container-nginx requires nginx
+-LAYERRECOMMENDS_virtualization-layer = " \
+-    webserver \
++LAYERRECOMMENDS = " \
++    meta-oe-webserver \
+     selinux \
+ "
+ 
+ # Override security flags
+-require conf/distro/include/virt_security_flags.inc
++#require conf/distro/include/virt_security_flags.inc
+ 
+ PREFERRED_PROVIDER_virtual/runc ?= "runc"
+ PREFERRED_PROVIDER_virtual/containerd ?= "containerd"
+diff --git a/dynamic-layers/raspberrypi/conf/distro/include/xen-raspberrypi4-64.inc b/dynamic-recipes/raspberrypi/conf/distro/include/xen-raspberrypi4-64.inc
+similarity index 100%
+rename from dynamic-layers/raspberrypi/conf/distro/include/xen-raspberrypi4-64.inc
+rename to dynamic-recipes/raspberrypi/conf/distro/include/xen-raspberrypi4-64.inc
+diff --git a/dynamic-layers/raspberrypi/recipes-bsp/xen-rpi-u-boot-scr/files/boot.cmd.xen.in b/dynamic-recipes/raspberrypi/recipes-bsp/xen-rpi-u-boot-scr/files/boot.cmd.xen.in
+similarity index 100%
+rename from dynamic-layers/raspberrypi/recipes-bsp/xen-rpi-u-boot-scr/files/boot.cmd.xen.in
+rename to dynamic-recipes/raspberrypi/recipes-bsp/xen-rpi-u-boot-scr/files/boot.cmd.xen.in
+diff --git a/dynamic-layers/raspberrypi/recipes-bsp/xen-rpi-u-boot-scr/xen-rpi-u-boot-scr.bb b/dynamic-recipes/raspberrypi/recipes-bsp/xen-rpi-u-boot-scr/xen-rpi-u-boot-scr.bb
+similarity index 100%
+rename from dynamic-layers/raspberrypi/recipes-bsp/xen-rpi-u-boot-scr/xen-rpi-u-boot-scr.bb
+rename to dynamic-recipes/raspberrypi/recipes-bsp/xen-rpi-u-boot-scr/xen-rpi-u-boot-scr.bb
+diff --git a/dynamic-layers/raspberrypi/recipes-kernel/linux/linux-yocto_xen-rpi.inc b/dynamic-recipes/raspberrypi/recipes-kernel/linux/linux-yocto_xen-rpi.inc
+similarity index 100%
+rename from dynamic-layers/raspberrypi/recipes-kernel/linux/linux-yocto_xen-rpi.inc
+rename to dynamic-recipes/raspberrypi/recipes-kernel/linux/linux-yocto_xen-rpi.inc
+diff --git a/dynamic-layers/xilinx/recipes-bsp/device-tree/device-tree.bbappend b/dynamic-recipes/xilinx/recipes-bsp/device-tree/device-tree.bbappend
+similarity index 100%
+rename from dynamic-layers/xilinx/recipes-bsp/device-tree/device-tree.bbappend
+rename to dynamic-recipes/xilinx/recipes-bsp/device-tree/device-tree.bbappend
+diff --git a/dynamic-layers/xilinx/recipes-bsp/device-tree/files/versal-net-xen-qemu.dtsi b/dynamic-recipes/xilinx/recipes-bsp/device-tree/files/versal-net-xen-qemu.dtsi
+similarity index 100%
+rename from dynamic-layers/xilinx/recipes-bsp/device-tree/files/versal-net-xen-qemu.dtsi
+rename to dynamic-recipes/xilinx/recipes-bsp/device-tree/files/versal-net-xen-qemu.dtsi
+diff --git a/dynamic-layers/xilinx/recipes-bsp/device-tree/files/versal-net-xen.dtsi b/dynamic-recipes/xilinx/recipes-bsp/device-tree/files/versal-net-xen.dtsi
+similarity index 100%
+rename from dynamic-layers/xilinx/recipes-bsp/device-tree/files/versal-net-xen.dtsi
+rename to dynamic-recipes/xilinx/recipes-bsp/device-tree/files/versal-net-xen.dtsi
+diff --git a/dynamic-layers/xilinx/recipes-bsp/device-tree/files/versal-xen-qemu.dtsi b/dynamic-recipes/xilinx/recipes-bsp/device-tree/files/versal-xen-qemu.dtsi
+similarity index 100%
+rename from dynamic-layers/xilinx/recipes-bsp/device-tree/files/versal-xen-qemu.dtsi
+rename to dynamic-recipes/xilinx/recipes-bsp/device-tree/files/versal-xen-qemu.dtsi
+diff --git a/dynamic-layers/xilinx/recipes-bsp/device-tree/files/versal-xen.dtsi b/dynamic-recipes/xilinx/recipes-bsp/device-tree/files/versal-xen.dtsi
+similarity index 100%
+rename from dynamic-layers/xilinx/recipes-bsp/device-tree/files/versal-xen.dtsi
+rename to dynamic-recipes/xilinx/recipes-bsp/device-tree/files/versal-xen.dtsi
+diff --git a/dynamic-layers/xilinx/recipes-bsp/device-tree/files/zynqmp-xen-qemu.dtsi b/dynamic-recipes/xilinx/recipes-bsp/device-tree/files/zynqmp-xen-qemu.dtsi
+similarity index 100%
+rename from dynamic-layers/xilinx/recipes-bsp/device-tree/files/zynqmp-xen-qemu.dtsi
+rename to dynamic-recipes/xilinx/recipes-bsp/device-tree/files/zynqmp-xen-qemu.dtsi
+diff --git a/dynamic-layers/xilinx/recipes-bsp/device-tree/files/zynqmp-xen.dtsi b/dynamic-recipes/xilinx/recipes-bsp/device-tree/files/zynqmp-xen.dtsi
+similarity index 100%
+rename from dynamic-layers/xilinx/recipes-bsp/device-tree/files/zynqmp-xen.dtsi
+rename to dynamic-recipes/xilinx/recipes-bsp/device-tree/files/zynqmp-xen.dtsi
+diff --git a/dynamic-layers/xilinx/recipes-bsp/u-boot/u-boot-xlnx-scr.bbappend b/dynamic-recipes/xilinx/recipes-bsp/u-boot/u-boot-xlnx-scr.bbappend
+similarity index 100%
+rename from dynamic-layers/xilinx/recipes-bsp/u-boot/u-boot-xlnx-scr.bbappend
+rename to dynamic-recipes/xilinx/recipes-bsp/u-boot/u-boot-xlnx-scr.bbappend
+diff --git a/dynamic-layers/xilinx/recipes-bsp/u-boot/u-boot-xlnx-scr/boot.cmd.xen b/dynamic-recipes/xilinx/recipes-bsp/u-boot/u-boot-xlnx-scr/boot.cmd.xen
+similarity index 100%
+rename from dynamic-layers/xilinx/recipes-bsp/u-boot/u-boot-xlnx-scr/boot.cmd.xen
+rename to dynamic-recipes/xilinx/recipes-bsp/u-boot/u-boot-xlnx-scr/boot.cmd.xen
+diff --git a/dynamic-layers/xilinx/recipes-bsp/u-boot/xen-boot-cmd.inc b/dynamic-recipes/xilinx/recipes-bsp/u-boot/xen-boot-cmd.inc
+similarity index 100%
+rename from dynamic-layers/xilinx/recipes-bsp/u-boot/xen-boot-cmd.inc
+rename to dynamic-recipes/xilinx/recipes-bsp/u-boot/xen-boot-cmd.inc
+diff --git a/dynamic-layers/xilinx/recipes-extended/xen/xen-xilinx.inc b/dynamic-recipes/xilinx/recipes-extended/xen/xen-xilinx.inc
+similarity index 100%
+rename from dynamic-layers/xilinx/recipes-extended/xen/xen-xilinx.inc
+rename to dynamic-recipes/xilinx/recipes-extended/xen/xen-xilinx.inc
+diff --git a/dynamic-layers/xilinx/recipes-extended/xen/xen_%.bbappend b/dynamic-recipes/xilinx/recipes-extended/xen/xen_%.bbappend
+similarity index 100%
+rename from dynamic-layers/xilinx/recipes-extended/xen/xen_%.bbappend
+rename to dynamic-recipes/xilinx/recipes-extended/xen/xen_%.bbappend
+-- 
+2.43.0
+

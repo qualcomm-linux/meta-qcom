@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Richard Purdie <richard.purdie@linuxfoundation.org>
+Date: Fri, 30 Oct 2026 14:50:16 +0000
+Subject: [PATCH 2/5] security_flags: Rename to allow use of include_all in
+ OE-Core
+
+OE-Core now includes a standard named file with include_all. Switch to
+use the more refined method.
+
+Upstream-Status: Pending [conversion from https://git.yoctoproject.org/experimental-layers/log/?h=meta-virtualization]
+Signed-off-by: Richard Purdie <richard.purdie@linuxfoundation.org>
+---
+ .../include/{virt_security_flags.inc => security_flags.inc}    | 0
+ conf/layer.conf                                                | 3 ---
+ 2 files changed, 3 deletions(-)
+ rename conf/distro/include/{virt_security_flags.inc => security_flags.inc} (100%)
+
+diff --git a/conf/distro/include/virt_security_flags.inc b/conf/distro/include/security_flags.inc
+similarity index 100%
+rename from conf/distro/include/virt_security_flags.inc
+rename to conf/distro/include/security_flags.inc
+diff --git a/conf/layer.conf b/conf/layer.conf
+index 5245ca47..617c7910 100644
+--- a/conf/layer.conf
++++ b/conf/layer.conf
+@@ -22,9 +22,6 @@ LAYERRECOMMENDS = " \
+     selinux \
+ "
+ 
+-# Override security flags
+-#require conf/distro/include/virt_security_flags.inc
+-
+ PREFERRED_PROVIDER_virtual/runc ?= "runc"
+ PREFERRED_PROVIDER_virtual/containerd ?= "containerd"
+ PREFERRED_PROVIDER_virtual/docker ?= "docker-moby"
+-- 
+2.43.0
+

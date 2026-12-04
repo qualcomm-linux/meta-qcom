@@ -5,3 +5,7 @@ repos:
   meta-dpdk:
     branch: master
     url: https://git.yoctoproject.org/meta-dpdk
+    patches:
+      layer-format:
+        repo: meta-qcom
+        path: patches/meta-dpdk/0001-layer.conf-migrate-to-the-new-layer-format.patch
