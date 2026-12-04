@@ -14,6 +14,10 @@ repos:
 
   oe-core:
     url: https://github.com/openembedded/openembedded-core
+    patches:
+      001-shikra-qdsp6sw-firmware:
+        repo: meta-qcom
+        path: patches/oe-core/0001-linux-firmware-backport-qcom-shikra-qdsp6sw-firmware.patch
     layers:
       meta:
 
