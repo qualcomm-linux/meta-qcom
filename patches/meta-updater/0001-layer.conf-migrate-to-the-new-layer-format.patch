@@ -1,0 +1,142 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Fri, 27 Nov 2026 03:01:37 +0000
+Subject: [PATCH] layer.conf: migrate to the new layer format
+
+bitbake and OE-Core moved to a new layer format (OE-Core
+b45a643af881 "core: Migrate to new layer format"): layer.conf is
+parsed on its own and only a few variables leave it, collections and
+priorities are gone, layers are identified by LAYERNAME, and recipes
+for optional layers are found under dynamic-recipes/<layername>/.
+
+Name the layer meta-updater, use the new names of its dependencies
+(adding oe-core, which was implied before) and move the dynamic layers
+to dynamic-recipes/meta-oe-networking, meta-selinux and
+meta-virtualization.
+
+Upstream-Status: Submitted [https://github.com/uptane/meta-updater/pull/269]
+Assisted-by: Claude Code:claude-opus-5-5
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+---
+ conf/layer.conf                               | 31 +++++--------------
+ .../recipes-extended/samba/files/ctdb.conf    |  0
+ .../samba/files/samba-common.conf             |  0
+ .../recipes-extended/samba/samba_%.bbappend   |  0
+ ...fpolicy-Add-policy-module-for-ostree.patch |  0
+ ...nerator-to-read-symlinks-and-manage-.patch |  0
+ .../refpolicy/refpolicy-targeted_git.bbappend |  0
+ .../selinux/libsemanage_%.bbappend            |  0
+ .../ostree-var-relabel/ostree-var-relabel.bb  |  0
+ .../ostree-var-relabel/ostree-var-relabel     |  0
+ .../ostree-var-relabel.service                |  0
+ .../libvirt/files/libvirt.conf                |  0
+ .../libvirt/libvirt_%.bbappend                |  0
+ 13 files changed, 8 insertions(+), 23 deletions(-)
+ rename {dynamic-layers/networking-layer => dynamic-recipes/meta-oe-networking}/recipes-extended/samba/files/ctdb.conf (100%)
+ rename {dynamic-layers/networking-layer => dynamic-recipes/meta-oe-networking}/recipes-extended/samba/files/samba-common.conf (100%)
+ rename {dynamic-layers/networking-layer => dynamic-recipes/meta-oe-networking}/recipes-extended/samba/samba_%.bbappend (100%)
+ rename {dynamic-layers/selinux => dynamic-recipes/meta-selinux}/recipes-security/refpolicy/refpolicy-targeted/0001-refpolicy-Add-policy-module-for-ostree.patch (100%)
+ rename {dynamic-layers/selinux => dynamic-recipes/meta-selinux}/recipes-security/refpolicy/refpolicy-targeted/0002-systemd-allow-generator-to-read-symlinks-and-manage-.patch (100%)
+ rename {dynamic-layers/selinux => dynamic-recipes/meta-selinux}/recipes-security/refpolicy/refpolicy-targeted_git.bbappend (100%)
+ rename {dynamic-layers/selinux => dynamic-recipes/meta-selinux}/recipes-security/selinux/libsemanage_%.bbappend (100%)
+ rename {dynamic-layers/selinux => dynamic-recipes/meta-selinux}/recipes-sota/ostree-var-relabel/ostree-var-relabel.bb (100%)
+ rename {dynamic-layers/selinux => dynamic-recipes/meta-selinux}/recipes-sota/ostree-var-relabel/ostree-var-relabel/ostree-var-relabel (100%)
+ rename {dynamic-layers/selinux => dynamic-recipes/meta-selinux}/recipes-sota/ostree-var-relabel/ostree-var-relabel/ostree-var-relabel.service (100%)
+ rename {dynamic-layers/virtualization-layer => dynamic-recipes/meta-virtualization}/recipes-extended/libvirt/files/libvirt.conf (100%)
+ rename {dynamic-layers/virtualization-layer => dynamic-recipes/meta-virtualization}/recipes-extended/libvirt/libvirt_%.bbappend (100%)
+
+diff --git a/conf/layer.conf b/conf/layer.conf
+index 77bcc35..4d9f4e6 100644
+--- a/conf/layer.conf
++++ b/conf/layer.conf
+@@ -1,18 +1,12 @@
+-# We have a conf and classes directory, add to BBPATH
+-BBPATH .= ":${LAYERDIR}"
++LAYERNAME = "meta-updater"
+ 
+-# We have recipes-* directories, add to BBFILES
+-BBFILES += "${LAYERDIR}/recipes-*/*/*.bb \
+-	${LAYERDIR}/recipes-*/*/*.bbappend"
+-
+-BBFILE_COLLECTIONS += "sota"
+-BBFILE_PATTERN_sota = "^${LAYERDIR}/"
+-BBFILE_PRIORITY_sota = "7"
+-
+-LAYERDEPENDS_sota = "openembedded-layer"
+-LAYERDEPENDS_sota += "meta-python"
+-LAYERDEPENDS_sota += "filesystems-layer"
+-LAYERSERIES_COMPAT_sota = "blacksail"
++LAYERDEPENDS = " \
++    oe-core \
++    meta-oe \
++    meta-oe-python \
++    meta-oe-filesystems \
++"
++LAYERSERIES_COMPAT = "garburn"
+ 
+ SIGGEN_EXCLUDE_SAFE_RECIPE_DEPS += " \
+   aktualizr-device-prov->aktualizr \
+@@ -21,12 +15,3 @@ SIGGEN_EXCLUDE_SAFE_RECIPE_DEPS += " \
+   aktualizr-shared-prov-creds->aktualizr \
+   aktualizr-uboot-env-rollback->aktualizr \
+ "
+-
+-BBFILES_DYNAMIC += " \
+-    networking-layer:${LAYERDIR}/dynamic-layers/networking-layer/*/*/*.bb \
+-    networking-layer:${LAYERDIR}/dynamic-layers/networking-layer/*/*/*.bbappend \
+-    virtualization-layer:${LAYERDIR}/dynamic-layers/virtualization-layer/*/*/*.bb \
+-    virtualization-layer:${LAYERDIR}/dynamic-layers/virtualization-layer/*/*/*.bbappend \
+-    selinux:${LAYERDIR}/dynamic-layers/selinux/*/*/*.bb \
+-    selinux:${LAYERDIR}/dynamic-layers/selinux/*/*/*.bbappend \
+-"
+diff --git a/dynamic-layers/networking-layer/recipes-extended/samba/files/ctdb.conf b/dynamic-recipes/meta-oe-networking/recipes-extended/samba/files/ctdb.conf
+similarity index 100%
+rename from dynamic-layers/networking-layer/recipes-extended/samba/files/ctdb.conf
+rename to dynamic-recipes/meta-oe-networking/recipes-extended/samba/files/ctdb.conf
+diff --git a/dynamic-layers/networking-layer/recipes-extended/samba/files/samba-common.conf b/dynamic-recipes/meta-oe-networking/recipes-extended/samba/files/samba-common.conf
+similarity index 100%
+rename from dynamic-layers/networking-layer/recipes-extended/samba/files/samba-common.conf
+rename to dynamic-recipes/meta-oe-networking/recipes-extended/samba/files/samba-common.conf
+diff --git a/dynamic-layers/networking-layer/recipes-extended/samba/samba_%.bbappend b/dynamic-recipes/meta-oe-networking/recipes-extended/samba/samba_%.bbappend
+similarity index 100%
+rename from dynamic-layers/networking-layer/recipes-extended/samba/samba_%.bbappend
+rename to dynamic-recipes/meta-oe-networking/recipes-extended/samba/samba_%.bbappend
+diff --git a/dynamic-layers/selinux/recipes-security/refpolicy/refpolicy-targeted/0001-refpolicy-Add-policy-module-for-ostree.patch b/dynamic-recipes/meta-selinux/recipes-security/refpolicy/refpolicy-targeted/0001-refpolicy-Add-policy-module-for-ostree.patch
+similarity index 100%
+rename from dynamic-layers/selinux/recipes-security/refpolicy/refpolicy-targeted/0001-refpolicy-Add-policy-module-for-ostree.patch
+rename to dynamic-recipes/meta-selinux/recipes-security/refpolicy/refpolicy-targeted/0001-refpolicy-Add-policy-module-for-ostree.patch
+diff --git a/dynamic-layers/selinux/recipes-security/refpolicy/refpolicy-targeted/0002-systemd-allow-generator-to-read-symlinks-and-manage-.patch b/dynamic-recipes/meta-selinux/recipes-security/refpolicy/refpolicy-targeted/0002-systemd-allow-generator-to-read-symlinks-and-manage-.patch
+similarity index 100%
+rename from dynamic-layers/selinux/recipes-security/refpolicy/refpolicy-targeted/0002-systemd-allow-generator-to-read-symlinks-and-manage-.patch
+rename to dynamic-recipes/meta-selinux/recipes-security/refpolicy/refpolicy-targeted/0002-systemd-allow-generator-to-read-symlinks-and-manage-.patch
+diff --git a/dynamic-layers/selinux/recipes-security/refpolicy/refpolicy-targeted_git.bbappend b/dynamic-recipes/meta-selinux/recipes-security/refpolicy/refpolicy-targeted_git.bbappend
+similarity index 100%
+rename from dynamic-layers/selinux/recipes-security/refpolicy/refpolicy-targeted_git.bbappend
+rename to dynamic-recipes/meta-selinux/recipes-security/refpolicy/refpolicy-targeted_git.bbappend
+diff --git a/dynamic-layers/selinux/recipes-security/selinux/libsemanage_%.bbappend b/dynamic-recipes/meta-selinux/recipes-security/selinux/libsemanage_%.bbappend
+similarity index 100%
+rename from dynamic-layers/selinux/recipes-security/selinux/libsemanage_%.bbappend
+rename to dynamic-recipes/meta-selinux/recipes-security/selinux/libsemanage_%.bbappend
+diff --git a/dynamic-layers/selinux/recipes-sota/ostree-var-relabel/ostree-var-relabel.bb b/dynamic-recipes/meta-selinux/recipes-sota/ostree-var-relabel/ostree-var-relabel.bb
+similarity index 100%
+rename from dynamic-layers/selinux/recipes-sota/ostree-var-relabel/ostree-var-relabel.bb
+rename to dynamic-recipes/meta-selinux/recipes-sota/ostree-var-relabel/ostree-var-relabel.bb
+diff --git a/dynamic-layers/selinux/recipes-sota/ostree-var-relabel/ostree-var-relabel/ostree-var-relabel b/dynamic-recipes/meta-selinux/recipes-sota/ostree-var-relabel/ostree-var-relabel/ostree-var-relabel
+similarity index 100%
+rename from dynamic-layers/selinux/recipes-sota/ostree-var-relabel/ostree-var-relabel/ostree-var-relabel
+rename to dynamic-recipes/meta-selinux/recipes-sota/ostree-var-relabel/ostree-var-relabel/ostree-var-relabel
+diff --git a/dynamic-layers/selinux/recipes-sota/ostree-var-relabel/ostree-var-relabel/ostree-var-relabel.service b/dynamic-recipes/meta-selinux/recipes-sota/ostree-var-relabel/ostree-var-relabel/ostree-var-relabel.service
+similarity index 100%
+rename from dynamic-layers/selinux/recipes-sota/ostree-var-relabel/ostree-var-relabel/ostree-var-relabel.service
+rename to dynamic-recipes/meta-selinux/recipes-sota/ostree-var-relabel/ostree-var-relabel/ostree-var-relabel.service
+diff --git a/dynamic-layers/virtualization-layer/recipes-extended/libvirt/files/libvirt.conf b/dynamic-recipes/meta-virtualization/recipes-extended/libvirt/files/libvirt.conf
+similarity index 100%
+rename from dynamic-layers/virtualization-layer/recipes-extended/libvirt/files/libvirt.conf
+rename to dynamic-recipes/meta-virtualization/recipes-extended/libvirt/files/libvirt.conf
+diff --git a/dynamic-layers/virtualization-layer/recipes-extended/libvirt/libvirt_%.bbappend b/dynamic-recipes/meta-virtualization/recipes-extended/libvirt/libvirt_%.bbappend
+similarity index 100%
+rename from dynamic-layers/virtualization-layer/recipes-extended/libvirt/libvirt_%.bbappend
+rename to dynamic-recipes/meta-virtualization/recipes-extended/libvirt/libvirt_%.bbappend
+-- 
+2.43.0
+

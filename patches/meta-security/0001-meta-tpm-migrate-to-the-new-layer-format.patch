@@ -1,0 +1,91 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Fri, 27 Nov 2026 03:01:37 +0000
+Subject: [PATCH] meta-tpm: migrate to the new layer format
+
+bitbake and OE-Core moved to a new layer format (OE-Core
+b45a643af881 "core: Migrate to new layer format"): layer.conf is
+parsed on its own and only a few variables leave it, collections and
+priorities are gone, layers are identified by LAYERNAME, and recipes
+for optional layers are found under dynamic-recipes/<layername>/.
+
+Name the layer meta-tpm and use the new names of its dependencies. The
+WARN_QA addition moves to conf/layervars.conf, which applies to the
+layer's own recipes as the layer-tpm-layer override did. Drop the
+BBFILES_DYNAMIC entry, whose directory no longer exists, and the
+INHERIT of sanity-meta-tpm, which layer.conf can no longer pass on.
+
+Upstream-Status: Pending
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+---
+ meta-tpm/conf/layer.conf                   | 32 +++++-----------------
+ meta-tpm/conf/layervars.conf               |  1 +
+ meta-tpm/recipes-tpm/swtpm/swtpm_0.10.2.bb |  2 +-
+ 3 files changed, 9 insertions(+), 26 deletions(-)
+ create mode 100644 meta-tpm/conf/layervars.conf
+
+diff --git a/meta-tpm/conf/layer.conf b/meta-tpm/conf/layer.conf
+index b376a93..c03cc11 100644
+--- a/meta-tpm/conf/layer.conf
++++ b/meta-tpm/conf/layer.conf
+@@ -1,30 +1,12 @@
+-# We have a conf and classes directory, add to BBPATH
+-BBPATH .= ":${LAYERDIR}"
++LAYERNAME = "meta-tpm"
+ 
+-# We have a recipes directory, add to BBFILES
+-BBFILES += "${LAYERDIR}/recipes*/*/*.bb ${LAYERDIR}/recipes*/*/*.bbappend"
++LAYERSERIES_COMPAT = "garburn"
+ 
+-BBFILE_COLLECTIONS += "tpm-layer"
+-BBFILE_PATTERN_tpm-layer = "^${LAYERDIR}/"
+-BBFILE_PRIORITY_tpm-layer = "6"
+-
+-LAYERSERIES_COMPAT_tpm-layer = "blacksail"
+-
+-LAYERDEPENDS_tpm-layer = " \
+-    core \
+-    openembedded-layer \
+-    meta-python \
+-"
+-BBLAYERS_LAYERINDEX_NAME_tpm-layer = "meta-tpm"
+-
+-# Sanity check for meta-integrity layer.
+-# Setting SKIP_META_TPM_SANITY_CHECK to "1" would skip the bbappend files check.
+-INHERIT += "sanity-meta-tpm"
+-
+-BBFILES_DYNAMIC += " \
+-networking-layer:${LAYERDIR}/dynamic-layers/meta-networking/recipes-*/*/*.bbappend \
++LAYERDEPENDS = " \
++    oe-core \
++    meta-oe \
++    meta-oe-python \
+ "
++BBLAYERS_LAYERINDEX_NAME_meta-tpm = "meta-tpm"
+ 
+ addpylib ${LAYERDIR}/lib oeqa
+-
+-WARN_QA:append:layer-tpm-layer = " patch-status missing-metadata"
+diff --git a/meta-tpm/conf/layervars.conf b/meta-tpm/conf/layervars.conf
+new file mode 100644
+index 0000000..5241488
+--- /dev/null
++++ b/meta-tpm/conf/layervars.conf
+@@ -0,0 +1 @@
++WARN_QA:append = " patch-status missing-metadata"
+diff --git a/meta-tpm/recipes-tpm/swtpm/swtpm_0.10.2.bb b/meta-tpm/recipes-tpm/swtpm/swtpm_0.10.2.bb
+index 50d2cfc..5ce6657 100644
+--- a/meta-tpm/recipes-tpm/swtpm/swtpm_0.10.2.bb
++++ b/meta-tpm/recipes-tpm/swtpm/swtpm_0.10.2.bb
+@@ -23,7 +23,7 @@ TSS_GROUP = "tss"
+ PACKAGECONFIG ?= "openssl gnutls"
+ PACKAGECONFIG += "${@bb.utils.contains('DISTRO_FEATURES', 'selinux', 'selinux', '', d)}"
+ PACKAGECONFIG += "${@bb.utils.contains('DISTRO_FEATURES', 'seccomp', 'seccomp', '', d)}"
+-PACKAGECONFIG += "${@bb.utils.contains('BBFILE_COLLECTIONS', 'filesystems-layer', 'cuse', '', d)}"
++PACKAGECONFIG += "${@bb.utils.have_layer('meta-oe-filesystems', d, 'cuse', '')}"
+ PACKAGECONFIG[openssl] = "--with-openssl, --without-openssl, openssl"
+ # expect, bash, tpm2-pkcs11-tools (tpm2_ptool), tpmtool and certtool is
+ # used by swtpm-create-tpmca (the last two is provided by gnutls)
+-- 
+2.43.0
+

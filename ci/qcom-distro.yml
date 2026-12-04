@@ -17,6 +17,15 @@ repos:
       refpolicy-upstreamed:
         repo: meta-qcom
         path: patches/meta-qcom-distro/0001-refpolicy-targeted-drop-patches-merged-upstream.patch
+      layer-format:
+        repo: meta-qcom
+        path: patches/meta-qcom-distro/0002-conf-layer.conf-migrate-to-the-new-layer-format.patch
+      pulseaudio-removed:
+        repo: meta-qcom
+        path: patches/meta-qcom-distro/0003-qcom-multimedia-image-drop-the-pulseaudio-clients.patch
+      pipewire-options:
+        repo: meta-qcom
+        path: patches/meta-qcom-distro/0004-pipewire-enable-the-options-the-meta-oe-recipe-had.patch
 
   meta-openembedded:
     url: https://github.com/openembedded/meta-openembedded
@@ -32,12 +41,24 @@ repos:
   meta-ai:
     url: https://github.com/qualcomm-linux/meta-ai
     branch: main
+    patches:
+      layer-format:
+        repo: meta-qcom
+        path: patches/meta-ai/0001-layer.conf-migrate-to-the-new-layer-format.patch
 
   meta-virtualization:
     url: https://git.yoctoproject.org/meta-virtualization
+    patches:
+      layer-format:
+        repo: meta-qcom
+        path: patches/meta-virtualization
 
   meta-audioreach:
     url: https://github.com/AudioReach/meta-audioreach
+    patches:
+      layer-format:
+        repo: meta-qcom
+        path: patches/meta-audioreach/0001-layer.conf-migrate-to-the-new-layer-format.patch
 
   meta-selinux:
     url: https://git.yoctoproject.org/meta-selinux
@@ -48,12 +69,23 @@ repos:
       libselinux-nativesdk:
         repo: meta-qcom
         path: patches/selinux/0002-libselinux-enable-nativesdk.patch
+      layer-format:
+        repo: meta-qcom
+        path: patches/selinux/0003-layer.conf-migrate-to-the-new-layer-format.patch
 
   meta-updater:
     url: https://github.com/uptane/meta-updater
+    patches:
+      layer-format:
+        repo: meta-qcom
+        path: patches/meta-updater/0001-layer.conf-migrate-to-the-new-layer-format.patch
 
   meta-security:
     url: https://git.yoctoproject.org/meta-security
+    patches:
+      layer-format:
+        repo: meta-qcom
+        path: patches/meta-security/0001-meta-tpm-migrate-to-the-new-layer-format.patch
     layers:
       meta-tpm:
 

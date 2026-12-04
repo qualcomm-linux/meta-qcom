@@ -41,7 +41,7 @@ PACKAGE_INSTALL += " \
 # We'd like to include extra packages provided by layers which we do not depend
 # on. This can be handled by .bbappends, but then image recipes including this
 # one would not get all these tools. So simulate dynamic bbappend here.
-PACKAGE_INSTALL_openembedded-layer += " \
+PACKAGE_INSTALL_meta-oe += " \
     cpupower \
     cryptsetup \
     devmem2 \
@@ -53,7 +53,7 @@ PACKAGE_INSTALL_openembedded-layer += " \
     yavta \
 "
 
-PACKAGE_INSTALL_networking-layer += " \
+PACKAGE_INSTALL_meta-oe-networking += " \
     iperf2 \
     iperf3 \
     phytool \
