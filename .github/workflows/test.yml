@@ -140,6 +140,7 @@ jobs:
       kernel: "linux-qcom-es"
       known_failures_file: "ci/known-failures/qcom-distro.yml"
       known_failures_ref: "${{ inputs.pr_head_sha }}"
+      known_failures_base: "${{ inputs.pr_base_sha }}"
       lava_test_plans_ref: "${{ needs.prepare-env.outputs.lava-test-plans-ref }}"
       testkit_ref: "${{ needs.prepare-env.outputs.testkit-ref }}"
       pr_number: "${{ inputs.pr_number }}"
