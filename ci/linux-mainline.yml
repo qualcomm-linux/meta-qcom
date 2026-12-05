@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/siemens/kas/master/kas/schema-kas.json
+
+header:
+  version: 14
+
+repos:
+  meta-linux-mainline:
+    url: https://github.com/betafive/meta-linux-mainline
+    branch: master
+
+local_conf_header:
+  kernelprovider: |
+    require conf/linux-mainline/mainline.inc
+    ERROR_QA:remove:pn-linux-mainline = "version-going-backwards"
