@@ -16,7 +16,7 @@ NO_GENERIC_LICENSE[qcom-ai-stack] = "LICENSE.pdf"
 FETCHCMD_wget = "wget --tries=5 --timeout=1000"
 
 SRC_URI = "https://softwarecenter.qualcomm.com/api/download/software/sdks/Qualcomm_AI_Runtime_Community/All/${PV}/v${PV}.zip"
-SRC_URI[sha256sum] = "093638dfffc0dc55a82ae253100f88f6b0c0d91f5d507e75145a7e5aff8e1ce0"
+SRC_URI[sha256sum] = "8984f54e1404afc04678dabb6cf4ee04d983143753061889da831f7ebadba580"
 
 S = "${UNPACKDIR}/qairt/${PV}"
 
