@@ -7,7 +7,7 @@ SRC_URI = " \
     git://github.com/qualcomm-linux/camera-driver.git;protocol=https;branch=camera-kernel.qclinux.0.0;tag=v${PV} \
 "
 
-SRCREV = "b2e2ac50dace4a9a2023334c0bd6ef2b2540faa4"
+SRCREV = "c46771ef6f2fd0257795e739c323a211dc4ac3df"
 
 inherit module
 
