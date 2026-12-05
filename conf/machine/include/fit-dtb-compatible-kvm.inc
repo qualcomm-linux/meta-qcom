@@ -23,3 +23,5 @@ FIT_DTB_COMPATIBLE[qcom_qam8x97p-qam-camx] = "nord-ride-embedded nord-embedded-e
 FIT_DTB_COMPATIBLE[qcom_nord-qam-camx] = "nord-rrd nord-embedded-el2 nord-rrd-camx nord-camx-el2"
 FIT_DTB_COMPATIBLE[qcom_iq10800md-qam] = "nord-rrd nord-embedded-el2"
 FIT_DTB_COMPATIBLE[qcom_iq10800md-qam-camx] = "nord-rrd nord-embedded-el2 nord-rrd-camx nord-camx-el2"
+FIT_DTB_COMPATIBLE[qcom_qam8x97p-qam-subtype6] = "nord-rrd nord-embedded-el2"
+FIT_DTB_COMPATIBLE[qcom_qam8x97p-qam-subtype6-camx] = "nord-rrd nord-embedded-el2 nord-rrd-camx nord-camx-el2"
