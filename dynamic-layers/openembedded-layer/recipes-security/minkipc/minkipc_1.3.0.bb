@@ -25,7 +25,7 @@ LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=2b1366ebba1ebd9ae25ad19626bbca93 \
                     file://optee-client/optee_client/LICENSE;md5=69663ab153298557a59c67a60a743e5b \
                     file://optee-test/optee_test/LICENSE.md;md5=daa2bcccc666345ab8940aab1315a4fa"
 
-SRCREV_minkipc = "5e3c6951d13162a262ea65ea8e8351228f092b58"
+SRCREV_minkipc = "a99e537a9ccdd1e140417537816028002bf2e996"
 SRCREV_opteec = "acb0885c117e73cb6c5c9b1dd9054cb3f93507ee"
 SRCREV_opteet = "1c3d6be5eaa6174e3dbabf60928d15628e39b994"
 
@@ -39,6 +39,7 @@ EXTRA_OECMAKE = " \
     -DSYSTEMD_UNIT_DIR=${systemd_unitdir}/system \
     -DUDEV_DIR=${nonarch_libdir}/udev/rules.d \
     -DMINKIPC_LIBEXEC_DIR=${base_bindir} \
+    -DTA_DIR=${nonarch_base_libdir}/qtee-tas \
 "
 
 PACKAGE_BEFORE_PN += "${PN}-qteesupplicant"
@@ -63,6 +64,10 @@ INSANE_SKIP:${PN}-ta += "arch"
 FILES:${PN}-qteesupplicant = "${bindir}/qtee_supplicant \
                               ${nonarch_libdir}/udev/rules.d/99-qcomtee-udev.rules \
                               ${base_bindir}/sfs_config \
+                              ${libdir}/qtee-supplicant/*.so.* \
 "
+
+FILES:${PN}-dev += "${libdir}/qtee-supplicant/*.so"
+
 RDEPENDS:${PN}-qteesupplicant = "${PN}"
 RRECOMMENDS:${PN}-qteesupplicant = "mount-tee-partition"
