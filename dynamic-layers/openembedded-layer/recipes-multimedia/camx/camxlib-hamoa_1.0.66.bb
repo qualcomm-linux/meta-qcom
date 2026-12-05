@@ -9,7 +9,7 @@ SRC_URI[chicdk.sha256sum] = "2ae917de1e4c51f7a9ef9adcb7327cf85e5bdb96b9ab0f98afc
 SRC_URI[camxcommon.sha256sum] = "eb898e1c8a583c1de375f7b1c6875467b568d34a767e6ce051b54a2bfb7c01cf"
 SRC_URI[camxtest.sha256sum] = "357bba070e90fd054199343f2ff1688b2cb14854b1d06e2a4db6957b8c82b590"
 
-DEPENDS += "opencv userspace-resource-manager"
+DEPENDS += "opencv4 userspace-resource-manager"
 
 do_install:append() {
     # copy skel file

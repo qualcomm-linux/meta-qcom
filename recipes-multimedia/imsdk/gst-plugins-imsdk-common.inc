@@ -9,7 +9,12 @@ inherit cmake features_check pkgconfig gobject-introspection
 
 REQUIRED_DISTRO_FEATURES = "opengl"
 
-SRC_URI = "git://github.com/qualcomm/qimsdk;protocol=https;nobranch=1;tag=${PV}"
+FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
+
+SRC_URI = " \
+    git://github.com/qualcomm/qimsdk;protocol=https;nobranch=1;tag=${PV} \
+    file://0001-cmake-link-OpenCV-by-full-library-path.patch \
+"
 
 SRCREV = "fd39157d7819fcc45997e49315dcc8c49d148f9f"
 
@@ -30,14 +35,14 @@ PACKAGECONFIG[camera]           = "-DENABLE_GST_PLUGIN_CAMERA_BASE=ON -DENABLE_G
                                    -DENABLE_GST_PLUGIN_CAMERA_BASE=OFF -DENABLE_GST_PLUGIN_QMMFSRC=0 -DENABLE_GST_PLUGIN_JPEGENC=0, camera-service"
 PACKAGECONFIG[camera-apps]      = "-DENABLE_GST_SAMPLE_APPS_CAMERA=1, -DENABLE_GST_SAMPLE_APPS_CAMERA=0, camera-service qcom-fastcv-binaries"
 PACKAGECONFIG[messaging]        = "-DENABLE_GST_MESSAGING_PLUGINS=1, -DENABLE_GST_MESSAGING_PLUGINS=0, librdkafka mosquitto"
-PACKAGECONFIG[ml]               = "-DENABLE_GST_ML_PLUGINS=1, -DENABLE_GST_ML_PLUGINS=0, cairo fontconfig json-glib libeigen opencv, liberation-fonts"
+PACKAGECONFIG[ml]               = "-DENABLE_GST_ML_PLUGINS=1, -DENABLE_GST_ML_PLUGINS=0, cairo fontconfig json-glib libeigen opencv4, liberation-fonts"
 PACKAGECONFIG[onnx]             = "-DENABLE_GST_PLUGIN_MLONNX=1, -DENABLE_GST_PLUGIN_MLONNX=0, onnx onnxruntime"
 PACKAGECONFIG[python]           = "-DENABLE_GST_PYTHON=ON -DENABLE_APP_BUILDER_PYTHON=1 -DPYTHON_SITEPACKAGES_DIR=${PYTHON_SITEPACKAGES_DIR}, \
                                    -DENABLE_GST_PYTHON=OFF -DENABLE_APP_BUILDER_PYTHON=0, , gstreamer1.0-python python3-pyyaml gst-plugins-imsdk-base"
 PACKAGECONFIG[python-apps]      = "-DENABLE_GST_PYTHON_EXAMPLES=1, -DENABLE_GST_PYTHON_EXAMPLES=0"
 PACKAGECONFIG[qairt]            = "-DENABLE_GST_QAIRT_PLUGINS=1 -DENABLE_GST_PLUGIN_MLTOOLS=1, -DENABLE_GST_QAIRT_PLUGINS=0 -DENABLE_GST_PLUGIN_MLTOOLS=0, qairt-sdk, qairt-sdk"
 PACKAGECONFIG[redissink]        = "-DENABLE_GST_PLUGIN_REDISSINK=1, -DENABLE_GST_PLUGIN_REDISSINK=0, hiredis"
-PACKAGECONFIG[sample-apps]      = "-DENABLE_GST_SAMPLE_APPS=1, -DENABLE_GST_SAMPLE_APPS=0, opencv cairo json-glib libsoup gstreamer1.0-plugins-bad pipewire"
+PACKAGECONFIG[sample-apps]      = "-DENABLE_GST_SAMPLE_APPS=1, -DENABLE_GST_SAMPLE_APPS=0, opencv4 cairo json-glib libsoup gstreamer1.0-plugins-bad pipewire"
 PACKAGECONFIG[smartvencbin]     = "-DENABLE_GST_PLUGIN_SMARTVENCBIN=1, -DENABLE_GST_PLUGIN_SMARTVENCBIN=0, smart-venc-ctrl-algo"
 PACKAGECONFIG[sw]               = "-DENABLE_GST_SOFTWARE_PLUGINS=1, -DENABLE_GST_SOFTWARE_PLUGINS=0, gstreamer1.0-rtsp-server"
 PACKAGECONFIG[tflite]           = "-DENABLE_GST_PLUGIN_MLTFLITE=1, -DENABLE_GST_PLUGIN_MLTFLITE=0, tensorflow-lite"
