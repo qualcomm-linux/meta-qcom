@@ -13,10 +13,6 @@ repos:
   meta-qcom-distro:
     url: https://github.com/qualcomm-linux/meta-qcom-distro
     branch: main
-    patches:
-      refpolicy-upstreamed:
-        repo: meta-qcom
-        path: patches/meta-qcom-distro/0001-refpolicy-targeted-drop-patches-merged-upstream.patch
 
   meta-openembedded:
     url: https://github.com/openembedded/meta-openembedded
