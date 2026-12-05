@@ -19,9 +19,16 @@ UBOOT_FIT_MKIMAGE_EXTRA_OPTS ?= "-E"
 
 # The TZ access control config, from QCOM_UBOOT_SPL_FIT_FIRMWARE, loaded along
 # with BL31/OP-TEE/U-Boot at post-ddr.
-UBOOT_FIT_LOADABLES ?= "tz_ac_config"
+UBOOT_FIT_LOADABLES ?= "tz_ac_config tos_fdt"
 UBOOT_FIT_LOADABLE_DESCRIPTION[tz_ac_config] ?= "TZ Access Control Config"
 UBOOT_FIT_LOADABLE_FILENAME[tz_ac_config] ?= "tz_ac_config.bin"
 UBOOT_FIT_LOADABLE_LOADADDRESS[tz_ac_config] ?= "0xbc000000"
 UBOOT_FIT_LOADABLE_ENTRYPOINT[tz_ac_config] ?= "0xbc000000"
-UBOOT_FIT_CONF_LOADABLES ?= "tz_ac_config"
+
+# The FF-A partition manifest of OP-TEE, from QCOM_UBOOT_SPL_FIT_ATF. The SPL
+# hands its load address to BL32.
+UBOOT_FIT_LOADABLE_DESCRIPTION[tos_fdt] ?= "TOS FDT config"
+UBOOT_FIT_LOADABLE_FILENAME[tos_fdt] ?= "nord_tos_fw_manifest.dtb"
+UBOOT_FIT_LOADABLE_LOADADDRESS[tos_fdt] ?= "0xbc280000"
+UBOOT_FIT_LOADABLE_ENTRYPOINT[tos_fdt] ?= "0xbc280000"
+UBOOT_FIT_CONF_LOADABLES ?= "tz_ac_config tos_fdt"
