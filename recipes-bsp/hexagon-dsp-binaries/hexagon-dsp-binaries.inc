@@ -47,6 +47,8 @@ PACKAGE_BEFORE_PN =+ "\
     ${PN}-qcom-hamoa-iot-evk-cdsp \
     ${PN}-qcom-hawi-mtp-adsp \
     ${PN}-qcom-hawi-mtp-cdsp \
+    ${PN}-qcom-iq10-rrd-adsp \
+    ${PN}-qcom-iq10-rrd-cdsp \
     ${PN}-qcom-iq8275-evk-adsp \
     ${PN}-qcom-iq8275-evk-cdsp \
     ${PN}-qcom-iq8275-evk-gdsp \
@@ -124,6 +126,8 @@ LICENSE:${PN}-qcom-hamoa-iot-evk-adsp = "Firmware-qcom-2"
 LICENSE:${PN}-qcom-hamoa-iot-evk-cdsp = "Firmware-qcom-2"
 LICENSE:${PN}-qcom-hawi-mtp-adsp = "Firmware-qcom-2"
 LICENSE:${PN}-qcom-hawi-mtp-cdsp = "Firmware-qcom-2"
+LICENSE:${PN}-qcom-iq10-rrd-adsp = "Firmware-qcom-2"
+LICENSE:${PN}-qcom-iq10-rrd-cdsp = "Firmware-qcom-2"
 LICENSE:${PN}-qcom-iq8275-evk-adsp = "Firmware-qcom-2"
 LICENSE:${PN}-qcom-iq8275-evk-cdsp = "Firmware-qcom-2"
 LICENSE:${PN}-qcom-iq8275-evk-gdsp = "Firmware-qcom-2"
@@ -198,6 +202,8 @@ RDEPENDS:${PN}-qcom-hamoa-iot-evk-adsp = "linux-firmware-qcom-x1e80100-audio (= 
 RDEPENDS:${PN}-qcom-hamoa-iot-evk-cdsp = "linux-firmware-qcom-x1e80100-compute (= 1:${PV})"
 RDEPENDS:${PN}-qcom-hawi-mtp-adsp = "linux-firmware-qcom-hawi-audio (= 1:${PV})"
 RDEPENDS:${PN}-qcom-hawi-mtp-cdsp = "linux-firmware-qcom-hawi-compute (= 1:${PV})"
+RDEPENDS:${PN}-qcom-iq10-rrd-adsp = "${PN}-qcom-sa8797p-ride-adsp (= ${PV})"
+RDEPENDS:${PN}-qcom-iq10-rrd-cdsp = "${PN}-qcom-sa8797p-ride-cdsp (= ${PV})"
 RDEPENDS:${PN}-qcom-iq8275-evk-adsp = "${PN}-qcom-sa8775p-ride-adsp (= ${PV})"
 RDEPENDS:${PN}-qcom-iq8275-evk-cdsp = "${PN}-qcom-qcs8300-ride-cdsp (= ${PV})"
 RDEPENDS:${PN}-qcom-iq8275-evk-gdsp = "${PN}-qcom-sa8775p-ride-gdsp (= ${PV})"
@@ -301,6 +307,8 @@ FILES:${PN}-qcom-hamoa-iot-evk-adsp = "${datadir}/qcom/x1e80100/Qualcomm/Hamoa-I
 FILES:${PN}-qcom-hamoa-iot-evk-cdsp = "${datadir}/qcom/x1e80100/Qualcomm/Hamoa-IoT-EVK/dsp/cdsp*"
 FILES:${PN}-qcom-hawi-mtp-adsp = "${datadir}/qcom/hawi/Qualcomm/Hawi-MTP/dsp/adsp*"
 FILES:${PN}-qcom-hawi-mtp-cdsp = "${datadir}/qcom/hawi/Qualcomm/Hawi-MTP/dsp/cdsp*"
+FILES:${PN}-qcom-iq10-rrd-adsp = "${datadir}/qcom/nord/Qualcomm/IQ10-RRD/dsp/adsp*"
+FILES:${PN}-qcom-iq10-rrd-cdsp = "${datadir}/qcom/nord/Qualcomm/IQ10-RRD/dsp/cdsp*"
 FILES:${PN}-qcom-iq8275-evk-adsp = "${datadir}/qcom/qcs8300/Qualcomm/IQ8275-EVK/dsp/adsp"
 FILES:${PN}-qcom-iq8275-evk-cdsp = "${datadir}/qcom/qcs8300/Qualcomm/IQ8275-EVK/dsp/cdsp*"
 FILES:${PN}-qcom-iq8275-evk-gdsp = "${datadir}/qcom/qcs8300/Qualcomm/IQ8275-EVK/dsp/gdsp*"
