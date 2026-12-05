@@ -692,6 +692,48 @@ jobs:
                 type: 7.3-es
                 dirname: "_linux-qcom-7.3-es"
                 yamlfile: ":ci/linux-qcom-7.3-es.yml"
+          - machine: eliza-evk-emmc
+            distro:
+                name: nodistro
+                yamlfile: ""
+            kernel:
+                type: 7.3-es
+                dirname: "_linux-qcom-7.3-es"
+                yamlfile: ":ci/linux-qcom-7.3-es.yml"
+          - machine: eliza-evk-emmc
+            distro:
+                name: qcom-distro
+                yamlfile: ':ci/qcom-distro.yml'
+            kernel:
+                type: 7.3-es
+                dirname: "_linux-qcom-7.3-es"
+                yamlfile: ":ci/linux-qcom-7.3-es.yml"
+          - machine: eliza-evk-emmc
+            distro:
+                name: qcom-distro-catchall
+                yamlfile: ':ci/qcom-distro-catchall.yml'
+            kernel:
+                type: 7.3-es
+                dirname: "_linux-qcom-7.3-es"
+                yamlfile: ":ci/linux-qcom-7.3-es.yml"
+          - machine: eliza-evk-emmc
+            distro:
+                name: debug
+                yamlfile: ':ci/qcom-distro-catchall.yml:ci/debug.yml:ci/nospdx.yml'
+                profile: extended
+            kernel:
+                type: 7.3-es
+                dirname: "_linux-qcom-7.3-es"
+                yamlfile: ":ci/linux-qcom-7.3-es.yml"
+          - machine: eliza-evk-emmc
+            distro:
+                name: performance
+                yamlfile: ':ci/qcom-distro-catchall.yml:ci/performance.yml:ci/nospdx.yml'
+                profile: full
+            kernel:
+                type: 7.3-es
+                dirname: "_linux-qcom-7.3-es"
+                yamlfile: ":ci/linux-qcom-7.3-es.yml"
           - machine: sdx75-idp
             distro:
                 name: nodistro
