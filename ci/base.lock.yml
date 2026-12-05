@@ -13,7 +13,7 @@ overrides:
         meta-virtualization:
             commit: 89b00d096a432000766729cd721ae647af500112
         meta-audioreach:
-            commit: 8ccc279dc7ad5b9aa5129bbdd74a3173717775d0
+            commit: fc94f9c8212c45ed32c29f3ac58601dbbde47710
         meta-selinux:
             commit: 4f812945311e706a7a096863b81243738829c9a7
         meta-updater:
