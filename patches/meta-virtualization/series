@@ -1,0 +1,5 @@
+0001-Migrate-to-new-layer-format.patch
+0002-security_flags-Rename-to-allow-use-of-include_all-in.patch
+0003-layer.conf-Move-layer-config-to-fragments.patch
+0004-meta-virt-sanity-Use-d-instead-of-e.data.patch
+0005-fixes.patch

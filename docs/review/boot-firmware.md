@@ -1,6 +1,6 @@
 +++
 title = "Boot firmware"
-paths = ["recipes-bsp/firmware-boot/", "recipes-bsp/partition/", "recipes-bsp/u-boot/", "dynamic-layers/arm-toolchain/recipes-bsp/", "dynamic-layers/meta-arm/recipes-bsp/", "dynamic-layers/meta-arm/recipes-security/optee/"]
+paths = ["recipes-bsp/firmware-boot/", "recipes-bsp/partition/", "recipes-bsp/u-boot/", "dynamic-recipes/meta-arm-toolchain/recipes-bsp/", "dynamic-recipes/meta-arm/recipes-bsp/", "dynamic-recipes/meta-arm/recipes-security/optee/"]
 symbols = ["QCOM_BOOT_FIRMWARE", "QCOM_XBL_CONFIG", "QCOM_UEFI_DTB", "QCOM_CDT_FILE"]
 +++
 

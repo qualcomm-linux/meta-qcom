@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Fri, 4 Dec 2026 20:33:41 +0000
+Subject: [PATCH] pipewire: enable the options the meta-oe recipe had
+
+OE-Core took pipewire from meta-oe with the options that need meta-oe
+recipes turned off: the Opus and aptX Bluetooth codecs, JACK, libusb,
+WebRTC echo cancelling and libcamera. This layer has meta-oe and
+meta-multimedia, so enable them again for the target.
+
+Upstream-Status: Pending
+Assisted-by: Claude Code:claude-opus-5-5
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+---
+ recipes-multimedia/pipewire/pipewire_%.bbappend | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/recipes-multimedia/pipewire/pipewire_%.bbappend b/recipes-multimedia/pipewire/pipewire_%.bbappend
+index 38a6863ca..715c291fe 100644
+--- a/recipes-multimedia/pipewire/pipewire_%.bbappend
++++ b/recipes-multimedia/pipewire/pipewire_%.bbappend
+@@ -1,5 +1,12 @@
+ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
+ 
++# OE-Core's pipewire leaves out the options that need recipes from
++# meta-oe, which this layer has, so enable the ones meta-oe's recipe did.
++PACKAGECONFIG:append:class-target:qcom-distro = " \
++    ${@bb.utils.contains('DISTRO_FEATURES', 'bluetooth', 'bluez-opus bluez-aptx', '', d)} \
++    jack libcamera libusb webrtc-echo-cancelling \
++"
++
+ SRC_URI:append:qcom-distro = " file://dmaheap.conf"
+ SRC_URI:append:qcom-distro = " file://pipewire-telephony-dbus.conf"
+ 
+-- 
+2.43.0
+
