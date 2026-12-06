@@ -12,15 +12,6 @@ on:
     types:
       - completed
 
-# Cancel an in-flight test run for a PR when a newer commit (re)triggers the
-# build. This stops an orphaned commit's run from continuing to publish the
-# "Test Results" check and PR comment after the PR head has moved on, so the
-# only surviving results belong to the current head. Re-running failed jobs on
-# an existing run keeps the same run id and is therefore not cancelled.
-concurrency:
-  group: test-pr-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
@@ -30,11 +21,13 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     outputs:
       branch: ${{ steps.branch.outputs.value }}
       pr_number: ${{ steps.branch.outputs.pr_number }}
       pr_url: ${{ steps.branch.outputs.pr_url }}
       pr_base_sha: ${{ steps.branch.outputs.pr_base_sha }}
+      is_pr_head: ${{ steps.pr_head.outputs.is_pr_head }}
     steps:
       # github.event.workflow_run.pull_requests is empty for PRs opened from
       # forked repositories, so the target branch can't be read from the event
@@ -63,10 +56,49 @@ jobs:
           # the build merged the pull request into this commit of its base
           PR_BASE_SHA=$(jq -r '.pull_request.base.sha // "" | select(test("^[0-9a-f]{40}\\z")) // ""' event.json)
           echo "pr_base_sha=$PR_BASE_SHA" >> "$GITHUB_OUTPUT"
+      # Re-running the test run of an older build would cancel the run for
+      # the current head and then publish results for a commit that is no
+      # longer the head of the pull request. Only test the build when it
+      # is of the current head.
+      - id: pr_head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.branch.outputs.pr_number }}
+          BUILD_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          IS_PR_HEAD=true
+          if PR_HEAD_SHA=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq .head.sha); then
+            if [ "$PR_HEAD_SHA" != "$BUILD_HEAD_SHA" ]; then
+              IS_PR_HEAD=false
+              echo "::notice title=Outdated build::Build is of ${BUILD_HEAD_SHA}, but the head of PR #${PR_NUMBER} is now ${PR_HEAD_SHA}. Skipping tests."
+            fi
+          else
+            echo "::warning title=Pull request head::Could not read the head of PR #${PR_NUMBER}; testing the build anyway"
+          fi
+          echo "is_pr_head=$IS_PR_HEAD" >> "$GITHUB_OUTPUT"
 
   test:
     needs: determine-target-branch
-    if: github.event.workflow_run.conclusion == 'success' && needs.determine-target-branch.outputs.branch == 'master'
+    if: |
+      github.event.workflow_run.conclusion == 'success'
+      && needs.determine-target-branch.outputs.branch == 'master'
+      && needs.determine-target-branch.outputs.is_pr_head == 'true'
+    # Cancel an in-flight test run for a PR when a newer commit (re)triggers
+    # the build. This stops an orphaned commit's run from continuing to publish
+    # the "Test Results" check and PR comment after the PR head has moved on,
+    # since those jobs need this one, so the only surviving results belong to
+    # the current head. Re-running failed jobs on an existing run keeps the
+    # same run id.
+    #
+    # The group is taken here rather than for the whole workflow, which would
+    # be entered as soon as a re-run of an outdated build starts and cancel the
+    # run for the current head. A build that isn't of the current head, or
+    # whose head couldn't be checked because determine-target-branch failed,
+    # gets a group of its own run instead, so it can't cancel another run
+    # whether or not GitHub has this job enter its group when it is skipped.
+    concurrency:
+      group: ${{ needs.determine-target-branch.outputs.is_pr_head == 'true' && format('test-pr-{0}-{1}', github.event.workflow_run.head_repository.full_name, github.event.workflow_run.head_branch) || format('test-pr-outdated-{0}', github.run_id) }}
+      cancel-in-progress: true
     permissions:
       contents: read
       actions: read
