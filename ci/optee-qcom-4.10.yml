@@ -1,0 +1,9 @@
+header:
+  version: 14
+
+# OP-TEE OS 4.10. Overrides the pin in optee-os-qcom.inc for the Qualcomm OP-TEE
+# recipes, so that file stays untouched. To add a release, copy this file and
+# change the version, tag and commit.
+local_conf_header:
+  opteeversion: |
+    OPTEE_QCOM_VERSION = "4.10"
