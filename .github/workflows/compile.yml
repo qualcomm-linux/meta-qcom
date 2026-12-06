@@ -263,7 +263,7 @@ jobs:
           INPUTS_DISTRO_NAME: ${{ inputs.distro_name }}
           UPLOAD_URL: ${{ steps.upload_s3_artifacts.outputs.url }}
       - name: Upload build URL
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           overwrite: true
           name: ${{ steps.print-output.outputs.filename }}
