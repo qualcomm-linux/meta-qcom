@@ -125,7 +125,20 @@ jobs:
           find ./results_summary/ -type f -name "*-short.md" | sort | xargs -r cat >> pr-comment.txt
           echo "pr_number=$PR_NUMBER" >> $GITHUB_OUTPUT
 
+      - id: pr_head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.pr_comment_prep.outputs.pr_number }}
+          BUILD_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          PR_HEAD_SHA=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq .head.sha) || exit 0
+          if [ "$PR_HEAD_SHA" != "$BUILD_HEAD_SHA" ]; then
+            echo "::notice title=Outdated build::Build is of ${BUILD_HEAD_SHA}, but the head of PR #${PR_NUMBER} is now ${PR_HEAD_SHA}. Not commenting."
+            echo "outdated=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Comment on PR
+        if: steps.pr_head.outputs.outdated != 'true'
         uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
         with:
           path: pr-comment.txt
