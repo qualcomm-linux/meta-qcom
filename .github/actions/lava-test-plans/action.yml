@@ -200,7 +200,7 @@ runs:
         # only run upload if jobmatrix was generated
         if: ${{ steps.lava-test-plans.outputs.jobmatrix != '' }}
         id: upload-test-plans
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.prefix }}-${{ inputs.distro_name }}
           path: ${{ steps.lava-test-plans.outputs.jobs_out_path }}/**
