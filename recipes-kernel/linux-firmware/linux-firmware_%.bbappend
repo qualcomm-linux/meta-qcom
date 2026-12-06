@@ -16,9 +16,10 @@ ALTERNATIVE_LINK_NAME[ar6004-hw13-bdata] = "${nonarch_base_libdir}/firmware/ath6
 # linux-firmware.git backports, applied only on top of the release they target
 LINUX_FIRMWARE_BACKPORTS_PV = ""
 LINUX_FIRMWARE_BACKPORTS_PV:qcom = "20261124"
-LINUX_FIRMWARE_BACKPORTS_WHENCE_CHKSUM = "1e808f27d874e9f882c7d83b726e620d"
+LINUX_FIRMWARE_BACKPORTS_WHENCE_CHKSUM = "c34f5af30e456969571e706c2dec384b"
 LINUX_FIRMWARE_BACKPORTS = " \
     file://0001-qcom-Update-qdsp6sw-firmware-for-shikra-platform.patch \
+    file://0001-ath10k-WCN3990-hw1.0-update-shikra-wlanmdsp.mbn-to-W.patch \
 "
 
 python () {
