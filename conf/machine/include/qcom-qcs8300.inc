@@ -24,3 +24,6 @@ MACHINE_EXTRA_RRECOMMENDS += " \
 "
 
 QCOM_FIRMWARE_SIGN_SECPROFILE ?= "monaco_security_profile.xml"
+
+# QUP SE firmware U-Boot loads from the qupfw partitions.
+QCOM_QUP_FIRMWARE ?= "qcom/qcs8300/qupv3fw.elf"

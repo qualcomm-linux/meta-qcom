@@ -33,3 +33,6 @@ UBOOT_FIT_UBOOT_ENTRYPOINT ?= "0xaf400000"
 QCOM_FW_SWIV_PLATFORM ?= "lemans"
 
 QCOM_FIRMWARE_SIGN_SECPROFILE ?= "lemans_security_profile.xml"
+
+# QUP SE firmware U-Boot loads from the qupfw partitions.
+QCOM_QUP_FIRMWARE ?= "qcom/sa8775p/qupv3fw.elf"
