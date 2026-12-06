@@ -68,7 +68,7 @@ jobs:
           persist-credentials: false
 
       - name: Download kas
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: kas
           path: ci
