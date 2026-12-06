@@ -22,6 +22,8 @@ RRECOMMENDS:${PN}-firmware = " \
 "
 
 RDEPENDS:${PN}-hexagon-dsp-binaries = " \
+    hexagon-dsp-binaries-qcom-iq10-rrd-adsp \
+    hexagon-dsp-binaries-qcom-iq10-rrd-cdsp \
     hexagon-dsp-binaries-qcom-sa8797p-ride-adsp \
     hexagon-dsp-binaries-qcom-sa8797p-ride-cdsp \
 "
