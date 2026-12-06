@@ -50,7 +50,7 @@ jobs:
           ${KAS_CONTAINER} lock ci/base.yml:ci/qcom-distro.yml:ci/meta-arm.yml:ci/meta-yocto.yml
 
       - name: Upload kas
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: kas
           if-no-files-found: error
@@ -70,7 +70,7 @@ jobs:
           persist-credentials: false
 
       - name: Download kas
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: kas
           path: ci
@@ -91,7 +91,7 @@ jobs:
 
       - name: Look up previous successful build marker in github cache
         id: restore
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: /tmp/build-success-marker
           key: build-success-${{ github.repository }}-${{ github.workflow }}-${{ github.ref_name }}-${{ steps.hash.outputs.run_hash }}
@@ -124,7 +124,7 @@ jobs:
           persist-credentials: false
 
       - name: Download kas
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: kas
           path: ci
@@ -818,7 +818,7 @@ jobs:
         run: date -u +%FT%TZ > /tmp/build-success-marker
 
       - name: Save successful build marker to github cache
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: /tmp/build-success-marker
           key: build-success-${{ github.repository }}-${{ github.workflow }}-${{ github.ref_name }}-${{ needs.github-cache-check.outputs.run_hash }}
