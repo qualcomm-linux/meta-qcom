@@ -374,7 +374,7 @@ runs:
           echo "</details>" >> "${INPUTS_SUMMARY_FILE_NAME}"
       - name: Upload summary
         id: upload-summary
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           path: |
             ${{ inputs.summary_file_name }}
