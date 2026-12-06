@@ -1,0 +1,41 @@
+From 21fdf805d8fe9d87896173356cca5301c8d14c18 Mon Sep 17 00:00:00 2001
+From: SHREYAS JADHAV <shrejadh@qti.qualcomm.com>
+Date: Mon, 23 Nov 2026 12:16:43 +0530
+Subject: [PATCH] backend-drm: use the current device for writeback cleanup
+
+During connector hotplug handling, drm_backend_update_connectors_post_destroy()
+checks the device's existing connectors against the latest DRM resource
+snapshot. The snapshot belongs to the device passed to the function, but
+writeback connectors were incorrectly taken from the backend's primary
+device.
+
+With additional DRM devices, an HPD event on a secondary device could
+therefore cause a writeback connector on the primary device to be treated
+as disappeared and destroyed. This could leave affected outputs with
+stale writeback capture formats and trigger an assertion during capture.
+
+Iterate the writeback connector list owned by the device being updated,
+so it is checked against resources from the same DRM device.
+
+Upstream-Status: Backport [https://gitlab.freedesktop.org/wayland/weston/-/commit/21fdf805d8fe9d87896173356cca5301c8d14c18]
+Signed-off-by: Shreyas Jadhav <shrejadh@qti.qualcomm.com>
+---
+ libweston/backend-drm/drm.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/libweston/backend-drm/drm.c b/libweston/backend-drm/drm.c
+index 6f88f62be..d295ad791 100644
+--- a/libweston/backend-drm/drm.c
++++ b/libweston/backend-drm/drm.c
+@@ -4202,7 +4202,7 @@ drm_backend_update_connectors_post_destroy(struct drm_device *device,
+ 	/* Destroy writeback objects of writeback connectors that have
+ 	 * disappeared. */
+ 	wl_list_for_each_safe(writeback, writeback_next,
+-			      &b->drm->writeback_connector_list, link) {
++			      &device->writeback_connector_list, link) {
+ 		connector_id = writeback->connector.connector_id;
+ 
+ 		if (resources_has_connector(resources, connector_id))
+-- 
+2.34.1
+
