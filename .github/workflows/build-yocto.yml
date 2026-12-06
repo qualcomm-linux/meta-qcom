@@ -91,7 +91,7 @@ jobs:
 
       - name: Look up previous successful build marker in github cache
         id: restore
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: /tmp/build-success-marker
           key: build-success-${{ github.repository }}-${{ github.workflow }}-${{ github.ref_name }}-${{ steps.hash.outputs.run_hash }}
@@ -818,7 +818,7 @@ jobs:
         run: date -u +%FT%TZ > /tmp/build-success-marker
 
       - name: Save successful build marker to github cache
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: /tmp/build-success-marker
           key: build-success-${{ github.repository }}-${{ github.workflow }}-${{ github.ref_name }}-${{ needs.github-cache-check.outputs.run_hash }}
