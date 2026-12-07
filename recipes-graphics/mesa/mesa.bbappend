@@ -8,6 +8,7 @@ SRC_URI:append:qcom = " \
     file://0001-freedreno-Add-chip-id-support-for-Adreno-X2-85.patch \
     file://0002-freedreno-add-basic-device-support-for-Adreno-850-and-845.patch \
     file://0003-tu-enable-FDM-offset-handling-for-GMEM-attachment-fetches.patch \
+    file://0004-egl-wayland-use-the-device-given-with-EGL_DEVICE_EXT.patch \
 "
 
 # Enable freedreno driver

@@ -1,0 +1,125 @@
+From c3bbf2bbb24039bbead44f786cf637f928f18769 Mon Sep 17 00:00:00 2001
+From: Sangeetha Pokala <psangeet@qti.qualcomm.com>
+Date: Wed, 25 Nov 2026 14:20:10 +0530
+Subject: [PATCH] egl/wayland: use the device given with EGL_DEVICE_EXT
+
+EGL_EXT_explicit_device lets an application pass EGL_DEVICE_EXT to
+eglGetPlatformDisplay() to choose the device used for rendering. The
+Wayland platform accepted the attribute but ignored it: it always
+rendered on the compositor's device, unless DRI_PRIME selected another
+one, and reported no error.
+
+Use the requested device's render node for rendering when
+EGL_DEVICE_EXT is given, the same way a DRI_PRIME choice is used, and
+fail with EGL_BAD_MATCH if the device has no usable render node. An
+explicit device takes precedence over DRI_PRIME, which is only applied
+when the application did not choose a device.
+
+A software EGLDeviceEXT selects the software path. A hardware device
+is not silently replaced by software rendering when initialization
+falls back to it.
+
+Assisted-by: LLM
+
+Upstream-Status: Submitted [https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46921]
+Signed-off-by: Sangeetha Pokala <psangeet@qti.qualcomm.com>
+---
+ src/egl/drivers/dri2/platform_wayland.c | 68 ++++++++++++++++++++++++-
+ 1 file changed, 66 insertions(+), 2 deletions(-)
+
+diff --git a/src/egl/drivers/dri2/platform_wayland.c b/src/egl/drivers/dri2/platform_wayland.c
+index cdc790bf5a56..45695514647f 100644
+--- a/src/egl/drivers/dri2/platform_wayland.c
++++ b/src/egl/drivers/dri2/platform_wayland.c
+@@ -2671,6 +2671,52 @@ dri2_initialize_wayland_drm_extensions(struct dri2_egl_display *dri2_dpy)
+    return true;
+ }
+ 
++static bool
++dri2_wl_has_explicit_device(_EGLDisplay *disp)
++{
++   return _eglHasAttrib(disp, EGL_DEVICE_EXT) && disp->Device;
++}
++
++static bool
++dri2_wl_use_explicit_device(_EGLDisplay *disp)
++{
++   struct dri2_egl_display *dri2_dpy = dri2_egl_display(disp);
++   drmDevicePtr drm, current;
++   bool same = false;
++   int fd;
++
++   if (!_eglDeviceSupports(disp->Device, _EGL_DEVICE_DRM)) {
++      _eglError(EGL_BAD_MATCH,
++                "wayland-egl: EGL_DEVICE_EXT is not a DRM device");
++      return false;
++   }
++
++   drm = _eglDeviceDrm(disp->Device);
++   if (!(drm->available_nodes & (1 << DRM_NODE_RENDER))) {
++      _eglError(EGL_BAD_MATCH,
++                "wayland-egl: EGL_DEVICE_EXT has no render node");
++      return false;
++   }
++
++   dri2_dpy->fd_display_gpu = dri2_dpy->fd_render_gpu;
++
++   if (drmGetDevice2(dri2_dpy->fd_render_gpu, 0, &current) == 0) {
++      same = drmDevicesEqual(current, drm);
++      drmFreeDevice(&current);
++   }
++   if (same)
++      return true;
++
++   fd = loader_open_device(drm->nodes[DRM_NODE_RENDER]);
++   if (fd < 0) {
++      _eglError(EGL_BAD_MATCH,
++                "wayland-egl: cannot open the EGL_DEVICE_EXT render node");
++      return false;
++   }
++   dri2_dpy->fd_render_gpu = fd;
++   return true;
++}
++
+ static EGLBoolean
+ dri2_initialize_wayland_drm(_EGLDisplay *disp)
+ {
+@@ -2711,8 +2757,13 @@ dri2_initialize_wayland_drm(_EGLDisplay *disp)
+    if (!dri2_initialize_wayland_drm_extensions(dri2_dpy))
+       goto cleanup;
+ 
+-   loader_get_user_preferred_fd(&dri2_dpy->fd_render_gpu,
+-                                &dri2_dpy->fd_display_gpu);
++   if (dri2_wl_has_explicit_device(disp)) {
++      if (!dri2_wl_use_explicit_device(disp))
++         goto cleanup;
++   } else {
++      loader_get_user_preferred_fd(&dri2_dpy->fd_render_gpu,
++                                   &dri2_dpy->fd_display_gpu);
++   }
+ 
+    if (dri2_dpy->fd_render_gpu != dri2_dpy->fd_display_gpu) {
+       free(dri2_dpy->device_name);
+@@ -3297,6 +3348,19 @@ cleanup:
+ EGLBoolean
+ dri2_initialize_wayland(_EGLDisplay *disp)
+ {
++   if (dri2_wl_has_explicit_device(disp)) {
++      if (_eglDeviceSupports(disp->Device, _EGL_DEVICE_SOFTWARE)) {
++         disp->Options.ForceSoftware = EGL_TRUE;
++         return dri2_initialize_wayland_swrast(disp);
++      }
++
++      if (disp->Options.ForceSoftware) {
++         _eglError(EGL_BAD_MATCH,
++                   "wayland-egl: EGL_DEVICE_EXT is not a software device");
++         return EGL_FALSE;
++      }
++   }
++
+    if (disp->Options.ForceSoftware)
+       return dri2_initialize_wayland_swrast(disp);
+    else
+-- 
+2.34.1
+
