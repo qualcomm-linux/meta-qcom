@@ -11,6 +11,9 @@
 # over the account limit" while the requests around it succeed, so each
 # artifact is retried on its own, a few at a time; gh run download gives up
 # on the first error.
+#
+# print-build-output runs this script by its path, also for the layers that
+# use that action from master, so do not move it.
 
 import fnmatch
 import io
