@@ -1,0 +1,33 @@
+From e818d8ef1b91ef6dbe84763125537895238605cf Mon Sep 17 00:00:00 2001
+From: Saddam Patan <saddam.patan@oss.qualcomm.com>
+Date: Mon, 30 Nov 2026 21:46:30 +0530
+Subject: [PATCH] nord: add links for IQ10 RRD platform
+
+Add links for the IQ10 RRD platform based on SA8797P-Ride platform,
+as IQ10 RRD platform uses SA8797P-Ride platform Hexagon DSP binaries.
+
+Upstream-Status: Backport [https://github.com/linux-msm/hexagon-dsp-binaries/commit/e818d8ef1b91ef6dbe84763125537895238605cf]
+Signed-off-by: Saddam Patan <saddam.patan@oss.qualcomm.com>
+---
+ config.txt | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/config.txt b/config.txt
+index eafecd9..b5be287 100644
+--- a/config.txt
++++ b/config.txt
+@@ -58,6 +58,12 @@ Machine: maili/Qualcomm/Maili-MTP	Qualcomm Technologies, Inc. Maili MTP
+ Install: maili/Qualcomm/Maili-MTP	adsp	LPAIDSP.HT.1.6-00701.4-HAWI-3
+ Reuse: maili/Qualcomm/Maili-MTP	cdsp	hawi/Qualcomm/Hawi-MTP
+ 
++# IQ10 RRD
++Machine: nord/Qualcomm/IQ10-RRD	Qualcomm Technologies, Inc. IQ10 RRD
++Reuse: nord/Qualcomm/IQ10-RRD	adsp	nord/Qualcomm/SA8797P-Ride
++Reuse: nord/Qualcomm/IQ10-RRD	adsp1	nord/Qualcomm/SA8797P-Ride
++Reuse: nord/Qualcomm/IQ10-RRD	cdsp	nord/Qualcomm/SA8797P-Ride
++
+ # SA8797P Ride
+ Machine: nord/Qualcomm/SA8797P-Ride	Qualcomm Technologies, Inc. SA8797P Ride
+ Install: nord/Qualcomm/SA8797P-Ride	adsp	adsp-HPASS.AT.1.0.1-00032-NORD-1
+-- 
+2.34.1
