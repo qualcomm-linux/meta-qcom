@@ -664,6 +664,7 @@ jobs:
       fail-fast: false
       matrix:
         machine:
+          - eliza-evk-emmc
           - nord-rrd
           - nord-rrd-open-fw
         distro:
