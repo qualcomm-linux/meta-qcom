@@ -39,6 +39,23 @@ The commit message (the body) must:
 - avoid unnecessary bullet lists; prefer prose paragraphs;
 - wrap body lines for readability (~72 chars).
 
+When upgrading a recipe that follows a dated tag of a fork this project
+maintains (the `linux-qcom*` kernels, `u-boot-qcom`,
+`trusted-firmware-a-qcom` and `optee-os-qcom`), also list the commits the
+upgrade brings in under `Changelog:`, one line per commit, for example
+from `git log --oneline <old>..<new>`:
+
+```text
+Changelog:
+- 677135aacc18 Flush FF-A boot info to memory
+- fd1c7e773cc5 feat(qti): add EL3 SPMC support for shikra_evk
+```
+
+When the new tag is a rebase, list the patches added, changed or dropped
+on top of the upstream base rather than the whole series. For
+`linux-qcom-next`, which is rebuilt from topic branches, a line per
+branch with its commit count is enough.
+
 ## Sign-off and trailers
 
 Every commit must also carry a `Signed-off-by` trailer matching the
