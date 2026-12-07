@@ -105,6 +105,15 @@ cd core-image-base-rb3gen2-core-kit.rootfs.qcomflash/variants/vision-kit
 qdl --debug prog_firehose_ddr.elf rawprogram*.xml patch*.xml
 ```
 
+Boards that load the programmer through a Sahara config, such as Nord, set
+`qsahara_device_programmer.xml` as the programmer. Each board's directory then
+holds that config, which loads the programmer ELF from the bundle root:
+
+```bash
+cd qcom-multimedia-image-nord-rrd.rootfs.qcomflash/variants/rrd
+qdl --storage ufs qsahara_device_programmer.xml rawprogram*.xml patch*.xml
+```
+
 On builds with VIP enabled, each variant directory also has its own signed
 digest table in `vip-tables`. The table covers the file paths qdl sends, so
 run qdl from the variant directory with the XMLs named as shown:
