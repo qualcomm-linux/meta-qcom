@@ -17,6 +17,7 @@ RRECOMMENDS:${PN}-firmware = " \
     linux-firmware-qcom-nord-audio \
     linux-firmware-qcom-nord-compute \
     linux-firmware-qcom-nord-qupv3fw \
+    linux-firmware-qcom-nord-soccp \
     linux-firmware-qcom-vpu \
 "
 
