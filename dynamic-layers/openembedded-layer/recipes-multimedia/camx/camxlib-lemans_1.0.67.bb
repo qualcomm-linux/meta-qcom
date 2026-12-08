@@ -1,13 +1,13 @@
 PLATFORM = "lemans"
-PBT_BUILD_DATE = "261127"
+PBT_BUILD_DATE = "261206"
 
 require common.inc
 
-SRC_URI[camxlib.sha256sum] = "6a15345360bd75e54586a715f83f12478ae4ec7dc4d983c6e7d36ae010dc5105"
-SRC_URI[camx.sha256sum] = "28dbbd34eaa300075c40bd3debe8cba2431b76d9da53eb1ca3e78a73f1c5afa8"
-SRC_URI[chicdk.sha256sum] = "de83bc40f4ecb3ab843ca78431c86bd91784d5465b31235a4da2db3e1946a9dc"
-SRC_URI[camxcommon.sha256sum] = "bd7a2c1dd2d88e9ab9d4830d582e2e6a72bf925e8e301879cd9cfdb10fa72b44"
-SRC_URI[camxtest.sha256sum] = "cf79b0772d46337f8415c1724173bd632d4ab28aa3c63f2a29c9449751b5307c"
+SRC_URI[camxlib.sha256sum] = "9d82b35052b872ee4ecdbe4a822880182bb3e067acba30e74dc199f05f98e466"
+SRC_URI[camx.sha256sum] = "8ddd633306f85364afe56ccc383ec3ad408e844d7b0bbcc3c48233752eca3a47"
+SRC_URI[chicdk.sha256sum] = "4e3c66720e167c44bfe2acd87a66c0a8692ea1e11f8d1f7f0f2de505f772b425"
+SRC_URI[camxcommon.sha256sum] = "5d6da794648e9b1e8dbb10b3894326ec65a860856c9826448e774b479d2a44c0"
+SRC_URI[camxtest.sha256sum] = "62abd8d18d7f2391b0744359ed0b2b453522af80f6aa89d56c4c15db90c3a1c6"
 
 DEPENDS += " \
     opencv \
