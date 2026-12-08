@@ -112,6 +112,7 @@ FILES:chicdk-${PLATFORM} = "\
     ${libdir}/camx/${PLATFORM}/camera/*.bin \
     ${libdir}/camx/${PLATFORM}/camera/com.qti.sensor*${SOLIBS} \
     ${libdir}/camx/${PLATFORM}/hw/com.qti.chi.*${SOLIBS} \
+    ${libdir}/camx/${PLATFORM}/camera/com.qti.flash.*${SOLIBS} \
     ${libexecdir}/ \
 "
 
