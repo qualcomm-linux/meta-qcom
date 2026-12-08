@@ -6,7 +6,6 @@ FILESEXTRAPATHS:prepend:qcom := "${THISDIR}/${PN}:"
 SRC_URI:append:qcom = " \
     file://workarounds/0001-QCLINUX-arm64-dts-qcom-qcm6490-disable-sdhc1-for-ufs.patch \
     file://workarounds/0001-PENDING-arm64-dts-qcom-Remove-voltage-vote-support-f.patch \
-    file://hamoa-iot-evk-dts/0001-arm64-dts-qcom-hamoa-iot-evk-camera-imx577-Add-DT-ov.patch \
 "
 
 # Include additional kernel configs.
