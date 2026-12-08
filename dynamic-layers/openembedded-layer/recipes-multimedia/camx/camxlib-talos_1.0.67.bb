@@ -1,13 +1,13 @@
 PLATFORM = "talos"
-PBT_BUILD_DATE = "261127"
+PBT_BUILD_DATE = "261206"
 
 require common.inc
 
-SRC_URI[camxlib.sha256sum] = "917f402a5a0492ab800e4f865bc000df22ac249d817f48b503b1ff229663befb"
-SRC_URI[camx.sha256sum] = "e08f199f9a534af76da25a1b54c6137721df989fc3bd8fd43f2287edf8da2a1e"
-SRC_URI[chicdk.sha256sum] = "168bf90fe17476d39673e0471039fe3f4b573b2d0574bdd60d94004cddea7718"
-SRC_URI[camxcommon.sha256sum] = "b7423b884255576bc523f934e72011fc51638c0a3aba74ce2c4c7c86595ba5ec"
-SRC_URI[camxtest.sha256sum] = "4bfeaa12d85f8255f9d721a6be34284122fc3c8875e2d2f5f0eeab533a080c22"
+SRC_URI[camxlib.sha256sum] = "ce0c4c21ddaf59320af92e14cee90779b922f168164ee6fcdc3fd575708e41dc"
+SRC_URI[camx.sha256sum] = "783bf686121dc9ab0334fa82cddd6d09ed0b84fb7a79bda87c9f599a896d7649"
+SRC_URI[chicdk.sha256sum] = "a93b02488ba9d4bcd3c1d36ae7ca61b282d4493173143506e76f453d60b6939b"
+SRC_URI[camxcommon.sha256sum] = "07557ef0415c2e0beff077ab7487fd8ec55796190a1c72319683efa7004cc160"
+SRC_URI[camxtest.sha256sum] = "7af084dd48682c8d76b0d0bb5fd8fc966e81ad7917edb58b780495d179d9341c"
 
 DEPENDS += " \
     opencv \
