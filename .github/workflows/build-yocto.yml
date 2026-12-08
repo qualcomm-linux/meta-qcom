@@ -379,6 +379,10 @@ jobs:
           - type: rt-6.18
             dirname: "_linux-qcom-rt-6.18"
             yamlfile: ":ci/linux-qcom-rt-6.18.yml:ci/kvm.yml"
+          - type: mainline
+            dirname: "_linux-mainline"
+            yamlfile: ":ci/linux-mainline.yml"
+            profile: extended
         exclude:
           # 6.18 RT selects qcom-distro by default, remove others
           - distro:
@@ -397,6 +401,23 @@ jobs:
                 name: performance
             kernel:
                 type: rt-6.18
+          # linux-mainline is only tested with qcom-distro
+          - distro:
+                name: nodistro
+            kernel:
+                type: mainline
+          - distro:
+                name: qcom-distro-catchall
+            kernel:
+                type: mainline
+          - distro:
+                name: debug
+            kernel:
+                type: mainline
+          - distro:
+                name: performance
+            kernel:
+                type: mainline
           # Exclude jobs from compile_stage2
           - machine: eliza-evk-emmc
             kernel:
