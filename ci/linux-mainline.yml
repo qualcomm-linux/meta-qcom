@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/siemens/kas/master/kas/schema-kas.json
+
+header:
+  version: 14
+
+repos:
+  meta-linux-mainline:
+    url: https://github.com/vkraleti/meta-linux-mainline
+    branch: new-layer-format
+
+local_conf_header:
+  kernelprovider: |
+    require conf/linux-mainline/mainline.inc
