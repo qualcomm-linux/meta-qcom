@@ -5,7 +5,12 @@ on:
   schedule:
   # NOTE - changes to the cron spec should be pushed by https://github.com/quic-yocto-ci
   # so that build notification emails will be sent out properly.
-  - cron: "23 10 * * 6"   # weekly job - at "random" time - top of hour can be busy in github
+  # At 10:23 UTC on Saturday and 18:23 UTC on Tuesday - picked a random
+  # "minute" as top of hour can be busy in github. The two runs are about
+  # 3.5 days apart, and the Tuesday one sits between the weekday build
+  # peak and the scheduled builds that start at 0:23 UTC.
+  - cron: "23 10 * * 6"
+  - cron: "23 18 * * 2"
 
 permissions: {}
 
@@ -22,5 +27,5 @@ jobs:
         run: |
           # bitbake refreshes the mtime of every sstate file a build uses, so
           # a file older than 15 days was not used by any build in 15 days
-          find "${CACHE_DIR}/sstate-cache" -not -path "*/ccache/*" -type f -mtime +15 -delete
-          find "${CACHE_DIR}/sstate-cache" -not -path "*/ccache/*" -mindepth 1 -type d -empty -delete
+          find "${CACHE_DIR}/sstate-cache" -ignore_readdir_race -not -path "*/ccache/*" -type f -mtime +15 -delete
+          find "${CACHE_DIR}/sstate-cache" -ignore_readdir_race -not -path "*/ccache/*" -mindepth 1 -type d -empty -delete
