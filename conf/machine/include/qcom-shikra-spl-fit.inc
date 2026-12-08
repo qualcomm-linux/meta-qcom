@@ -5,8 +5,9 @@
 QCOM_UBOOT_SPL_ENTRY ?= "0x0c219000"
 UBOOT_FIT_ARM_TRUSTED_FIRMWARE_LOADADDRESS ?= "0xa1300000"
 UBOOT_FIT_ARM_TRUSTED_FIRMWARE_ENTRYPOINT ?= "0xa1300000"
-UBOOT_FIT_TEE_LOADADDRESS ?= "0xa1400000"
-UBOOT_FIT_TEE_ENTRYPOINT ?= "0xa1400000"
+# Keep the TEE FIT load address aligned with OP-TEE's CFG_TZDRAM_START.
+UBOOT_FIT_TEE_LOADADDRESS ?= "0xa1600000"
+UBOOT_FIT_TEE_ENTRYPOINT ?= "0xa1600000"
 UBOOT_FIT_UBOOT_LOADADDRESS ?= "0x9f400000"
 UBOOT_FIT_UBOOT_ENTRYPOINT ?= "0x9f400000"
 
@@ -25,10 +26,11 @@ QCOM_UBOOT_SPL_FIT_SEGMENTS ?= "fit-elf"
 
 # The PMIC, DCB, SHRM, QcLib, ECC and RPM blobs, all from
 # QCOM_UBOOT_SPL_FIT_FIRMWARE. All but RPM are loaded by the SPL at the
-# pre-ddr stage; RPM goes with BL31/OP-TEE/U-Boot at post-ddr.
+# pre-ddr stage; RPM and the TOS manifest go with BL31/OP-TEE/U-Boot at
+# post-ddr.
 UBOOT_FIT_LOADABLES ?= "\
     pmic_cocos pmic_wailua dcb_lp4 dcb_lp5 ecc \
-    shrm_1 shrm_2 qclib_1 qclib_2 rpm_1 rpm_2 \
+    shrm_1 shrm_2 qclib_1 qclib_2 rpm_1 rpm_2 tos_fdt \
 "
 
 UBOOT_FIT_LOADABLE_DESCRIPTION[pmic_cocos] ?= "PMIC Cocos Config"
@@ -64,8 +66,12 @@ UBOOT_FIT_LOADABLE_DESCRIPTION[qclib_1] ?= "QcLib segment 1"
 UBOOT_FIT_LOADABLE_DESCRIPTION[qclib_2] ?= "QcLib segment 2"
 UBOOT_FIT_LOADABLE_DESCRIPTION[rpm_1] ?= "RPM segment 1"
 UBOOT_FIT_LOADABLE_DESCRIPTION[rpm_2] ?= "RPM segment 2"
+UBOOT_FIT_LOADABLE_DESCRIPTION[tos_fdt] ?= "TOS FDT config"
+UBOOT_FIT_LOADABLE_FILENAME[tos_fdt] ?= "shikra_tos_fw_manifest.dtb"
+UBOOT_FIT_LOADABLE_LOADADDRESS[tos_fdt] ?= "0xa1400000"
+UBOOT_FIT_LOADABLE_ENTRYPOINT[tos_fdt] ?= "0xa1400000"
 
-UBOOT_FIT_CONF_LOADABLES ?= "rpm_1 rpm_2"
+UBOOT_FIT_CONF_LOADABLES ?= "rpm_1 rpm_2 tos_fdt"
 
 # The SPL picks the configuration by description, "pre-ddr" ahead of DDR
 # init and "post-ddr" (set in qcom-uboot-spl-fit.inc) after it.
