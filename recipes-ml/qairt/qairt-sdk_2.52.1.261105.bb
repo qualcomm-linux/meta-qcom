@@ -66,10 +66,10 @@ do_install() {
     install -d ${D}${datadir}/qcom/qcs8300/Qualcomm/QCS8300-RIDE/dsp/cdsp
     install -d ${D}${datadir}/qcom/x1e80100/Qualcomm/Hamoa-IoT-EVK/dsp/cdsp
     install -d ${D}${datadir}/qcom/shikra/Qualcomm/Shikra-CQS-EVK/dsp/cdsp
-    install -d ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp
-    install -d ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp1
-    install -d ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp2
-    install -d ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp3
+    install -d ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride/dsp/cdsp
+    install -d ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride/dsp/cdsp1
+    install -d ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride/dsp/cdsp2
+    install -d ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride/dsp/cdsp3
     install -d ${D}${bindir}
 
     cp -r ${S}/include/* ${D}${includedir}
@@ -82,7 +82,7 @@ do_install() {
     cp -r ${S}/lib/hexagon-v68/unsigned/* ${D}${datadir}/qcom/qcm6490/Thundercomm/RB3gen2/dsp/cdsp
     cp -r ${S}/lib/hexagon-v73/unsigned/* ${D}${datadir}/qcom/sa8775p/Qualcomm/SA8775P-RIDE/dsp/cdsp
     cp -r ${S}/lib/hexagon-v75/unsigned/* ${D}${datadir}/qcom/qcs8300/Qualcomm/QCS8300-RIDE/dsp/cdsp
-    cp -r ${S}/lib/hexagon-v81/unsigned/* ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp
+    cp -r ${S}/lib/hexagon-v81/unsigned/* ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride/dsp/cdsp
 
     # Shikra CQS-EVK uses the same v66 binaries as QCS615-RIDE.
     for lib in ${D}${datadir}/qcom/qcs615/Qualcomm/QCS615-RIDE/dsp/cdsp/*; do \
@@ -102,14 +102,14 @@ do_install() {
         ${D}${datadir}/qcom/sa8775p/Qualcomm/SA8775P-RIDE/dsp/cdsp1/$(basename $lib); \
     done
 
-    # SA8797P-Ride-Embedded cdsp1,cdsp2,cdsp3 are an alias for cdsp used by some FastRPC clients.
-    for lib in ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp/*; do \
+    # SA8797P-Ride cdsp1,cdsp2,cdsp3 are an alias for cdsp used by some FastRPC clients.
+    for lib in ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride/dsp/cdsp/*; do \
         ln -s ../cdsp/$(basename $lib) \
-        ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp1/$(basename $lib); \
+        ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride/dsp/cdsp1/$(basename $lib); \
         ln -s ../cdsp/$(basename $lib) \
-        ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp2/$(basename $lib); \
+        ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride/dsp/cdsp2/$(basename $lib); \
         ln -s ../cdsp/$(basename $lib) \
-        ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp3/$(basename $lib); \
+        ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride/dsp/cdsp3/$(basename $lib); \
     done
 
     cp -r ${S}/bin/${PLATFORM_DIR}/* ${D}${bindir}
@@ -158,10 +158,10 @@ FILES:${PN}-hexagon-v73 += "${datadir}/qcom/sa8775p/Qualcomm/SA8775P-RIDE/dsp/cd
 FILES:${PN}-hexagon-v73 += "${datadir}/qcom/sa8775p/Qualcomm/SA8775P-RIDE/dsp/cdsp1"
 FILES:${PN}-hexagon-v73 += "${datadir}/qcom/x1e80100/Qualcomm/Hamoa-IoT-EVK/dsp/cdsp"
 FILES:${PN}-hexagon-v75 += "${datadir}/qcom/qcs8300/Qualcomm/QCS8300-RIDE/dsp/cdsp"
-FILES:${PN}-hexagon-v81 += "${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp"
-FILES:${PN}-hexagon-v81 += "${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp1"
-FILES:${PN}-hexagon-v81 += "${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp2"
-FILES:${PN}-hexagon-v81 += "${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp3"
+FILES:${PN}-hexagon-v81 += "${datadir}/qcom/nord/Qualcomm/SA8797P-Ride/dsp/cdsp"
+FILES:${PN}-hexagon-v81 += "${datadir}/qcom/nord/Qualcomm/SA8797P-Ride/dsp/cdsp1"
+FILES:${PN}-hexagon-v81 += "${datadir}/qcom/nord/Qualcomm/SA8797P-Ride/dsp/cdsp2"
+FILES:${PN}-hexagon-v81 += "${datadir}/qcom/nord/Qualcomm/SA8797P-Ride/dsp/cdsp3"
 
 RDEPENDS:${PN} += "fastrpc"
 RRECOMMENDS:${PN} += "${PN}-hexagon-v66 ${PN}-hexagon-v68 ${PN}-hexagon-v73 ${PN}-hexagon-v75 ${PN}-hexagon-v81"
