@@ -9,6 +9,8 @@ PACKAGES_FROM_MIXINS_LAYER = " \
     ${PN}-qcom-eliza-mtp-cdsp \
     ${PN}-qcom-hawi-mtp-adsp \
     ${PN}-qcom-hawi-mtp-cdsp \
+    ${PN}-qcom-iq10-rrd-adsp \
+    ${PN}-qcom-iq10-rrd-cdsp \
     ${PN}-qcom-maili-mtp-adsp \
     ${PN}-qcom-maili-mtp-cdsp \
     ${PN}-qcom-sa8797p-ride-adsp \

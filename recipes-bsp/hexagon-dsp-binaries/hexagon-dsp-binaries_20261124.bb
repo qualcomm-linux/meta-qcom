@@ -7,4 +7,8 @@ LIC_FILES_CHKSUM = "\
     file://WHENCE;md5=307e2313e69e976a91f92d81ca4b3966  \
 "
 
+SRC_URI += "\
+    file://0001-nord-add-links-for-IQ10-RRD-platform.patch \
+"
+
 SRCREV = "862bb2be09dbd2e7f1c3f80cd0a384bb5aef1b34"
