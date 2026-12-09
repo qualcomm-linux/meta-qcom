@@ -1,0 +1,54 @@
+From 9106f58ed66ef0c8b434a32b676c3feea88369f4 Mon Sep 17 00:00:00 2001
+From: Sangeetha Pokala <psangeet@qti.qualcomm.com>
+Date: Wed, 2 Dec 2026 22:22:26 +0530
+Subject: [PATCH] freedreno: report YUV dmabuf formats as external-only
+
+fd_screen_query_dmabuf_modifiers() reported external_only as
+!is_rendering_supported(format).  Since NV12 became renderable (for
+GL_EXT_YUV_target), NV12 dmabufs were reported as not external-only, so
+EGL clients such as Weston bound them to GL_TEXTURE_2D and sampled them
+with a plain sampler2D.
+
+The state tracker only lowers YUV to RGB conversion (and adds the
+per-plane views for needs_split_planar_samplers) for samplerExternalOES,
+so nothing converted the data and the raw Y/U/V values were displayed as
+R/G/B.
+
+Report YUV formats as external-only regardless of whether they can be
+rendered to, as crocus, etnaviv and panfrost already do.
+
+Fixes: 286fa7dc869d ("freedreno/fdl: map PIPE_FORMAT_NV12 to FMT6_NV12_4R")
+Upstream-Status: Backport [https://gitlab.freedesktop.org/mesa/mesa/-/commit/9106f58ed66ef0c8b434a32b676c3feea88369f4]
+Assisted-by: LLM
+Signed-off-by: Sangeetha Pokala <psangeet@qti.qualcomm.com>
+Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47151>
+---
+ src/gallium/drivers/freedreno/freedreno_screen.c | 12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/src/gallium/drivers/freedreno/freedreno_screen.c b/src/gallium/drivers/freedreno/freedreno_screen.c
+index bf1b3dd93bb..a30759d1ddf 100644
+--- a/src/gallium/drivers/freedreno/freedreno_screen.c
++++ b/src/gallium/drivers/freedreno/freedreno_screen.c
+@@ -888,8 +888,16 @@ fd_screen_query_dmabuf_modifiers(struct pipe_screen *pscreen,
+          if (modifiers)
+             modifiers[num] = all_modifiers[i];
+ 
+-         if (external_only)
+-            external_only[num] = !is_rendering_supported(pscreen, format);
++         /* YUV formats must be sampled through samplerExternalOES: the
++          * state tracker only lowers the YUV to RGB conversion (and adds the
++          * per-plane views) for external samplers, so a plain sampler2D on a
++          * YUV image returns raw plane values.  Being renderable (for
++          * GL_EXT_YUV_target) says nothing about sampling it as RGB.
++          */
++         if (external_only) {
++            external_only[num] = util_format_is_yuv(format) ||
++                                 !is_rendering_supported(pscreen, format);
++         }
+       }
+ 
+       num++;
+-- 
+2.34.1
+
