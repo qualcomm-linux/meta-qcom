@@ -319,8 +319,10 @@ python () {
                  "or clear QCOM_FLASH_VARIANTS" % (cdt_file, default))
 }
 
-# Write variants/<name> for each variant: a copy of its programmer and XMLs
-# with ../../ paths (links break on Windows) and the variant's CDT.
+# Write variants/<name> for each variant: a copy of its programmer, and its
+# Sahara configs and XMLs with ../../ paths (links break on Windows) and the
+# variant's CDT. A Sahara config as the programmer loads the programmer ELF
+# from the root, so the ELF is not copied.
 create_qcomflash_variants() {
     for variant in ${QCOM_FLASH_VARIANT_LIST}; do
         name="${variant%%:*}"
@@ -336,7 +338,10 @@ create_qcomflash_variants() {
 
         vdir="variants/$name"
         install -d "$vdir"
-        install -m 0644 "$programmer" "$vdir"
+        case "$programmer" in
+        qsahara_*.xml) ;;  # written with the Sahara configs below
+        *) install -m 0644 "$programmer" "$vdir" ;;
+        esac
         for xml in rawprogram[0-9].xml patch*.xml; do
             [ -f "$xml" ] || continue
             sed -e 's|filename="\([^"][^"]*\)"|filename="../../\1"|g' \
@@ -347,6 +352,12 @@ create_qcomflash_variants() {
         if ! grep -qF "filename=\"../../$cdt.bin\"" "$vdir"/rawprogram[0-9].xml 2>/dev/null; then
             bbfatal "qcomflash: no rawprogram XML programs cdt.bin, cannot create variant $name"
         fi
+        # Sahara configs load the programmer and its images from the root
+        for sahara in qsahara_*.xml; do
+            [ -f "$sahara" ] || continue
+            sed -e 's|image_path="\([^"][^"]*\)"|image_path="../../\1"|g' \
+                "$sahara" > "$vdir/$sahara"
+        done
     done
 }
 
