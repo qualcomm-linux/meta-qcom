@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Mon, 7 Dec 2026 00:42:46 +0000
+Subject: [PATCH] pipewire: add libdrm to the vulkan PACKAGECONFIG dependencies
+
+The vulkan SPA plugin requires libdrm, but the vulkan PACKAGECONFIG
+does not depend on it. Builds with opengl in DISTRO_FEATURES get libdrm
+into the sysroot through other dependencies; with vulkan and without
+opengl, do_configure fails:
+
+  spa/plugins/vulkan/meson.build:14:6: ERROR: Dependency "libdrm" not found (tried pkg-config)
+
+Add libdrm to the vulkan dependencies.
+
+Upstream-Status: Submitted [https://lists.openembedded.org/g/openembedded-core/message/252159]
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+---
+ meta/recipes-multimedia/pipewire/pipewire_1.6.11.bb | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/meta/recipes-multimedia/pipewire/pipewire_1.6.11.bb b/meta/recipes-multimedia/pipewire/pipewire_1.6.11.bb
+index 5fe4f3cb907a..186b846c4542 100644
+--- a/meta/recipes-multimedia/pipewire/pipewire_1.6.11.bb
++++ b/meta/recipes-multimedia/pipewire/pipewire_1.6.11.bb
+@@ -149,7 +149,7 @@ PACKAGECONFIG[systemd-user-service] = "-Dsystemd-user-service=enabled,-Dsystemd-
+ PACKAGECONFIG[udev] = "-Dudev=enabled,-Dudev=disabled,udev"
+ PACKAGECONFIG[v4l2] = "-Dv4l2=enabled,-Dv4l2=disabled,udev"
+ PACKAGECONFIG[volume] = "-Dvolume=enabled,-Dvolume=disabled"
+-PACKAGECONFIG[vulkan] = "-Dvulkan=enabled,-Dvulkan=disabled,vulkan-headers vulkan-loader"
++PACKAGECONFIG[vulkan] = "-Dvulkan=enabled,-Dvulkan=disabled,vulkan-headers vulkan-loader libdrm"
+ PACKAGECONFIG[webrtc-echo-cancelling] = "-Decho-cancel-webrtc=enabled,-Decho-cancel-webrtc=disabled,webrtc-audio-processing-2"
+ PACKAGECONFIG[wireplumber] = ",,,wireplumber,,media-session"
+ 
+-- 
+2.43.0
+

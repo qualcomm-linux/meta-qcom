@@ -15,7 +15,7 @@ PACKAGE_INSTALL += " \
     ncurses-terminfo-base \
     net-tools \
     openssh-sftp-server \
-    pulseaudio-misc \
+    pipewire-tools \
     rng-tools \
     stress-ng \
     util-linux \
@@ -37,7 +37,7 @@ PACKAGE_INSTALL:append:libc-glibc = " \
 # one would not get all these tools. So simulate dynamic bbappend here.
 
 # ncurses-terminfo is provided by oe-core layer, but it's only needed for gps (cgps), so include it here
-PACKAGE_INSTALL_openembedded-layer += " \
+PACKAGE_INSTALL_meta-oe += " \
     ${@['crash', '']['${TCLIBC}' == 'musl']} \
     dhrystone \
     gpsd \
@@ -54,8 +54,4 @@ PACKAGE_INSTALL_openembedded-layer += " \
     tinymembench \
     tiobench \
     whetstone \
-"
-
-PACKAGE_INSTALL_multimedia-layer += " \
-    pipewire-tools \
 "

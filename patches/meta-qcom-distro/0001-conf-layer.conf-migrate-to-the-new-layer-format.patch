@@ -1,0 +1,162 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Fri, 27 Nov 2026 03:02:31 +0000
+Subject: [PATCH] conf/layer.conf: migrate to the new layer format
+
+bitbake and OE-Core switched to a new layer format (OE-Core
+b45a643af881 "core: Migrate to new layer format"): layer.conf is
+parsed on its own and only a few variables leave it, collections and
+priorities are gone, layers are identified by LAYERNAME, and recipes
+for optional layers are found under dynamic-recipes/<layername>/.
+
+Name the layer meta-qcom-distro and use the new names of its
+dependencies. The dpdk dynamic recipes move to dynamic-recipes/meta-dpdk,
+the BBFILE_COLLECTIONS checks use bb.utils.have_layer() and the world
+build override becomes layer-meta-qcom-distro.
+
+Upstream-Status: Pending
+Assisted-by: Claude Code:claude-opus-5-5
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+---
+ ci/world.yml                                  |  2 +-
+ conf/layer.conf                               | 47 +++++++------------
+ .../recipes-extended/dpdk/dpdk_%.bbappend     |  0
+ .../images/qcom-networking-image.bbappend     |  0
+ .../images/qcom-multimedia-demo-image.bb      |  2 +-
+ .../qcom-multimedia-demo-proprietary-image.bb |  2 +-
+ .../qcom-multimedia-proprietary-image.bb      |  2 +-
+ .../quickboot-audio/quickboot-audio_1.0.bb    |  4 +-
+ 8 files changed, 23 insertions(+), 36 deletions(-)
+ rename {dynamic-layers/dpdk => dynamic-recipes/meta-dpdk}/recipes-extended/dpdk/dpdk_%.bbappend (100%)
+ rename {dynamic-layers/dpdk => dynamic-recipes/meta-dpdk}/recipes-products/images/qcom-networking-image.bbappend (100%)
+
+diff --git a/ci/world.yml b/ci/world.yml
+index b96d94707..a38a96ae2 100644
+--- a/ci/world.yml
++++ b/ci/world.yml
+@@ -6,4 +6,4 @@ header:
+ local_conf_header:
+   world_build: |
+     EXCLUDE_FROM_WORLD = "1"
+-    EXCLUDE_FROM_WORLD:layer-qcom-distro = "0"
++    EXCLUDE_FROM_WORLD:layer-meta-qcom-distro = "0"
+diff --git a/conf/layer.conf b/conf/layer.conf
+index ac267b8bc..9810f3d7e 100644
+--- a/conf/layer.conf
++++ b/conf/layer.conf
+@@ -1,37 +1,24 @@
+-# We have a conf and classes directory, add to BBPATH
+-BBPATH .= ":${LAYERDIR}"
++LAYERNAME = "meta-qcom-distro"
+ 
+-# We have a packages directory, add to BBFILES
+-BBFILES += "${LAYERDIR}/recipes-*/*/*.bb \
+-            ${LAYERDIR}/recipes-*/*/*.bbappend"
+-
+-BBFILE_COLLECTIONS        += "qcom-distro"
+-BBFILE_PATTERN_qcom-distro := "^${LAYERDIR}/"
+-BBFILE_PRIORITY_qcom-distro = "10"
+-
+-LAYERDEPENDS_qcom-distro = " \
+-    ai \
+-    core \
+-    meta-python \
+-    multimedia-layer \
+-    networking-layer \
+-    openembedded-layer \
+-    qcom \
+-    selinux \
+-    sota \
+-    tpm-layer \
+-    virtualization-layer \
+-    xfce-layer \
++LAYERDEPENDS = " \
++    meta-ai \
++    oe-core \
++    meta-oe-python \
++    meta-oe-multimedia \
++    meta-oe-networking \
++    meta-oe \
++    meta-qcom \
++    meta-selinux \
++    meta-updater \
++    meta-tpm \
++    meta-virtualization \
++    meta-oe-xfce \
+ "
+-LAYERRECOMMENDS_qcom-distro = " \
++LAYERRECOMMENDS = " \
+     meta-audioreach \
+-    dpdk \
+-"
+-BBFILES_DYNAMIC += " \
+-    dpdk:${LAYERDIR}/dynamic-layers/dpdk/*/*/*.bb \
+-    dpdk:${LAYERDIR}/dynamic-layers/dpdk/*/*/*.bbappend \
++    meta-dpdk \
+ "
+-LAYERSERIES_COMPAT_qcom-distro = "blacksail"
++LAYERSERIES_COMPAT = "garburn"
+ 
+ # gst-plugins-imsdk-oss adds the Qdemo launcher to the weston.ini of
+ # weston-init, which is MACHINE_ARCH: as oe-core does for weston->weston-init,
+diff --git a/dynamic-layers/dpdk/recipes-extended/dpdk/dpdk_%.bbappend b/dynamic-recipes/meta-dpdk/recipes-extended/dpdk/dpdk_%.bbappend
+similarity index 100%
+rename from dynamic-layers/dpdk/recipes-extended/dpdk/dpdk_%.bbappend
+rename to dynamic-recipes/meta-dpdk/recipes-extended/dpdk/dpdk_%.bbappend
+diff --git a/dynamic-layers/dpdk/recipes-products/images/qcom-networking-image.bbappend b/dynamic-recipes/meta-dpdk/recipes-products/images/qcom-networking-image.bbappend
+similarity index 100%
+rename from dynamic-layers/dpdk/recipes-products/images/qcom-networking-image.bbappend
+rename to dynamic-recipes/meta-dpdk/recipes-products/images/qcom-networking-image.bbappend
+diff --git a/recipes-products/images/qcom-multimedia-demo-image.bb b/recipes-products/images/qcom-multimedia-demo-image.bb
+index c6a2b31af..50920aab3 100644
+--- a/recipes-products/images/qcom-multimedia-demo-image.bb
++++ b/recipes-products/images/qcom-multimedia-demo-image.bb
+@@ -5,5 +5,5 @@ SUMMARY = "Feature rich Weston Wayland image with support for browser and other
+ EXCLUDE_FROM_WORLD = "1"
+ 
+ CORE_IMAGE_BASE_INSTALL += " \
+-    ${@bb.utils.contains('BBFILE_COLLECTIONS', 'chromium-browser-layer', 'chromium-ozone-wayland', '', d)} \
++    ${@bb.utils.have_layer('chromium-browser-layer', d, 'chromium-ozone-wayland', '')} \
+ "
+diff --git a/recipes-products/images/qcom-multimedia-demo-proprietary-image.bb b/recipes-products/images/qcom-multimedia-demo-proprietary-image.bb
+index ee6f88e41..8f1019716 100644
+--- a/recipes-products/images/qcom-multimedia-demo-proprietary-image.bb
++++ b/recipes-products/images/qcom-multimedia-demo-proprietary-image.bb
+@@ -5,5 +5,5 @@ SUMMARY = "Image Built on top of multimedia proprietary image to support browser
+ EXCLUDE_FROM_WORLD = "1"
+ 
+ CORE_IMAGE_BASE_INSTALL += " \
+-    ${@bb.utils.contains('BBFILE_COLLECTIONS', 'chromium-browser-layer', 'chromium-ozone-wayland', '', d)} \
++    ${@bb.utils.have_layer('chromium-browser-layer', d, 'chromium-ozone-wayland', '')} \
+ "
+diff --git a/recipes-products/images/qcom-multimedia-proprietary-image.bb b/recipes-products/images/qcom-multimedia-proprietary-image.bb
+index 7dfb5f176..736040dd8 100644
+--- a/recipes-products/images/qcom-multimedia-proprietary-image.bb
++++ b/recipes-products/images/qcom-multimedia-proprietary-image.bb
+@@ -31,7 +31,7 @@ CORE_IMAGE_BASE_INSTALL += " \
+ "
+ 
+ CORE_IMAGE_BASE_INSTALL:append = " \
+-    ${@bb.utils.contains('BBFILE_COLLECTIONS', 'meta-audioreach', ' packagegroup-audioreach', '', d)} \
++    ${@bb.utils.have_layer('meta-audioreach', d, ' packagegroup-audioreach', '')} \
+ "
+ 
+ TOOLCHAIN_HOST_TASK:append = " nativesdk-protobuf-compiler"
+diff --git a/recipes-quickboot/quickboot-audio/quickboot-audio_1.0.bb b/recipes-quickboot/quickboot-audio/quickboot-audio_1.0.bb
+index 1a8231ca4..a5d7c7e6e 100644
+--- a/recipes-quickboot/quickboot-audio/quickboot-audio_1.0.bb
++++ b/recipes-quickboot/quickboot-audio/quickboot-audio_1.0.bb
+@@ -7,8 +7,8 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
+ 
+ PACKAGE_ARCH = "${MACHINE_ARCH}"
+ 
+-AUDIOREACH_MODULE = "${@bb.utils.contains('BBFILE_COLLECTIONS', \
+-        'meta-audioreach', 'file://audioreach-modules.conf', '', d)}"
++AUDIOREACH_MODULE = "${@bb.utils.have_layer('meta-audioreach', d, \
++        'file://audioreach-modules.conf', '')}"
+ 
+ # audio-modules-common.conf lists all generic modules
+ # audio-modules.conf is machine-specific and available at "files/${MACHINE}/"
+-- 
+2.43.0
+
