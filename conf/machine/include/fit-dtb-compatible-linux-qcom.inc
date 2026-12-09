@@ -309,9 +309,9 @@ FIT_DTB_COMPATIBLE[qcom_shikracqs-itp-camx] = "shikra-cqs-evk shikra-cqs-evk-cam
 FIT_DTB_COMPATIBLE[qcom_shikraiqs-itp-camx] = "shikra-iqs-evk shikra-iqs-evk-camx shikra-el2"
 FIT_DTB_COMPATIBLE[qcom_shikracqm-itp-camx] = "shikra-cqm-evk shikra-cqm-evk-camx shikra-el2"
 FIT_DTB_COMPATIBLE[qcom_shikraiqs-itp-r10.0-subtype0] = \
-    "shikra-iqs-evk shikra-iqs-evk-m2-wifi-bt"
+    "shikra-iqs-evk shikra-iqs-evk-imx577-camera shikra-iqs-evk-m2-wifi-bt shikra-el2"
 FIT_DTB_COMPATIBLE[qcom_shikraiqs-itp-r8.0-subtype1] = \
-    "shikra-iqs-evk shikra-iqs-evk-m2-wifi-bt"
+    "shikra-iqs-evk shikra-iqs-evk-imx577-camera shikra-iqs-evk-m2-wifi-bt shikra-el2"
 FIT_DTB_COMPATIBLE[qcom_shikracqm-itp-hdmi-el2gh] = \
     "shikra-cqm-evk shikra-cqm-cqs-evk-hdmi"
 FIT_DTB_COMPATIBLE[qcom_shikracqs-itp-hdmi-el2gh] = \
