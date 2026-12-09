@@ -170,10 +170,35 @@ jobs:
       testkit_ref: "${{ needs.prepare-env.outputs.testkit-ref }}"
       pr_number: "${{ inputs.pr_number }}"
       pr_url: "${{ inputs.pr_url }}"
+  test-qcom-distro-sota-cfs:
+    needs: [prepare-env]
+    # Built on push and nightly only (profile full); a PR run has no image to boot.
+    if: ${{ inputs.pr_number == '' }}
+    name: "Test qcom-distro-sota-cfs"
+    permissions:
+      contents: read
+      actions: read
+      checks: write
+      pull-requests: write
+    uses: $/.github/workflows/test-distro.yml
+    secrets:
+      LAVATOKEN: ${{ secrets.LAVATOKEN }}
+    with:
+      build_id: "${{ inputs.build_id }}"
+      devices: "iq-9075-evk,rb3gen2-core-kit"
+      project_name: "meta-qcom"
+      distro_name: "qcom-distro"
+      distro_suffix: "-sota-cfs"
+      kernel: "linux-qcom-next"
+      known_failures_file: "ci/known-failures/qcom-distro.yml"
+      lava_test_plans_ref: "${{ needs.prepare-env.outputs.lava-test-plans-ref }}"
+      testkit_ref: "${{ needs.prepare-env.outputs.testkit-ref }}"
+      pr_number: "${{ inputs.pr_number }}"
+      pr_url: "${{ inputs.pr_url }}"
 
   collect-ids:
     name: "Collect Summary artifact IDs"
-    needs: [test-nodistro, test-qcom-distro, test-qcom-distro_linux-qcom-6-18, test-qcom-distro_linux-qcom-7-3-es, test-qcom-distro_kernel-fit]
+    needs: [test-nodistro, test-qcom-distro, test-qcom-distro_linux-qcom-6-18, test-qcom-distro_linux-qcom-7-3-es, test-qcom-distro_kernel-fit, test-qcom-distro-sota-cfs]
     if: |
       always()
       && contains(needs.*.result, 'success')
@@ -193,5 +218,6 @@ jobs:
           QCOM_DISTRO_6_18_SUMMARY_ID: ${{ needs.test-qcom-distro_linux-qcom-6-18.outputs.summary_id }}
           QCOM_DISTRO_7_3_ES_SUMMARY_ID: ${{ needs.test-qcom-distro_linux-qcom-7-3-es.outputs.summary_id }}
           QCOM_DISTRO_KERNEL_FIT_SUMMARY_ID: ${{ needs.test-qcom-distro_kernel-fit.outputs.summary_id }}
+          QCOM_DISTRO_SOTA_CFS_SUMMARY_ID: ${{ needs.test-qcom-distro-sota-cfs.outputs.summary_id }}
         run: |
-          echo "artifact_ids=${NODISTRO_SUMMARY_ID},${QCOM_DISTRO_SUMMARY_ID},${QCOM_DISTRO_6_18_SUMMARY_ID},${QCOM_DISTRO_7_3_ES_SUMMARY_ID},${QCOM_DISTRO_KERNEL_FIT_SUMMARY_ID}" >> $GITHUB_OUTPUT
+          echo "artifact_ids=${NODISTRO_SUMMARY_ID},${QCOM_DISTRO_SUMMARY_ID},${QCOM_DISTRO_6_18_SUMMARY_ID},${QCOM_DISTRO_7_3_ES_SUMMARY_ID},${QCOM_DISTRO_KERNEL_FIT_SUMMARY_ID},${QCOM_DISTRO_SOTA_CFS_SUMMARY_ID}" >> $GITHUB_OUTPUT
