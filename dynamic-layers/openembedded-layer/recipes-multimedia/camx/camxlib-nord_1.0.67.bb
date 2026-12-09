@@ -17,6 +17,16 @@ do_install:append() {
     # copy skel file
     install -d ${D}${datadir}/qcom
     cp -r ${S}/usr/share/qcom/nord ${D}${datadir}/qcom/
+	
+    # Workaround: the prebuilt camxlib-nord tarball still installs
+    # libbitml_nsp_73na_skel.so under the legacy *-Embedded path.
+    # Relocate it to the path fastrpc expects until the prebuilt is rebuilt.
+    install -d ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride/dsp/cdsp
+    mv ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp/libbitml_nsp_73na_skel.so \
+        ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride/dsp/cdsp/
+    rmdir ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp/cdsp \
+          ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded/dsp \
+          ${D}${datadir}/qcom/nord/Qualcomm/SA8797P-Ride-Embedded
 }
 PACKAGE_BEFORE_PN += "${PN}-skel"
 RDEPENDS:${PN} += "${PN}-skel"
@@ -27,7 +37,7 @@ FILES:${PN}-skel = "\
 # - skel binaries/library are not AArch64 (arch mismatch)      (arch)
 # - Files are installed under /usr/share (non-libdir path) (libdir)
 # Skipping QA checks:'ldflags' because:
-# - Libraries are prebuilt dsp binary 
+# - Libraries are prebuilt dsp binary
 INSANE_SKIP:${PN}-skel += " arch libdir ldflags"
 
 # Preserve ${PN}-skel naming to avoid ambiguity in package identification.
