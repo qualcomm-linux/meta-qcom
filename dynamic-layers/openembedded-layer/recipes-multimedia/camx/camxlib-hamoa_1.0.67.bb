@@ -1,13 +1,13 @@
 PLATFORM = "hamoa"
-PBT_BUILD_DATE = "261127"
+PBT_BUILD_DATE = "261206"
 
 require common.inc
 
-SRC_URI[camxlib.sha256sum] = "1aeff747f3fa2d49279972701b8b21744808a3c41df76df5b39664215ded21b5"
-SRC_URI[camx.sha256sum] = "0e83b42c458e421ec5b869a48545ad9924bbdf09a047a249e463d3395c0d3ea7"
-SRC_URI[chicdk.sha256sum] = "2f4bd8b260968aeded0e899d6c73fece3746ac5def7e60dad1567ff012ffa186"
-SRC_URI[camxcommon.sha256sum] = "8c2ed783127698ca6b36180305bf56f67d26b2ae0c77cfe4fb266520c459dc38"
-SRC_URI[camxtest.sha256sum] = "8f0c3b16295e6c17d16c17b69be7fc67e72cd85f1dc67555ddfd4ae539efae11"
+SRC_URI[camxlib.sha256sum] = "e935354a842b4342b848c3d90a0fb79c1783581c8f1dabc3a3292a960b5e6f17"
+SRC_URI[camx.sha256sum] = "83151e0ff6d2ecc4af8c47c515c98b2aeca7cfa8c2666014a12ab9bc6972f3aa"
+SRC_URI[chicdk.sha256sum] = "83ce469e9a83c44c4054f51d73314cbf44c952e8c3352a1007da683a92d297d1"
+SRC_URI[camxcommon.sha256sum] = "51e14a3b86a6e11f0027e266b075db000da6de7ba51e58d3a0f48d3f753d5a2e"
+SRC_URI[camxtest.sha256sum] = "b6a76b8e32b70be7726a3759da30c6059a95d2d2d8753f250232875ed3c4f62a"
 
 DEPENDS += "opencv userspace-resource-manager"
 
