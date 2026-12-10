@@ -7,7 +7,7 @@ LIC_FILES_CHKSUM = "file://${S}/drivers/net/ethernet/toshiba/tc956x/LICENSE;md5=
 
 inherit module
 
-SRCREV = "2cbd7b9ddf2318d58044dcbd57dc187dfca55034"
+SRCREV = "691e06ae09687728f71b286228b8f720a0976870"
 
 SRC_URI = "git://github.com/qualcomm-linux/TC9564_Host_Driver.git;protocol=https;branch=qcom"
 
