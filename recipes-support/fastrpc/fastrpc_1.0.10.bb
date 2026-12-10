@@ -11,6 +11,7 @@ SRCREV = "84e3eff90ab902b39ec07eb1b4a87d796b507fcc"
 SRC_URI = "\
     git://github.com/qualcomm/fastrpc.git;branch=main;protocol=https;tag=v${PV} \
     file://run-ptest \
+    file://0001-apps_std-fall-back-to-shared-DSP-family-directory-fo.patch \
 "
 
 inherit autotools systemd ptest pkgconfig useradd
