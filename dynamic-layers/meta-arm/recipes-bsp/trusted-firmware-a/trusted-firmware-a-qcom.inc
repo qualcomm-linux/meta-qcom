@@ -17,9 +17,6 @@ SRCREV_tfa = "677135aacc18f8793b86052843eb30d0c022b2a7"
 
 LIC_FILES_CHKSUM += "file://docs/license.rst;md5=6ed7bace7b0bc63021c6eba7b524039e"
 
-COMPATIBLE_MACHINE = "^$"
-COMPATIBLE_MACHINE:aarch64 = "(qcom)"
-
 python () {
     if not d.getVar('FIP_ELF_ADDR'):
         bb.fatal('FIP_ELF_ADDR must be set by the device recipe')

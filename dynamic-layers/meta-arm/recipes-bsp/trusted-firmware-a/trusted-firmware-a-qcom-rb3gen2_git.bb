@@ -1,5 +1,7 @@
 require trusted-firmware-a-qcom.inc
 
+COMPATIBLE_MACHINE = "(qcm6490)"
+
 DEPENDS += "optee-os-qcom-kodiak"
 
 TFA_PLATFORM = "rb3gen2"
