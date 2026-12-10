@@ -32,7 +32,7 @@ on:
         description: "Token used to submit jobs to the LAVA lab"
 env:
   # git sha, tag or branch in lava-test-plans repository
-  LAVA_TEST_PLANS_REF: "ca56cf7a46b0b971131d45188aea2beda262df15"
+  LAVA_TEST_PLANS_REF: "b359250da40afea3bb220a7f0baa48792589a12f"
   # CalVer tag in qcom-linux-testkit repository (format: testkit-YYYY.MM.DD)
   TESTKIT_REF: "testkit-2026.11.13"
 
@@ -61,7 +61,7 @@ jobs:
       LAVATOKEN: ${{ secrets.LAVATOKEN }}
     with:
       build_id: "${{ inputs.build_id }}"
-      devices: "iq-8275-evk,iq-9075-evk,iq-x5121-evk,iq-x7181-evk,qcm6490-idp,rb3gen2-core-kit,dragonboard-410c,dragonboard-820c,rb1-core-kit"
+      devices: "iq-8275-evk,iq-9075-evk,iq-x7181-evk,purwa-iot-evk,qcm6490-idp,rb3gen2-core-kit,dragonboard-410c,dragonboard-820c,rb1-core-kit"
       project_name: "meta-qcom"
       distro_name: "nodistro"
       kernel: "linux-qcom-6.18"
@@ -82,7 +82,7 @@ jobs:
       LAVATOKEN: ${{ secrets.LAVATOKEN }}
     with:
       build_id: "${{ inputs.build_id }}"
-      devices: "eliza-evk-emmc,glymur-crd,iq-8275-evk,iq-9075-evk,iq-x5121-evk,iq-x7181-evk,kaanapali-mtp,nord-rrd,nord-rrd-open-fw,qcm6490-idp,rb3gen2-core-kit,rb1-core-kit,shikra-evk,shikra-evk-open-fw,sm8750-mtp"
+      devices: "eliza-evk-emmc,glymur-crd,iq-8275-evk,iq-9075-evk,iq-x7181-evk,kaanapali-mtp,nord-rrd,nord-rrd-open-fw,purwa-iot-evk,qcm6490-idp,rb3gen2-core-kit,rb1-core-kit,shikra-evk,shikra-evk-open-fw,sm8750-mtp"
       devices_premerge: "glymur-crd,iq-8275-evk,iq-9075-evk,iq-x7181-evk,kaanapali-mtp,qcm6490-idp,rb3gen2-core-kit,rb1-core-kit,shikra-evk,sm8750-mtp"
       project_name: "meta-qcom"
       distro_name: "qcom-distro"
@@ -108,7 +108,7 @@ jobs:
       LAVATOKEN: ${{ secrets.LAVATOKEN }}
     with:
       build_id: "${{ inputs.build_id }}"
-      devices: "iq-8275-evk,iq-9075-evk,iq-x5121-evk,iq-x7181-evk,qcm6490-idp,rb3gen2-core-kit,rb1-core-kit,shikra-evk,shikra-evk-open-fw"
+      devices: "iq-8275-evk,iq-9075-evk,iq-x7181-evk,purwa-iot-evk,qcm6490-idp,rb3gen2-core-kit,rb1-core-kit,shikra-evk,shikra-evk-open-fw"
       devices_premerge: "iq-8275-evk,iq-9075-evk,iq-x7181-evk,qcm6490-idp,rb3gen2-core-kit,rb1-core-kit,shikra-evk"
       project_name: "meta-qcom"
       distro_name: "qcom-distro"
