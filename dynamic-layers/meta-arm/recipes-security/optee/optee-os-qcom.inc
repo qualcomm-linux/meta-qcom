@@ -2,11 +2,11 @@ require recipes-security/optee/optee-os.inc
 
 DEPENDS += "dtc-native"
 
-PV = "4.11.0-qcom-20261119+git"
+PV = "4.11.0-qcom-20261209+g0ed4e2d+git"
 
-SRC_TAG = "tag=qcom-next-4.11-20261119"
+SRC_TAG = "tag=qcom-next-4.11+g0ed4e2d-20261209"
 SRC_URI = "git://github.com/qualcomm-linux/optee_os.git;protocol=https;name=optee;nobranch=1;${SRC_TAG}"
-SRCREV_optee = "e7510c9199ebbb8d2949204f57c0f8103f688129"
+SRCREV_optee = "10359a900523d24e1783e55156bff985fda256cc"
 
 # Enable PKCS#11 TA as part of the OP-TEE build
 EXTRA_OEMAKE:append = " CFG_PKCS11_TA=y"
