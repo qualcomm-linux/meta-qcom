@@ -1,0 +1,181 @@
+From d686ba1b222824cad4f27baa6372ea94042fa73d Mon Sep 17 00:00:00 2001
+From: Anandu Krishnan E <anandu.e@oss.qualcomm.com>
+Date: Thu, 10 Dec 2026 13:23:28 +0530
+Subject: [PATCH] apps_std: fall back to shared DSP family directory for file
+ lookups
+
+Dynamic NSP domains (nsp1001/1002/1003) derive their per-domain search
+directory from the on-device dev_basename (e.g. cdsp1, cdsp2, cdsp3),
+but some targets ship only a single shared family directory (e.g.
+cdsp) rather than one per instance. The shell-loading path already
+had an explicit cdsp/adsp fallback for this; the generic file-open
+path (apps_std_fopen_with_env_fd, fopen_from_dirlist,
+apps_std_get_search_paths_with_env) did not, causing libraries such
+as libsysmondomain_skel.so to fail to open with ENOENT even though
+they exist under the shared family directory.
+
+Add a generic apps_std_domain_family_name() helper that strips the
+trailing instance digits off a per-domain directory name (cdsp3 ->
+cdsp, adsp1 -> adsp, etc.), and use it to add a family-directory
+fallback attempt in all three generic path-resolution call sites.
+
+Signed-off-by: Anandu Krishnan E <anandu.e@oss.qualcomm.com>
+Upstream-Status: Submitted [https://github.com/qualcomm/fastrpc/pull/438]
+---
+ src/apps_std_imp.c | 112 +++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 112 insertions(+)
+
+diff --git a/src/apps_std_imp.c b/src/apps_std_imp.c
+index ba14bb3..3e310fb 100644
+--- a/src/apps_std_imp.c
++++ b/src/apps_std_imp.c
+@@ -26,6 +26,8 @@
+ 
+ #define FARF_CRITICAL 1
+ 
++#include <ctype.h>
++
+ #include "AEEQList.h"
+ #include "AEEStdErr.h"
+ #include "AEEstd.h"
+@@ -138,6 +140,60 @@ static const char *apps_std_domain_name(int domain) {
+   return "reserved";
+ }
+ 
++/*
++ * Multiple instances of the same DSP family (cdsp, cdsp1, cdsp2, ... or
++ * adsp, adsp1, adsp2, ...) commonly share one on-device image and ship
++ * their libraries only under the plain family directory. Strip the
++ * trailing instance digits from a per-domain directory name to get that
++ * shared directory, e.g. "cdsp3" -> "cdsp". Returns NULL if there is no
++ * digit suffix to strip (nothing beyond what the caller already tried).
++ */
++static const char *apps_std_domain_family_name(const char *domain_name) {
++  static __thread char family_buf[MAX_DOMAIN_NAMELEN];
++  size_t len = strlen(domain_name);
++
++  while (len > 0 && isdigit((unsigned char)domain_name[len - 1]))
++    len--;
++  if (len == 0 || len == strlen(domain_name))
++    return NULL;
++
++  strlcpy(family_buf, domain_name, len + 1);
++  return family_buf;
++}
++
++/*
++ * Build "<dirName>/<family_name>/<name>" (or just "<name>" if dirName is
++ * empty), the shared-family-directory counterpart of the per-domain path
++ * each caller already builds as "<dirName>/<domain_name>/<name>". Returns
++ * a malloc'd string the caller must free, or NULL if domain_name has no
++ * family (no digit suffix) or on allocation failure.
++ */
++static char *apps_std_build_family_path(const char *dirName, const char *name,
++                                         const char *domain_name) {
++  const char *family_name = apps_std_domain_family_name(domain_name);
++  char *absName;
++  size_t absNameLen;
++
++  if (!family_name)
++    return NULL;
++
++  absNameLen = strlen(dirName) + strlen(name) + 2 + strlen(family_name) + 1;
++  absName = (char *)malloc(sizeof(char) * absNameLen);
++  if (!absName)
++    return NULL;
++
++  if ('\0' != *dirName) {
++    strlcpy(absName, dirName, absNameLen);
++    strlcat(absName, "/", absNameLen);
++    strlcat(absName, family_name, absNameLen);
++    strlcat(absName, "/", absNameLen);
++    strlcat(absName, name, absNameLen);
++  } else {
++    strlcpy(absName, name, absNameLen);
++  }
++  return absName;
++}
++
+ struct mem_io_to_fd {
+   QNode qn;
+   int size;
+@@ -1085,6 +1141,22 @@ int fopen_from_dirlist(const char *dirList, const char *delim,
+     }
+     FREEIF(absName);
+ 
++    // fallback: shared family directory, e.g. cdsp3 -> cdsp, adsp1 -> adsp
++    absName = apps_std_build_family_path(dirName, name, domain_name);
++    if (absName) {
++      nErr = apps_std_fopen(absName, mode, psout);
++      if (AEE_SUCCESS == nErr) {
++        FARF(ALWAYS, "Successfully opened file %s", absName);
++        if (out_path)
++          *out_path = absName;   /* ownership transferred to caller */
++        else
++          FREEIF(absName);
++        FREEIF(dirListCopy);
++        return nErr;
++      }
++      FREEIF(absName);
++    }
++
+     // fallback: If not found in domain path /vendor/dsp/adsp try in /vendor/dsp
+     absNameLen = strlen(dirName) + strlen(name) + 2;
+     VERIFYC(NULL != (absName = (char *)malloc(sizeof(char) * absNameLen)),
+@@ -1268,6 +1340,22 @@ __QAIC_IMPL_EXPORT int __QAIC_IMPL(apps_std_fopen_with_env_fd)(
+     }
+     FREEIF(absName);
+ 
++    // fallback: shared family directory, e.g. cdsp3 -> cdsp, adsp1 -> adsp
++    absName = apps_std_build_family_path(dirName, name, domain_name);
++    if (absName) {
++      err = apps_std_fopen_fd(absName, mode, fd, len);
++      if (AEE_SUCCESS == err) {
++        FARF(ALWAYS, "Successfully opened file %s", absName);
++        goto bail;
++      }
++      if (err != ENOENT && (nErr == ENOENT || nErr == AEE_SUCCESS)) {
++        nErr = err;
++        errabsName = absName;
++        absName = NULL;
++      }
++      FREEIF(absName);
++    }
++
+     // fallback: If not found in domain path /vendor/dsp/adsp try in /vendor/dsp
+     absNameLen = strlen(dirName) + strlen(name) + 2;
+     VERIFYC(NULL != (absName = (char *)malloc(sizeof(char) * absNameLen)),
+@@ -1389,6 +1477,30 @@ __QAIC_HEADER_EXPORT int __QAIC_IMPL(apps_std_get_search_paths_with_env)(
+       }
+       i++;
+     }
++    // fallback: shared family directory, e.g. cdsp3 -> cdsp, adsp1 -> adsp
++    {
++      const char *family_name = apps_std_domain_family_name(domain_name);
++
++      if (family_name) {
++        size_t pathFamilyLen = strlen(path) + 1 + strlen(family_name) + 1;
++        char *pathFamily = (char *)malloc(sizeof(char) * pathFamilyLen);
++
++        if (pathFamily) {
++          strlcpy(pathFamily, path, pathFamilyLen);
++          strlcat(pathFamily, "/", pathFamilyLen);
++          strlcat(pathFamily, family_name, pathFamilyLen);
++          if ((stat(pathFamily, &st) == 0) && (S_ISDIR(st.st_mode))) {
++            *maxPathLen = STD_MAX(*maxPathLen, strlen(pathFamily) + 1);
++            if (paths && i < pathsLen && paths[i].data &&
++                paths[i].dataLen >= (int)strlen(pathFamily)) {
++              strlcpy(paths[i].data, pathFamily, paths[i].dataLen);
++            }
++            i++;
++          }
++          FREEIF(pathFamily);
++        }
++      }
++    }
+     if ((stat(path, &st) == 0) && (S_ISDIR(st.st_mode))) {
+       *maxPathLen = STD_MAX(*maxPathLen, strlen(path) + 1);
+       if (paths && i < pathsLen && paths[i].data &&
+-- 
+2.34.1
+
