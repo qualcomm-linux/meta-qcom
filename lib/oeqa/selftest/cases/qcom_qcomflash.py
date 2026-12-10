@@ -30,6 +30,11 @@ def variant_xml(xml, cdt):
     return re.sub(r'filename="([^"]+)"', rewrite, xml)
 
 
+def variant_sahara(xml):
+    """Return the bundle Sahara config as a variant directory should hold it."""
+    return re.sub(r'image_path="([^"]+)"', r'image_path="../../\1"', xml)
+
+
 class QcomFlashVariantsTests(OESelftestTestCase):
     """Build a qcomflash bundle and check its variants/<name> directories.
 
@@ -90,6 +95,8 @@ class QcomFlashVariantsTests(OESelftestTestCase):
                       glob.glob(os.path.join(bundle, 'rawprogram[0-9].xml')) +
                       glob.glob(os.path.join(bundle, 'patch*.xml')))
         self.assertTrue(xmls, "no rawprogram/patch XMLs in %s" % bundle)
+        saharas = sorted(os.path.basename(x) for x in
+                         glob.glob(os.path.join(bundle, 'qsahara_*.xml')))
 
         self.assertTrue(filecmp.cmp(
             os.path.join(bundle, 'cdt.bin'),
@@ -101,7 +108,8 @@ class QcomFlashVariantsTests(OESelftestTestCase):
         for name, cdt, programmer in variants:
             with self.subTest(variant=name):
                 vdir = os.path.join(bundle, 'variants', name)
-                for f in [programmer] + xmls:
+                progs = sorted({programmer, *saharas})
+                for f in progs + xmls:
                     self.assertIn('variants/%s/%s' % (name, f), archived,
                                   "%s of variant %s not in the tarball" %
                                   (f, name))
@@ -119,8 +127,16 @@ class QcomFlashVariantsTests(OESelftestTestCase):
                                 "variant %s does not program %s.bin" %
                                 (name, cdt))
 
-                runCmd('%s --allow-fusing --dry-run %s rawprogram*.xml '
-                       'patch*.xml' % (qdl, programmer), cwd=vdir)
+                for sahara in saharas:
+                    with open(os.path.join(bundle, sahara)) as f:
+                        expected = variant_sahara(f.read())
+                    with open(os.path.join(vdir, sahara)) as f:
+                        self.assertEqual(f.read(), expected,
+                                         "%s of variant %s" % (sahara, name))
+
+                for prog in progs:
+                    runCmd('%s --allow-fusing --dry-run %s rawprogram*.xml '
+                           'patch*.xml' % (qdl, prog), cwd=vdir)
 
     def test_variant_without_cdt(self):
         self.write_config('QCOM_FLASH_VARIANTS:append = " no-cdt"')
