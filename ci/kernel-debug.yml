@@ -2,7 +2,7 @@ header:
   version: 14
 
 local_conf_header:
-  debug-build: |
+  kernel-debug: |
     LINUX_QCOM_DEBUG = "1"
 
   cmdline-dbg: |
