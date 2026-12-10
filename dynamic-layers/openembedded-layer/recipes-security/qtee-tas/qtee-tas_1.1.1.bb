@@ -78,20 +78,6 @@ RREPLACES:${PN}-qcs9100 = "minkipc-ta"
 RREPLACES:${PN}-shikra = "minkipc-ta"
 RREPLACES:${PN}-sm8750 = "minkipc-ta"
 
-RCONFLICTS:${PN}-glymur = "minkipc-ta"
-RCONFLICTS:${PN}-hamoa = "minkipc-ta"
-RCONFLICTS:${PN}-kaanapali = "minkipc-ta"
-RCONFLICTS:${PN}-mahua = "minkipc-ta"
-RCONFLICTS:${PN}-nord = "minkipc-ta"
-RCONFLICTS:${PN}-purwa = "minkipc-ta"
-RCONFLICTS:${PN}-qcm2290 = "minkipc-ta"
-RCONFLICTS:${PN}-qcm6490 = "minkipc-ta"
-RCONFLICTS:${PN}-qcs615 = "minkipc-ta"
-RCONFLICTS:${PN}-qcs8300 = "minkipc-ta"
-RCONFLICTS:${PN}-qcs9100 = "minkipc-ta"
-RCONFLICTS:${PN}-shikra = "minkipc-ta"
-RCONFLICTS:${PN}-sm8750 = "minkipc-ta"
-
 # These pkgs are empty and when present will be pulled into SDK
 # by default and cause license conflits, so don't generate them.
 PACKAGES:remove = "${PN}-dbg"
