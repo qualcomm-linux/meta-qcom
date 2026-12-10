@@ -626,90 +626,6 @@ jobs:
                 type: u-boot-qcom-fit-6.18
                 dirname: "_linux-qcom-6.18_u-boot-qcom-fit"
                 yamlfile: ":ci/linux-qcom-6.18.yml:ci/u-boot-qcom.yml:ci/kernel-fit-image.yml"
-          - machine: nord-rrd
-            distro:
-                name: nodistro
-                yamlfile: ""
-            kernel:
-                type: 7.3-es
-                dirname: "_linux-qcom-7.3-es"
-                yamlfile: ":ci/linux-qcom-7.3-es.yml"
-          - machine: nord-rrd
-            distro:
-                name: qcom-distro
-                yamlfile: ':ci/qcom-distro.yml'
-            kernel:
-                type: 7.3-es
-                dirname: "_linux-qcom-7.3-es"
-                yamlfile: ":ci/linux-qcom-7.3-es.yml"
-          - machine: nord-rrd
-            distro:
-                name: qcom-distro-catchall
-                yamlfile: ':ci/qcom-distro-catchall.yml'
-            kernel:
-                type: 7.3-es
-                dirname: "_linux-qcom-7.3-es"
-                yamlfile: ":ci/linux-qcom-7.3-es.yml"
-          - machine: nord-rrd
-            distro:
-                name: debug
-                yamlfile: ':ci/qcom-distro-catchall.yml:ci/debug.yml:ci/nospdx.yml'
-                profile: extended
-            kernel:
-                type: 7.3-es
-                dirname: "_linux-qcom-7.3-es"
-                yamlfile: ":ci/linux-qcom-7.3-es.yml"
-          - machine: nord-rrd
-            distro:
-                name: performance
-                yamlfile: ':ci/qcom-distro-catchall.yml:ci/performance.yml:ci/nospdx.yml'
-                profile: full
-            kernel:
-                type: 7.3-es
-                dirname: "_linux-qcom-7.3-es"
-                yamlfile: ":ci/linux-qcom-7.3-es.yml"
-          - machine: nord-rrd-open-fw
-            distro:
-                name: nodistro
-                yamlfile: ""
-            kernel:
-                type: 7.3-es
-                dirname: "_linux-qcom-7.3-es"
-                yamlfile: ":ci/linux-qcom-7.3-es.yml"
-          - machine: nord-rrd-open-fw
-            distro:
-                name: qcom-distro
-                yamlfile: ':ci/qcom-distro.yml'
-            kernel:
-                type: 7.3-es
-                dirname: "_linux-qcom-7.3-es"
-                yamlfile: ":ci/linux-qcom-7.3-es.yml"
-          - machine: nord-rrd-open-fw
-            distro:
-                name: qcom-distro-catchall
-                yamlfile: ':ci/qcom-distro-catchall.yml'
-            kernel:
-                type: 7.3-es
-                dirname: "_linux-qcom-7.3-es"
-                yamlfile: ":ci/linux-qcom-7.3-es.yml"
-          - machine: nord-rrd-open-fw
-            distro:
-                name: debug
-                yamlfile: ':ci/qcom-distro-catchall.yml:ci/debug.yml:ci/nospdx.yml'
-                profile: extended
-            kernel:
-                type: 7.3-es
-                dirname: "_linux-qcom-7.3-es"
-                yamlfile: ":ci/linux-qcom-7.3-es.yml"
-          - machine: nord-rrd-open-fw
-            distro:
-                name: performance
-                yamlfile: ':ci/qcom-distro-catchall.yml:ci/performance.yml:ci/nospdx.yml'
-                profile: full
-            kernel:
-                type: 7.3-es
-                dirname: "_linux-qcom-7.3-es"
-                yamlfile: ":ci/linux-qcom-7.3-es.yml"
           - machine: sdx75-idp
             distro:
                 name: nodistro
@@ -743,6 +659,60 @@ jobs:
       # no qcom-distro-catchall variant, so its qcom-distro build is the
       # distro-family world build for that machine.
       world: ${{ (startsWith(matrix.distro.name, 'nodistro') || matrix.distro.name == 'qcom-distro-catchall' || (matrix.machine == 'qcom-armv7a' && matrix.distro.name == 'qcom-distro')) && matrix.kernel.type == 'default' }}
+      machine: ${{matrix.machine}}
+      distro_yaml: ${{matrix.distro.yamlfile}}
+      distro_name: ${{matrix.distro.name}}
+      kernel_yaml: ${{matrix.kernel.yamlfile}}
+      kernel_dirname: ${{matrix.kernel.dirname}}
+      cache_dir: ${{ needs.compile-env.outputs.CACHE_DIR }}
+      profile: ${{ inputs.profile }}
+
+  # Build the machines that support the linux-qcom 7.3-es kernel across
+  # the standard distro configurations.
+  compile_73es:
+    needs: [github-cache-check, compile_stage2, compile-env]
+    if: |
+      github.repository_owner == 'qualcomm-linux' &&
+      (inputs.skip_if_github_cached != true || needs.github-cache-check.outputs.cache_hit != 'true')
+    permissions:
+      contents: read
+      packages: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        machine:
+          - eliza-evk-emmc
+          - nord-rrd
+          - nord-rrd-open-fw
+        distro:
+          - name: nodistro
+            yamlfile: ""
+          - name: qcom-distro
+            yamlfile: ':ci/qcom-distro.yml'
+          - name: qcom-distro-catchall
+            yamlfile: ':ci/qcom-distro-catchall.yml'
+          - name: debug
+            yamlfile: ':ci/qcom-distro-catchall.yml:ci/debug.yml:ci/nospdx.yml'
+            profile: extended
+          - name: performance
+            yamlfile: ':ci/qcom-distro-catchall.yml:ci/performance.yml:ci/nospdx.yml'
+            profile: full
+        kernel:
+          - type: 7.3-es
+            dirname: "_linux-qcom-7.3-es"
+            yamlfile: ":ci/linux-qcom-7.3-es.yml"
+    uses: $/.github/workflows/compile.yml
+    with:
+      name: ${{ matrix.machine }}/${{ matrix.distro.name }}${{ matrix.kernel.dirname }}
+      # Which profiles build this entry. Entries without distro.profile are
+      # built by every profile; an entry marked with distro.profile is built
+      # by that profile and by the wider ones above it, ordered pr < full
+      # (push and nightly) < extended. Add "profile: extended" to the distro
+      # entry of a target that is too expensive to build every night.
+      enabled: ${{ (matrix.distro.profile || 'any') == 'any' || (matrix.distro.profile == 'full' && inputs.profile != 'pr') || (matrix.distro.profile == 'extended' && inputs.profile == 'extended') }}
+      # Only one kernel (7.3-es), never the default kernel, so no world build needed.
+      world: false
       machine: ${{matrix.machine}}
       distro_yaml: ${{matrix.distro.yamlfile}}
       distro_name: ${{matrix.distro.name}}
@@ -809,7 +779,7 @@ jobs:
       profile: ${{ inputs.profile }}
 
   publish_summary:
-    needs: [github-cache-check, compile_stage3, compile_uboot, compile_sdk, testimage]
+    needs: [github-cache-check, compile_stage3, compile_73es, compile_uboot, compile_sdk, testimage]
     if: |
       always() && github.repository_owner == 'qualcomm-linux' &&
       (inputs.skip_if_github_cached != true || needs.github-cache-check.outputs.cache_hit != 'true')
@@ -825,7 +795,7 @@ jobs:
           pattern: build-url*
 
   github-cache-save:
-    needs: [github-cache-check, compile_stage3, compile_uboot, compile_sdk, testimage]
+    needs: [github-cache-check, compile_stage3, compile_73es, compile_uboot, compile_sdk, testimage]
     if: |
       github.repository_owner == 'qualcomm-linux' &&
       inputs.skip_if_github_cached == true &&
@@ -842,7 +812,7 @@ jobs:
           key: build-success-${{ github.repository }}-${{ github.workflow }}-${{ github.ref_name }}-${{ needs.github-cache-check.outputs.run_hash }}
 
   build_successful:
-    needs: [compile_stage3, compile_uboot, compile_sdk, testimage]
+    needs: [compile_stage3, compile_73es, compile_uboot, compile_sdk, testimage]
     if: |
       always() && github.repository_owner == 'qualcomm-linux' &&
       !contains(needs.*.result, 'failure') &&
