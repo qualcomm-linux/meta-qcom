@@ -17,3 +17,5 @@ MACHINE_EXTRA_RRECOMMENDS += " \
 "
 
 QCOM_FIRMWARE_SIGN_SECPROFILE ?= "talos_security_profile.xml"
+
+QCOM_CAMXLIB_PACKAGE = "camxlib-talos"

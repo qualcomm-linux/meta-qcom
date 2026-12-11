@@ -33,3 +33,5 @@ UBOOT_FIT_UBOOT_ENTRYPOINT ?= "0xaf400000"
 QCOM_FW_SWIV_PLATFORM ?= "lemans"
 
 QCOM_FIRMWARE_SIGN_SECPROFILE ?= "lemans_security_profile.xml"
+
+QCOM_CAMXLIB_PACKAGE = "camxlib-lemans"

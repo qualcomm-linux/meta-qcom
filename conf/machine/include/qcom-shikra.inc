@@ -16,6 +16,8 @@ MACHINE_EXTRA_RRECOMMENDS += " \
     packagegroup-qcom-boot-additional \
 "
 
+QCOM_CAMXLIB_PACKAGE = "camxlib-shikra"
+
 # Shikra ships a single, EL2-agnostic xbl_config; there is no xbl_config_kvm.elf.
 QCOM_XBL_CONFIG = "xbl_config.elf"
 
