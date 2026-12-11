@@ -6,7 +6,7 @@ LICENSE = "BSD-3-Clause"
 LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=223037c4be0bfc6cf757035432adf983"
 
 SRC_URI = "git://github.com/qualcomm-linux/rtss-mailbox-umd.git;branch=rtss-mailbox-usr.le.0.0;protocol=https;tag=v${PV}"
-SRCREV = "667fbda29be9e4d09ff5dd1b35e8dfda17a6ed63"
+SRCREV = "e8d2e91d63bfc9075665991a899b72c8c6f051b0"
 
 inherit cmake lib_package
 
