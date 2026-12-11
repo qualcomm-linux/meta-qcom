@@ -19,4 +19,8 @@ RRECOMMENDS:${PN}-firmware = " \
 RDEPENDS:${PN}-hexagon-dsp-binaries = " \
     hexagon-dsp-binaries-qcom-eliza-cqs-evk-adsp \
     hexagon-dsp-binaries-qcom-eliza-cqs-evk-cdsp \
+    hexagon-dsp-binaries-qcom-eliza-cqs-evk-emmc-adsp \
+    hexagon-dsp-binaries-qcom-eliza-cqs-evk-emmc-cdsp \
+    hexagon-dsp-binaries-qcom-eliza-cqs-evk-ufs-adsp \
+    hexagon-dsp-binaries-qcom-eliza-cqs-evk-ufs-cdsp \
 "

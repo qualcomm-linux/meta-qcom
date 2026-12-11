@@ -1,0 +1,41 @@
+From 7c7c636a3e522f679f9d816c585804e066a00916 Mon Sep 17 00:00:00 2001
+From: Saddam Patan <saddam.patan@oss.qualcomm.com>
+Date: Tue, 8 Dec 2026 10:53:00 +0800
+Subject: [PATCH] eliza: add links for Eliza CQS EVK eMMC and Eliza CQS EVK UFS
+ platforms
+
+Add links for Eliza CQS EVK eMMC and Eliza CQS EVK  UFS platforms
+based on Eliza CQS EVK as  Eliza CQS EVK eMMC and Eliza CQS EVK UFS
+platforms uses Eliza CQS EVK hexagon dso binaries.
+
+Upstream-Status: Submitted [https://github.com/linux-msm/hexagon-dsp-binaries/pull/150]
+Signed-off-by: Saddam Patan <saddam.patan@oss.qualcomm.com>
+Signed-off-by: Jianping Li <jianping.li@oss.qualcomm.com>
+---
+ config.txt | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/config.txt b/config.txt
+index 1c69a3ac9cc7..8622f675d8ad 100644
+--- a/config.txt
++++ b/config.txt
+@@ -23,6 +23,16 @@ Machine: eliza/Qualcomm/Eliza-CQS-EVK	Qualcomm Technologies, Inc. Eliza CQS EVK
+ Reuse: eliza/Qualcomm/Eliza-CQS-EVK	adsp	eliza/Qualcomm/Eliza-MTP
+ Reuse: eliza/Qualcomm/Eliza-CQS-EVK	cdsp	eliza/Qualcomm/Eliza-MTP
+ 
++# ELIZA CQS EVK UFS
++Machine: eliza/Qualcomm/Eliza-CQS-EVK-UFS	Qualcomm Technologies, Inc. Eliza CQS EVK (UFS)
++Reuse: eliza/Qualcomm/Eliza-CQS-EVK-UFS	adsp	eliza/Qualcomm/Eliza-MTP
++Reuse: eliza/Qualcomm/Eliza-CQS-EVK-UFS	cdsp	eliza/Qualcomm/Eliza-MTP
++
++# ELIZA CQS EVK eMMC
++Machine: eliza/Qualcomm/Eliza-CQS-EVK-eMMC	Qualcomm Technologies, Inc. Eliza CQS EVK (eMMC)
++Reuse: eliza/Qualcomm/Eliza-CQS-EVK-eMMC	adsp	eliza/Qualcomm/Eliza-MTP
++Reuse: eliza/Qualcomm/Eliza-CQS-EVK-eMMC	cdsp	eliza/Qualcomm/Eliza-MTP
++
+ # ELIZA MTP
+ Machine: eliza/Qualcomm/Eliza-MTP	Qualcomm Technologies, Inc. Eliza MTP
+ Install: eliza/Qualcomm/Eliza-MTP	adsp	LPAIDSP.HT.1.2.c2-00080-PAKALA-1
+-- 
+2.43.0
+

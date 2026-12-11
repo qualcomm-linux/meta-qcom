@@ -39,6 +39,10 @@ PACKAGE_BEFORE_PN =+ "\
     ${PN}-qcom-db820c-adsp \
     ${PN}-qcom-eliza-cqs-evk-adsp \
     ${PN}-qcom-eliza-cqs-evk-cdsp \
+    ${PN}-qcom-eliza-cqs-evk-emmc-adsp \
+    ${PN}-qcom-eliza-cqs-evk-emmc-cdsp \
+    ${PN}-qcom-eliza-cqs-evk-ufs-adsp \
+    ${PN}-qcom-eliza-cqs-evk-ufs-cdsp \
     ${PN}-qcom-eliza-mtp-adsp \
     ${PN}-qcom-eliza-mtp-cdsp \
     ${PN}-qcom-glymur-crd-adsp \
@@ -118,6 +122,10 @@ LICENSE:${PN}-arduino-monza-gdsp = "LicenseRef-Firmware-qcom-2"
 LICENSE:${PN}-qcom-db820c-adsp = "LicenseRef-Firmware-qcom"
 LICENSE:${PN}-qcom-eliza-cqs-evk-adsp = "LicenseRef-Firmware-qcom-2"
 LICENSE:${PN}-qcom-eliza-cqs-evk-cdsp = "LicenseRef-Firmware-qcom-2"
+LICENSE:${PN}-qcom-eliza-cqs-evk-emmc-adsp = "LicenseRef-Firmware-qcom-2"
+LICENSE:${PN}-qcom-eliza-cqs-evk-emmc-cdsp = "LicenseRef-Firmware-qcom-2"
+LICENSE:${PN}-qcom-eliza-cqs-evk-ufs-adsp = "LicenseRef-Firmware-qcom-2"
+LICENSE:${PN}-qcom-eliza-cqs-evk-ufs-cdsp = "LicenseRef-Firmware-qcom-2"
 LICENSE:${PN}-qcom-eliza-mtp-adsp = "LicenseRef-Firmware-qcom-2"
 LICENSE:${PN}-qcom-eliza-mtp-cdsp = "LicenseRef-Firmware-qcom-2"
 LICENSE:${PN}-qcom-glymur-crd-adsp = "LicenseRef-Firmware-qcom-2"
@@ -194,6 +202,10 @@ RDEPENDS:${PN}-arduino-monza-gdsp = "${PN}-qcom-sa8775p-ride-gdsp (= ${PV})"
 RDEPENDS:${PN}-qcom-db820c-adsp = "linux-firmware-qcom-apq8096-audio (= 1:${PV})"
 RDEPENDS:${PN}-qcom-eliza-cqs-evk-adsp = "${PN}-qcom-eliza-mtp-adsp (= ${PV})"
 RDEPENDS:${PN}-qcom-eliza-cqs-evk-cdsp = "${PN}-qcom-eliza-mtp-cdsp (= ${PV})"
+RDEPENDS:${PN}-qcom-eliza-cqs-evk-emmc-adsp = "${PN}-qcom-eliza-mtp-adsp (= ${PV})"
+RDEPENDS:${PN}-qcom-eliza-cqs-evk-emmc-cdsp = "${PN}-qcom-eliza-mtp-cdsp (= ${PV})"
+RDEPENDS:${PN}-qcom-eliza-cqs-evk-ufs-adsp = "${PN}-qcom-eliza-mtp-adsp (= ${PV})"
+RDEPENDS:${PN}-qcom-eliza-cqs-evk-ufs-cdsp = "${PN}-qcom-eliza-mtp-cdsp (= ${PV})"
 RDEPENDS:${PN}-qcom-eliza-mtp-adsp = "linux-firmware-qcom-eliza-audio (= 1:${PV})"
 RDEPENDS:${PN}-qcom-eliza-mtp-cdsp = "linux-firmware-qcom-eliza-compute (= 1:${PV})"
 RDEPENDS:${PN}-qcom-glymur-crd-adsp = "linux-firmware-qcom-glymur-audio (= 1:${PV})"
@@ -299,6 +311,10 @@ FILES:${PN}-arduino-monza-gdsp = "${datadir}/qcom/qcs8300/Arduino/Monza/dsp/gdsp
 FILES:${PN}-qcom-db820c-adsp = "${datadir}/qcom/apq8096/Qualcomm/db820c/dsp/adsp"
 FILES:${PN}-qcom-eliza-cqs-evk-adsp = "${datadir}/qcom/eliza/Qualcomm/Eliza-CQS-EVK/dsp/adsp"
 FILES:${PN}-qcom-eliza-cqs-evk-cdsp = "${datadir}/qcom/eliza/Qualcomm/Eliza-CQS-EVK/dsp/cdsp*"
+FILES:${PN}-qcom-eliza-cqs-evk-emmc-adsp = "${datadir}/qcom/eliza/Qualcomm/Eliza-CQS-EVK-eMMC/dsp/adsp"
+FILES:${PN}-qcom-eliza-cqs-evk-emmc-cdsp = "${datadir}/qcom/eliza/Qualcomm/Eliza-CQS-EVK-eMMC/dsp/cdsp*"
+FILES:${PN}-qcom-eliza-cqs-evk-ufs-adsp = "${datadir}/qcom/eliza/Qualcomm/Eliza-CQS-EVK-UFS/dsp/adsp"
+FILES:${PN}-qcom-eliza-cqs-evk-ufs-cdsp = "${datadir}/qcom/eliza/Qualcomm/Eliza-CQS-EVK-UFS/dsp/cdsp*"
 FILES:${PN}-qcom-eliza-mtp-adsp = "${datadir}/qcom/eliza/Qualcomm/Eliza-MTP/dsp/adsp*"
 FILES:${PN}-qcom-eliza-mtp-cdsp = "${datadir}/qcom/eliza/Qualcomm/Eliza-MTP/dsp/cdsp*"
 FILES:${PN}-qcom-glymur-crd-adsp = "${datadir}/qcom/glymur/Qualcomm/Glymur-CRD/dsp/adsp*"
