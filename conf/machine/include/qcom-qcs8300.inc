@@ -24,3 +24,5 @@ MACHINE_EXTRA_RRECOMMENDS += " \
 "
 
 QCOM_FIRMWARE_SIGN_SECPROFILE ?= "monaco_security_profile.xml"
+
+QCOM_CAMXLIB_PACKAGE = "camxlib-lemans"
