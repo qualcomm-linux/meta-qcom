@@ -55,12 +55,12 @@ runs:
           ref: ${{ inputs.ref }}
           persist-credentials: false
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: 3.11
 
       - name: 'Download build URLs'
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           github-token: ${{ inputs.gh_token }}
           run-id: ${{ inputs.build_id }}
@@ -200,7 +200,7 @@ runs:
         # only run upload if jobmatrix was generated
         if: ${{ steps.lava-test-plans.outputs.jobmatrix != '' }}
         id: upload-test-plans
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.prefix }}-${{ inputs.distro_name }}
           path: ${{ steps.lava-test-plans.outputs.jobs_out_path }}/**

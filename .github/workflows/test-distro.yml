@@ -120,7 +120,7 @@ jobs:
       matrix: ${{ fromJson(needs.prepare-boot-jobs.outputs.jobmatrix) }}
     steps:
       - name: 'Download job templates'
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           artifact-ids: ${{ needs.prepare-boot-jobs.outputs.artifact_id }}
       - name: "List files"
@@ -232,7 +232,7 @@ jobs:
 
       - name: Upload the test results
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.target.result_file }}
           path: ${{ matrix.target.result_file }}.xml
@@ -350,7 +350,7 @@ jobs:
       matrix: ${{ fromJson(needs.prepare-premerge-jobs.outputs.jobmatrix) }}
     steps:
       - name: 'Download job templates'
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           artifact-ids: ${{ needs.prepare-premerge-jobs.outputs.artifact_id }}
 
@@ -531,7 +531,7 @@ jobs:
 
       - name: Upload the test results
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.target.result_file }}
           path: ${{ matrix.target.result_file }}.xml
