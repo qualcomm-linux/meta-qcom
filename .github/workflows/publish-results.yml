@@ -15,6 +15,11 @@ on:
       commit:
         required: true
         type: string
+      pr_number:
+        description: "Pull request the results are of. When set, they are only published while commit is its head"
+        required: false
+        type: string
+        default: ""
     secrets:
       TEST_REPORTING_APP_TOKEN:
         required: true
@@ -31,6 +36,26 @@ jobs:
     name: "Publish Tests Results"
     runs-on: ubuntu-latest
     steps:
+      # The head may have moved on while the tests ran, or this may be a re-run
+      # of an outdated build
+      - id: pr_head
+        if: inputs.pr_number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          BUILD_HEAD_SHA: ${{ inputs.commit }}
+        run: |
+          IS_PR_HEAD=true
+          if PR_HEAD_SHA=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq .head.sha); then
+            if [ "$PR_HEAD_SHA" != "$BUILD_HEAD_SHA" ]; then
+              IS_PR_HEAD=false
+              echo "::notice title=Outdated build::Results are of ${BUILD_HEAD_SHA}, but the head of PR #${PR_NUMBER} is now ${PR_HEAD_SHA}. Not publishing."
+            fi
+          else
+            echo "::warning title=Pull request head::Could not read the head of PR #${PR_NUMBER}; publishing anyway"
+          fi
+          echo "is_pr_head=$IS_PR_HEAD" >> "$GITHUB_OUTPUT"
+
       - name: Download event file PR
         if: ${{ github.run_id != inputs.workflow_id }}
         uses: actions/download-artifact@v7
@@ -80,6 +105,7 @@ jobs:
         if: |
           always()
           && contains(steps.listfiles.outcome, 'success')
+          && steps.pr_head.outputs.is_pr_head != 'false'
         with:
           commit: ${{ inputs.commit }}
           event_file: ${{ inputs.event_file}}
