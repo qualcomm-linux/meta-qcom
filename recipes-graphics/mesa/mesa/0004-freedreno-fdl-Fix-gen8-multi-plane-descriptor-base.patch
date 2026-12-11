@@ -1,0 +1,244 @@
+From d286f87b1641abce126337f99caa13b11ae8ef5b Mon Sep 17 00:00:00 2001
+From: Rob Clark <rob.clark@oss.qualcomm.com>
+Date: Mon, 24 Aug 2026 10:41:52 -0700
+Subject: [PATCH] freedreno/fdl: Fix gen8 multi-plane descriptor base
+
+The first plane addr should be the UBWC address.  This was overlooked,
+leaving both single-plane and multi-plane descriptors using the pixel
+address of the Y plane.
+
+Re-work this to extract out collection of the (up two three) addresses
+into code that is common to both a6xx/a7xx and gen8 descriptors.  For
+single-plane (and weight, etc) descriptors, the 2nd address is the
+UBWC address.  Otherwise base_address[n] is the per-plane address.
+
+Fixes dEQP-VK.ycbcr.format.g8_b8r8_2plane_420_unorm.*_optimal
+
+Signed-off-by: Rob Clark <rob.clark@oss.qualcomm.com>
+Upstream-Status: Backport [https://gitlab.freedesktop.org/mesa/mesa/-/commit/d286f87b1641abce126337f99caa13b11ae8ef5b]
+Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/43965>
+Signed-off-by: Sangeetha Pokala <psangeet@qti.qualcomm.com>
+---
+ src/freedreno/fdl/fd6_view.cc | 113 +++++++++++++++++-----------------
+ 1 file changed, 56 insertions(+), 57 deletions(-)
+
+diff --git a/src/freedreno/fdl/fd6_view.cc b/src/freedreno/fdl/fd6_view.cc
+index 3ddcf0b5d599..80ac81423d82 100644
+--- a/src/freedreno/fdl/fd6_view.cc
++++ b/src/freedreno/fdl/fd6_view.cc
+@@ -199,9 +199,37 @@ fdl6_view_init(struct fdl6_view *view, const struct fdl_layout **layouts,
+    }
+ 
+    view->offset = fdl_surface_offset(layout, args->base_miplevel, args->base_array_layer);
+-   uint64_t base_addr = args->iova + view->offset;
+-   uint64_t ubwc_addr = args->iova +
+-      fdl_ubwc_offset(layout, args->base_miplevel, args->base_array_layer);
++
++   bool multi_plane = args->format == PIPE_FORMAT_R8_G8B8_420_UNORM ||
++                      args->format == PIPE_FORMAT_G8_B8R8_420_UNORM ||
++                      args->format == PIPE_FORMAT_G8_B8_R8_420_UNORM;
++
++   bool ubwc_enabled = fdl_ubwc_enabled(layout, args->base_miplevel);
++
++   /* For single-plane RGB, base_addr[1] is the ubwc addr, otherwise for
++    * multi-plane descriptors, base_addr[n] is the per-plane addr of pixel
++    * or combined ubwc+pixel data:
++    */
++   uint64_t base_addr[3] = {0};
++
++   if (multi_plane) {
++      if (ubwc_enabled) {
++         /* no separate ubwc base, image must have the expected layout */
++         for (uint32_t i = 0; i < 3; i++) {
++            base_addr[i] = args->iova +
++               fdl_ubwc_offset(layouts[i], args->base_miplevel, args->base_array_layer);
++         }
++      } else {
++         for (uint32_t i = 0; i < 3; i++) {
++            base_addr[i] = args->iova +
++               fdl_surface_offset(layouts[i], args->base_miplevel, args->base_array_layer);
++         }
++      }
++   } else {
++      base_addr[0] = args->iova + view->offset;
++      base_addr[1] = args->iova +
++         fdl_ubwc_offset(layout, args->base_miplevel, args->base_array_layer);
++   }
+ 
+    uint32_t pitch = fdl_pitch(layout, args->base_miplevel);
+    uint32_t ubwc_pitch = fdl_ubwc_pitch(layout, args->base_miplevel);
+@@ -214,8 +242,6 @@ fdl6_view_init(struct fdl6_view *view, const struct fdl_layout **layouts,
+       fd6_texture_swap(args->format, (enum a6xx_tile_mode)layout->tile_mode, layout->is_mutable);
+    enum a6xx_tile_mode tile_mode = (enum a6xx_tile_mode)fdl_tile_mode(layout, args->base_miplevel);
+ 
+-   bool ubwc_enabled = fdl_ubwc_enabled(layout, args->base_miplevel);
+-
+    bool is_d24s8 = (args->format == PIPE_FORMAT_Z24_UNORM_S8_UINT ||
+                     args->format == PIPE_FORMAT_Z24X8_UNORM ||
+                     args->format == PIPE_FORMAT_X24S8_UINT);
+@@ -268,8 +294,8 @@ fdl6_view_init(struct fdl6_view *view, const struct fdl_layout **layouts,
+          A6XX_TEX_MEMOBJ_2_PITCH(pitch) |
+          A6XX_TEX_MEMOBJ_2_TYPE(fdl6_tex_type(args->type, false));
+       view->descriptor[3] = A6XX_TEX_MEMOBJ_3_ARRAY_PITCH(layer_size);
+-      view->descriptor[4] = base_addr;
+-      view->descriptor[5] = (base_addr >> 32) | A6XX_TEX_MEMOBJ_5_DEPTH(depth);
++      view->descriptor[4] = base_addr[0];
++      view->descriptor[5] = (base_addr[0] >> 32) | A6XX_TEX_MEMOBJ_5_DEPTH(depth);
+       if (args->filter_width) {
+          view->descriptor[6] = A6XX_TEX_MEMOBJ_6_LOG2_PHASES(
+                                   util_logbase2_ceil(args->filter_num_phases) / 2) |
+@@ -281,9 +307,7 @@ fdl6_view_init(struct fdl6_view *view, const struct fdl_layout **layouts,
+       if (layout->tile_all)
+          view->descriptor[3] |= A6XX_TEX_MEMOBJ_3_TILE_ALL;
+ 
+-      if (args->format == PIPE_FORMAT_R8_G8B8_420_UNORM ||
+-          args->format == PIPE_FORMAT_G8_B8R8_420_UNORM ||
+-          args->format == PIPE_FORMAT_G8_B8_R8_420_UNORM) {
++      if (multi_plane) {
+          /* chroma offset re-uses MIPLVLS bits */
+          assert(args->level_count == 1);
+          if (args->chroma_offsets[0] == FDL_CHROMA_LOCATION_MIDPOINT)
+@@ -291,24 +315,10 @@ fdl6_view_init(struct fdl6_view *view, const struct fdl_layout **layouts,
+          if (args->chroma_offsets[1] == FDL_CHROMA_LOCATION_MIDPOINT)
+             view->descriptor[0] |= A6XX_TEX_MEMOBJ_0_CHROMA_MIDPOINT_Y;
+ 
+-         uint64_t base_addr[3];
+-
+          if (ubwc_enabled) {
+             view->descriptor[3] |= A6XX_TEX_MEMOBJ_3_FLAG;
+-            /* no separate ubwc base, image must have the expected layout */
+-            for (uint32_t i = 0; i < 3; i++) {
+-               base_addr[i] = args->iova +
+-                  fdl_ubwc_offset(layouts[i], args->base_miplevel, args->base_array_layer);
+-            }
+-         } else {
+-            for (uint32_t i = 0; i < 3; i++) {
+-               base_addr[i] = args->iova +
+-                  fdl_surface_offset(layouts[i], args->base_miplevel, args->base_array_layer);
+-            }
+          }
+ 
+-         view->descriptor[4] = base_addr[0];
+-         view->descriptor[5] |= base_addr[0] >> 32;
+          view->descriptor[6] =
+             A6XX_TEX_MEMOBJ_6_PLANE_PITCH(fdl_pitch(layouts[1], args->base_miplevel));
+          view->descriptor[7] = base_addr[1];
+@@ -332,8 +342,8 @@ fdl6_view_init(struct fdl6_view *view, const struct fdl_layout **layouts,
+          fdl6_get_ubwc_blockwidth(layout, &block_width, &block_height);
+ 
+          view->descriptor[3] |= A6XX_TEX_MEMOBJ_3_FLAG;
+-         view->descriptor[7] = ubwc_addr;
+-         view->descriptor[8] = ubwc_addr >> 32;
++         view->descriptor[7] = base_addr[1];
++         view->descriptor[8] = base_addr[1] >> 32;
+          view->descriptor[9] |= A6XX_TEX_MEMOBJ_9_FLAG_BUFFER_ARRAY_PITCH(layout->ubwc_layer_size >> 2);
+          view->descriptor[10] |=
+             A6XX_TEX_MEMOBJ_10_FLAG_BUFFER_PITCH(ubwc_pitch) |
+@@ -350,10 +360,9 @@ fdl6_view_init(struct fdl6_view *view, const struct fdl_layout **layouts,
+ 
+       assert(!args->filter_width); /* Need descriptor fields defined. */
+ 
+-      descriptor[0] = A8XX_TEX_MEMOBJ_0_BASE_LO(base_addr);
+-      descriptor[1] = A8XX_TEX_MEMOBJ_1_BASE_HI(base_addr >> 32) |
+-                      A8XX_TEX_MEMOBJ_1_TYPE(fdl6_tex_type(args->type, false)) |
+-                      A8XX_TEX_MEMOBJ_1_DEPTH(depth);
++      descriptor[0] = A8XX_TEX_MEMOBJ_0_BASE_LO(base_addr[0]);
++      descriptor[1] = A8XX_TEX_MEMOBJ_1_BASE_HI(base_addr[0] >> 32) |
++                      A8XX_TEX_MEMOBJ_1_TYPE(fdl6_tex_type(args->type, false));
+       descriptor[2] = A8XX_TEX_MEMOBJ_2_WIDTH(width) |
+                       A8XX_TEX_MEMOBJ_2_HEIGHT(height) |
+                       A8XX_TEX_MEMOBJ_2_SAMPLES((enum a3xx_msaa_samples)util_logbase2(layout->nr_samples));
+@@ -366,26 +375,12 @@ fdl6_view_init(struct fdl6_view *view, const struct fdl_layout **layouts,
+                       COND(util_format_is_srgb(args->format), A8XX_TEX_MEMOBJ_4_SRGB);
+       descriptor[5] = COND(is_mutable, A8XX_TEX_MEMOBJ_5_MUTABLEEN);
+       descriptor[6] = A8XX_TEX_MEMOBJ_6_TEX_LINE_OFFSET(pitch * 8) |   /* in bits */
+-                      A8XX_TEX_MEMOBJ_6_MIN_LINE_OFFSET(layout->pitchalign - 6) |
+                       A8XX_TEX_MEMOBJ_6_MIPLVLS(args->level_count - 1);
+ 
+-      if (args->format == PIPE_FORMAT_R8_G8B8_420_UNORM ||
+-          args->format == PIPE_FORMAT_G8_B8R8_420_UNORM ||
+-          args->format == PIPE_FORMAT_G8_B8_R8_420_UNORM) {
+-         uint64_t base_addr[3];
++      if (multi_plane) {
+ 
+          if (ubwc_enabled) {
+             descriptor[4] |= A8XX_TEX_MEMOBJ_4_FLAG;
+-            /* no separate ubwc base, image must have the expected layout */
+-            for (uint32_t i = 0; i < 3; i++) {
+-               base_addr[i] = args->iova +
+-                  fdl_ubwc_offset(layouts[i], args->base_miplevel, args->base_array_layer);
+-            }
+-         } else {
+-            for (uint32_t i = 0; i < 3; i++) {
+-               base_addr[i] = args->iova +
+-                  fdl_surface_offset(layouts[i], args->base_miplevel, args->base_array_layer);
+-            }
+          }
+ 
+          descriptor[4] |= A8XX_TEX_MEMOBJ_4_BASE_U_LO(base_addr[1]);
+@@ -401,11 +396,15 @@ fdl6_view_init(struct fdl6_view *view, const struct fdl_layout **layouts,
+                           A8XX_TEX_MEMOBJ_9_UV_PITCH(fdl_pitch(layouts[1], args->base_miplevel));
+ 
+          return;
+-      } else if (args->filter_width) {
+-         descriptor[5] |= A8XX_TEX_MEMOBJ_5_FILTER_SIZE_X(args->filter_width) |
+-                          A8XX_TEX_MEMOBJ_5_FILTER_SIZE_Y(args->filter_height) |
+-                          A8XX_TEX_MEMOBJ_5_FILTER_OFFSET_X(args->filter_center_x) |
+-                          A8XX_TEX_MEMOBJ_5_FILTER_OFFSET_Y(args->filter_center_y);
++      } else {
++         descriptor[1] |= A8XX_TEX_MEMOBJ_1_DEPTH(depth);
++         descriptor[6] |= A8XX_TEX_MEMOBJ_6_MIN_LINE_OFFSET(layout->pitchalign - 6);
++         if (args->filter_width) {
++            descriptor[5] |= A8XX_TEX_MEMOBJ_5_FILTER_SIZE_X(args->filter_width) |
++                           A8XX_TEX_MEMOBJ_5_FILTER_SIZE_Y(args->filter_height) |
++                           A8XX_TEX_MEMOBJ_5_FILTER_OFFSET_X(args->filter_center_x) |
++                           A8XX_TEX_MEMOBJ_5_FILTER_OFFSET_Y(args->filter_center_y);
++         }
+       }
+ 
+       descriptor[7] = A8XX_TEX_MEMOBJ_7_ARRAY_SLICE_OFFSET(layer_size);
+@@ -424,8 +423,8 @@ fdl6_view_init(struct fdl6_view *view, const struct fdl_layout **layouts,
+          fdl6_get_ubwc_blockwidth(layout, &block_width, &block_height);
+ 
+          descriptor[4] |= A8XX_TEX_MEMOBJ_4_FLAG |
+-                          A8XX_TEX_MEMOBJ_4_FLAG_LO(ubwc_addr);
+-         descriptor[5] |= A8XX_TEX_MEMOBJ_5_FLAG_HI(ubwc_addr >> 32) |
++                          A8XX_TEX_MEMOBJ_4_FLAG_LO(base_addr[1]);
++         descriptor[5] |= A8XX_TEX_MEMOBJ_5_FLAG_HI(base_addr[1] >> 32) |
+                           A8XX_TEX_MEMOBJ_5_FLAG_BUFFER_PITCH(ubwc_pitch);
+          descriptor[8] |= A8XX_TEX_MEMOBJ_8_FLAG_ARRAY_PITCH(layout->ubwc_layer_size) |
+                           A8XX_TEX_MEMOBJ_8_FLAG_BUFFER_LOGW(util_logbase2_ceil(DIV_ROUND_UP(width, block_width))) |
+@@ -470,8 +469,8 @@ fdl6_view_init(struct fdl6_view *view, const struct fdl_layout **layouts,
+          A6XX_GRAS_LRZ_VIEW_INFO_BASE_MIP_LEVEL(args->base_miplevel);
+    }
+ 
+-   view->base_addr = base_addr;
+-   view->ubwc_addr = ubwc_addr;
++   view->base_addr = base_addr[0];
++   view->ubwc_addr = base_addr[1];
+    view->layer_size = layer_size;
+    view->ubwc_layer_size = layout->ubwc_layer_size;
+ 
+@@ -493,8 +492,8 @@ fdl6_view_init(struct fdl6_view *view, const struct fdl_layout **layouts,
+          A6XX_TEX_MEMOBJ_2_PITCH(pitch) |
+          A6XX_TEX_MEMOBJ_2_TYPE(fdl6_tex_type(args->type, true));
+       view->storage_descriptor[3] = view->descriptor[3];
+-      view->storage_descriptor[4] = base_addr;
+-      view->storage_descriptor[5] = (base_addr >> 32) | A6XX_TEX_MEMOBJ_5_DEPTH(storage_depth);
++      view->storage_descriptor[4] = base_addr[0];
++      view->storage_descriptor[5] = (base_addr[0] >> 32) | A6XX_TEX_MEMOBJ_5_DEPTH(storage_depth);
+       for (unsigned i = 6; i <= 10; i++)
+          view->storage_descriptor[i] = view->descriptor[i];
+    } else if (CHIP >= A8XX) {
+@@ -502,7 +501,7 @@ fdl6_view_init(struct fdl6_view *view, const struct fdl_layout **layouts,
+ 
+       uint32_t *descriptor = view->storage_descriptor;
+ 
+-      descriptor[1] = A8XX_TEX_MEMOBJ_1_BASE_HI(base_addr >> 32) |
++      descriptor[1] = A8XX_TEX_MEMOBJ_1_BASE_HI(base_addr[0] >> 32) |
+                       A8XX_TEX_MEMOBJ_1_TYPE(fdl6_tex_type(args->type, true)) |
+                       A8XX_TEX_MEMOBJ_1_DEPTH(storage_depth);
+       descriptor[3] = A8XX_TEX_MEMOBJ_3_FMT(storage_format) |
+-- 
+2.34.1
+
