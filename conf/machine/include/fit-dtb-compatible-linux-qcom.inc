@@ -22,6 +22,8 @@ FIT_DTB_COMPATIBLE[qcom_hamoa-evk-staging] = "hamoa-iot-evk hamoa-evk-staging ha
 FIT_DTB_COMPATIBLE[qcom_hamoa-evk-camx] = "hamoa-iot-evk hamoa-evk-camx"
 FIT_DTB_COMPATIBLE[qcom_hamoa-evk-camx-staging] = "hamoa-iot-evk hamoa-evk-camx hamoa-staging"
 FIT_DTB_COMPATIBLE[qcom_hamoa-evk-camx-el2kvm] = "hamoa-iot-evk hamoa-evk-camx x1-el2 hamoa-camx-el2"
+FIT_DTB_COMPATIBLE[qcom_hamoa-come] = "hamoa-advantech-som-db5830"
+FIT_DTB_COMPATIBLE[qcom_hamoa-come-el2kvm] = "hamoa-advantech-som-db5830 x1-el2"
 
 # ---------- purwa -----------
 FIT_DTB_COMPATIBLE[qcom_purwa-evk-staging] = "purwa-iot-evk purwa-evk-staging purwa-staging"
