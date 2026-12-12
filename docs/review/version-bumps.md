@@ -16,6 +16,16 @@ that builds can still pin the wrong commit or ship different files.
 - Read the upstream history between the old and the new revision. Flag
   changes to behaviour, dependencies, installed files or library names that
   neither the recipe nor the commit message accounts for.
+- The recipes that follow a dated tag of a fork this project maintains
+  (the `linux-qcom*` kernels, `u-boot-qcom`, `trusted-firmware-a-qcom` and
+  `optee-os-qcom`) move often, so their commit message lists what the bump
+  brings in under `Changelog:`, one line per commit, for example from
+  `git log --oneline <old>..<new>`. When the new tag is a rebase, and the
+  old revision is not its ancestor, the list covers the patches added,
+  changed or dropped on top of the upstream base, not the whole series.
+  For `linux-qcom-next`, which is rebuilt from topic branches, a line per
+  branch with its commit count is enough. Other recipes need only a
+  summary of what the new version brings.
 - Check that each carried patch still applies to the new source, and that a
   patch merged upstream is dropped.
 - When `LIC_FILES_CHKSUM` changes, read the licence difference. When the
