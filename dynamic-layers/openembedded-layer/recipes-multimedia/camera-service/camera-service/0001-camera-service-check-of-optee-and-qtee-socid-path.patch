@@ -1,0 +1,88 @@
+From 830f5c4dbecc5e4d3175d240b54a0e64f116a9f0 Mon Sep 17 00:00:00 2001
+From: Jai Shiv <jshiv@qti.qualcomm.com>
+Date: Sat, 12 Dec 2026 22:39:12 +0530
+Subject: [PATCH] camera-service: check of optee and qtee socid path
+
+- Under QTEE, the Qualcomm numeric SoC ID is read directly from
+  soc0/soc_id
+- Under OP-TEE, soc0/soc_id instead reports an ARM JEP106 string,
+  so reads the numeric Qualcomm ID from soc1/soc_id
+
+Upstream-Status: Pending
+Signed-off-by: Jai Shiv <jshiv@qti.qualcomm.com>
+---
+ common/utils/qmmf_common_utils_defs.h | 38 ++++++++++++++++++++-------
+ 1 file changed, 28 insertions(+), 10 deletions(-)
+
+diff --git a/common/utils/qmmf_common_utils_defs.h b/common/utils/qmmf_common_utils_defs.h
+index d438d72..bcedac5 100644
+--- a/common/utils/qmmf_common_utils_defs.h
++++ b/common/utils/qmmf_common_utils_defs.h
+@@ -42,6 +42,8 @@
+ #include <sys/types.h>
+ #include <sys/stat.h>
+ #include <errno.h>
++#include <string.h>
++#include <stdlib.h>
+ 
+ #include "qmmf_memory_interface_defs.h"
+ #include "qmmf-sdk/qmmf_recorder_params.h"
+@@ -65,6 +67,8 @@ inline const char* kCameraMetaDataLibVersion = "1";
+ 
+ #define SOC_DEV_PATH_PRIMARY "/sys/devices/soc0/soc_id"
+ #define SOC_DEV_PATH_SECONDARY "/sys/devices/system/soc/soc0/id"
++#define SOC_DEV_PATH_SOC1 "/sys/devices/soc1/soc_id"
++#define SOC_ID_JEP106_TAG "jep106"
+ #define CHIPSET_BUFFER_SIZE 32
+ 
+ #define LIB_SEARCH_PATH_DEFAULT   "/usr/lib"
+@@ -365,22 +369,36 @@ class Target {
+ 
+     if (id != SocId::kInvalid) return id;
+ 
+-    int32_t soc_fd;
+     char buf[CHIPSET_BUFFER_SIZE] = {0};
+ 
+-    if (0 == access(SOC_DEV_PATH_PRIMARY, F_OK)) {
+-      soc_fd = open(SOC_DEV_PATH_PRIMARY, O_RDONLY);
+-    } else {
+-      soc_fd = open(SOC_DEV_PATH_SECONDARY, O_RDONLY);
+-    }
+-    if (soc_fd >= 0) {
+-      auto ret = read(soc_fd, buf, sizeof(buf) - 1);
+-      if (-1 != ret) id = static_cast<SocId>(atoi(buf));
+-      close(soc_fd);
++    const char *path = (0 == access(SOC_DEV_PATH_PRIMARY, F_OK))
++                           ? SOC_DEV_PATH_PRIMARY
++                           : SOC_DEV_PATH_SECONDARY;
++
++    if (!ReadSysfs(path, buf, sizeof(buf))) return id;
++
++    if (0 == strncmp(buf, SOC_ID_JEP106_TAG, strlen(SOC_ID_JEP106_TAG))) {
++      memset(buf, 0, sizeof(buf));
++      // soc0 reports a jep106 string; the SoC id is available in soc1 (optee)
++      if (!ReadSysfs(SOC_DEV_PATH_SOC1, buf, sizeof(buf))) return id;
+     }
++
++    id = static_cast<SocId>(atoi(buf));
+     return id;
+   }
+ 
++  // ReadSysfs
++  // @brief  Read a sysfs file into buf; caller must pass a zeroed buffer
++  // @return true on success, false on open/read failure or empty file
++  static bool ReadSysfs(const char *path, char *buf, size_t size) {
++    int fd = open(path, O_RDONLY | O_CLOEXEC);
++    if (fd < 0) return false;
++    ssize_t ret = read(fd, buf, size - 1);
++    close(fd);
++    if (ret <= 0) return false;
++    return true;
++  }
++
+   // FileExists
+   // @param[in] name     Base name of the shared library
+   // @param[in] version  Library version string
+-- 
+2.34.1
+

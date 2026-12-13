@@ -5,7 +5,9 @@ LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=2998c54c288b081076c9af987bdf4838"
 
 HOMEPAGE = "https://github.com/qualcomm/camera-service"
 
-SRC_URI = "git://github.com/qualcomm/camera-service;protocol=https;nobranch=1;tag=${PV}"
+SRC_URI = "git://github.com/qualcomm/camera-service;protocol=https;nobranch=1;tag=${PV} \
+           file://0001-camera-service-check-of-optee-and-qtee-socid-path.patch \
+           "
 
 SRCREV = "c1db8a492d1e30f319bb478f10ce93f74a7c490b"
 
