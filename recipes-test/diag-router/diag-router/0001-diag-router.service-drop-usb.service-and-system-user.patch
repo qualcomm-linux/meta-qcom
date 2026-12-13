@@ -1,0 +1,36 @@
+From 94ce8b626aaf44ff1ad1d4a3f622e137d3f6ff15 Mon Sep 17 00:00:00 2001
+From: Victor Zappi <v.zappi@northeastern.edu>
+Date: Sat, 12 Dec 2026 22:36:14 -0500
+Subject: [PATCH] diag-router.service: drop usb.service and the system user
+
+The unit requires usb.service and runs as user and group "system", and
+neither exists in images built with meta-qcom. systemd refuses to start
+it ("Unit usb.service not found"), and without the usb.service lines it
+fails with status 217/USER ("Unknown user"). Drop those lines, so that
+diag-router runs as root.
+
+Upstream-Status: Pending
+Signed-off-by: Victor Zappi <v.zappi@northeastern.edu>
+---
+ usr/lib/systemd/system/diag-router.service | 4 ----
+ 1 file changed, 4 deletions(-)
+
+diff --git a/usr/lib/systemd/system/diag-router.service b/usr/lib/systemd/system/diag-router.service
+index 89e04fa..211d6b0 100644
+--- a/usr/lib/systemd/system/diag-router.service
++++ b/usr/lib/systemd/system/diag-router.service
+@@ -6,14 +6,10 @@
+ [Unit]
+ Description= diag-router Service
+ SourcePath=/usr/bin/diag-router
+-After= usb.service
+ Before= adbd.service
+-Requires= usb.service
+ DefaultDependencies=no
+ 
+ [Service]
+-User=system
+-Group=system
+ Restart=always
+ RemainAfterExit=yes
+ CapabilityBoundingSet=CAP_KILL
