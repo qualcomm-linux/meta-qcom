@@ -24,6 +24,7 @@ SRC_URI = "git://github.com/qualcomm/minkipc.git;branch=main;protocol=https;tag=
            file://0006-xtest-pkcs11_1000.c-Test-support-of-object-checksum-value-computation.patch;patchdir=optee-test/optee_test \
            file://0007-xtest-pkcs11_1001-Test-CK_UNAVAILABLE_INFORMATION-output-value.patch;patchdir=optee-test/optee_test \
            file://0008-xtest-pkcs11_1005-Test-AES-GCM-support-flag.patch;patchdir=optee-test/optee_test \
+           file://0009-xtest-pkcs11_1030-Test-AES-GCM-processing.patch;patchdir=optee-test/optee_test \
            "
 
 LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=2b1366ebba1ebd9ae25ad19626bbca93 \
