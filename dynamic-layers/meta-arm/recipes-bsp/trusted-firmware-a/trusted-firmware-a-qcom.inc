@@ -9,11 +9,11 @@ DEPENDS += "${@bb.utils.contains('QCOM_UBOOT_SPL_FIT', '1', '', 'u-boot-qcom', d
 
 DEPENDS += "${@'swiv-build-utility-native' if d.getVar('QCOM_FW_SWIV_PLATFORM') else ''}"
 
-PV = "2.15.0-qcom-g5620e8fb-20261204+git"
+PV = "2.15.0-qcom-g5620e8fb-20261210+git"
 
-SRC_TAG = "tag=qcom-next-2.15+g5620e8fb-20261204"
+SRC_TAG = "tag=qcom-next-2.15+g5620e8fb-20261210"
 SRC_URI = "git://github.com/qualcomm-linux/trusted-firmware-a.git;protocol=https;name=tfa;nobranch=1;${SRC_TAG}"
-SRCREV_tfa = "677135aacc18f8793b86052843eb30d0c022b2a7"
+SRCREV_tfa = "851a2510066073da54d5f3437bd9d58d6fa50f00"
 
 LIC_FILES_CHKSUM += "file://docs/license.rst;md5=6ed7bace7b0bc63021c6eba7b524039e"
 
