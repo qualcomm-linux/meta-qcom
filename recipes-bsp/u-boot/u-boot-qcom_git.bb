@@ -1,6 +1,8 @@
 require recipes-bsp/u-boot/u-boot-common.inc
 require recipes-bsp/u-boot/u-boot.inc
 
+inherit ${@'qcom-sign-common' if d.getVar('QCOM_UBOOT_SPL_FIT') == '1' else ''}
+
 DEPENDS += "bc-native dtc-native gnutls-native python3-pyelftools-native qtestsign-native xxd-native"
 
 QCOM_UBOOT_SPL_FIT ?= "0"
@@ -128,6 +130,7 @@ python qcom_spl_fit_segments() {
                 set_flag('UBOOT_FIT_LOADABLE_OS', name, image['os'])
 }
 do_uboot_assemble_fitimage[prefuncs] += "qcom_spl_fit_segments"
+do_uboot_assemble_fitimage[file-checksums] += "${@qcom_firmware_sign_key_checksums(d) if d.getVar('QCOM_UBOOT_SPL_FIT') == '1' and d.getVar('QCOM_FIRMWARE_SIGN_ENABLE') == '1' else ''}"
 
 # The segment holding the entry point becomes atf, the others post-ddr loadables.
 python qcom_spl_fit_atf_elf() {
@@ -176,14 +179,15 @@ python qcom_spl_fit_atf_elf() {
 }
 do_uboot_assemble_fitimage[prefuncs] += "qcom_spl_fit_atf_elf"
 
-# Rebuild the SPL after uboot-sign, and sign it as QCOM_SPL_FW_TYPE (with the
-# SWIV segment if QCOM_FW_SWIV_PLATFORM is set) unless U-Boot signs it.
+# Rebuild the SPL after uboot-sign, and sign it with sectools as its flash
+# image when QCOM_FIRMWARE_SIGN_ENABLE is "1", else as QCOM_SPL_FW_TYPE (with
+# the SWIV segment if QCOM_FW_SWIV_PLATFORM is set) unless U-Boot signs it.
 uboot_assemble_fitimage_helper:append() {
     if [ "${QCOM_UBOOT_SPL_FIT}" = "1" ]; then
         mbn_header=$(uboot_config_get_indexed_value "${BOARD_MBN_HEADER}" $i)
         [ -n "${mbn_header}" ] || mbn_header="v6"
 
-        if [ "${QCOM_UBOOT_SPL_MBN_SIGN}" = "1" ]; then
+        if [ "${QCOM_UBOOT_SPL_MBN_SIGN}" = "1" ] || [ "${QCOM_FIRMWARE_SIGN_ENABLE}" = "1" ]; then
             spl_target=spl/u-boot-spl.elf
         else
             spl_target=spl/u-boot-spl.mbn
@@ -192,7 +196,23 @@ uboot_assemble_fitimage_helper:append() {
         rm -f ${spl_target} u-boot-spl.mbn
         (unset LDFLAGS CFLAGS; oe_runmake -C ${S} O=${B}/${builddir} ${UBOOT_MAKE_OPTS} ${spl_target})
 
-        if [ "${QCOM_UBOOT_SPL_MBN_SIGN}" = "1" ]; then
+        if [ "${QCOM_FIRMWARE_SIGN_ENABLE}" = "1" ]; then
+            qcom_firmware_sign_check_prereqs
+            rm -rf spl-sign
+            mkdir spl-sign
+            if [ -n "${QCOM_FW_SWIV_PLATFORM}" ]; then
+                swiv_build_utility spl-sign/u-boot-spl-unsigned.elf spl/u-boot-spl.elf ${QCOM_FW_SWIV_PLATFORM}
+            else
+                install -m 0644 spl/u-boot-spl.elf spl-sign/u-boot-spl-unsigned.elf
+            fi
+            install -m 0644 spl-sign/u-boot-spl-unsigned.elf spl-sign/${QCOM_UBOOT_SPL_FLASH_IMAGE}
+            qcom_sign_verify_file ${B}/${builddir}/spl-sign/${QCOM_UBOOT_SPL_FLASH_IMAGE}
+            if cmp -s spl-sign/u-boot-spl-unsigned.elf spl-sign/${QCOM_UBOOT_SPL_FLASH_IMAGE}; then
+                bbfatal "${QCOM_UBOOT_SPL_FLASH_IMAGE}: the SPL was not signed, see the warnings above"
+            fi
+            mv spl-sign/${QCOM_UBOOT_SPL_FLASH_IMAGE} u-boot-spl.mbn
+            rm -rf spl-sign
+        elif [ "${QCOM_UBOOT_SPL_MBN_SIGN}" = "1" ]; then
             export CRYPTOGRAPHY_OPENSSL_NO_LEGACY=1
             spl_elf=spl/u-boot-spl.elf
             if [ -n "${QCOM_FW_SWIV_PLATFORM}" ]; then
