@@ -17,3 +17,5 @@ MACHINE_EXTRA_RRECOMMENDS += " \
 "
 
 QCOM_CAMXLIB_PACKAGE = "camxlib-nord"
+
+QCOM_FIRMWARE_SIGN_SECPROFILE ?= "nord_security_profile.xml"
