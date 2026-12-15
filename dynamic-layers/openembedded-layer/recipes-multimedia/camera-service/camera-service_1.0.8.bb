@@ -7,20 +7,23 @@ HOMEPAGE = "https://github.com/qualcomm/camera-service"
 
 SRC_URI = "git://github.com/qualcomm/camera-service;protocol=https;nobranch=1;tag=${PV}"
 
-SRCREV = "c1db8a492d1e30f319bb478f10ce93f74a7c490b"
+SRCREV = "45a32cc035f7d4fbc9daae9b597bffad06d437ec"
 
 # Limit this recipe to ARMv8 (aarch64) only, because it depends
 # on camxcommon-headers which is explicitly restricted to ARMv8 (aarch64).
 COMPATIBLE_MACHINE = "^$"
 COMPATIBLE_MACHINE:aarch64 = "(.*)"
 
-inherit cmake pkgconfig systemd
+REQUIRED_DISTRO_FEATURES = "systemd"
+
+inherit cmake pkgconfig systemd features_check
 
 DEPENDS += "\
     camxcommon-headers \
     gtest \
     protobuf \
     protobuf-native \
+    systemd \
 "
 
 SYSTEMD_SERVICE:${PN} = "qti-cam-server.service"
@@ -67,7 +70,7 @@ RDEPENDS:${PN} += " \
 "
 
 # Add camx libraries as runtime deps since they are dlopened
-RDEPENDS:${PN}-server-lib += "camxlib-lemans"
+RDEPENDS:${PN}-server-lib += "packagegroup-qcom-camxlib"
 RDEPENDS:${PN}-server-lib-kodiak += "camxlib-kodiak"
 
 # Preserve ${PN} naming to avoid ambiguity in package identification.
