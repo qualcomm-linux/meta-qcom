@@ -8,3 +8,6 @@ local_conf_header:
   boot-menu: |
     SYSTEMD_BOOT_TIMEOUT:pn-esp-qcom-image = "menu-disabled"
     OSTREE_SYSTEMD_BOOT_TIMEOUT = "menu-disabled"
+  ramdump-perf: |
+    UBOOT_FIT_CONFIGURATIONS:remove = "post-ddr-ramdump"
+    UBOOT_FIT_LOADABLES:remove = "ramdump_1 ramdump_2"
