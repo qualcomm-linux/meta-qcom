@@ -13,6 +13,8 @@ QCOM_UBOOT_SPL_FIT_XBL_SEC ?= ""
 QCOM_SPL_FW_TYPE ?= "tz"
 # "0" when the U-Boot config generates and signs spl/u-boot-spl.mbn itself.
 QCOM_UBOOT_SPL_MBN_SIGN ?= "1"
+# "qtestsign", or "sectools" to sign with the OEM keys if QCOM_FIRMWARE_SIGN_ENABLE is "1", else its test keys.
+QCOM_UBOOT_SPL_SIGN ?= "${@'sectools' if d.getVar('QCOM_FIRMWARE_SIGN_ENABLE') == '1' else 'qtestsign'}"
 
 # Boot firmware directory of ELFs split per PT_LOAD segment, with a
 # manifest.json that fills in the UBOOT_FIT_LOADABLE_* varflags of each segment
@@ -25,8 +27,8 @@ QCOM_UBOOT_SPL_FIT_ATF_ELF ?= "0"
 # The machines using the SPL FIT name the recipes providing the FIT images.
 # The names stay empty for every other machine, so they add nothing there.
 DEPENDS += "${QCOM_UBOOT_SPL_FIT_ATF} ${QCOM_UBOOT_SPL_FIT_TEE} ${QCOM_UBOOT_SPL_FIT_FIRMWARE}"
-# swiv annotates the SPL before signing, on the platforms that set QCOM_FW_SWIV_PLATFORM.
-DEPENDS += "${@'swiv-build-utility-native' if d.getVar('QCOM_UBOOT_SPL_FIT') == '1' and d.getVar('QCOM_FW_SWIV_PLATFORM') else ''}"
+# Tools to annotate and sign the SPL, used as QCOM_FW_SWIV_PLATFORM and QCOM_UBOOT_SPL_SIGN select.
+DEPENDS += "${@'sectools-native security-profiles-native swiv-build-utility-native' if d.getVar('QCOM_UBOOT_SPL_FIT') == '1' else ''}"
 
 # The boot firmware recipe only deploys, so wait for its do_deploy. The FIT
 # blobs staged from it are the files of the UBOOT_FIT_LOADABLES entries.
@@ -130,6 +132,7 @@ python qcom_spl_fit_segments() {
                 set_flag('UBOOT_FIT_LOADABLE_OS', name, image['os'])
 }
 do_uboot_assemble_fitimage[prefuncs] += "qcom_spl_fit_segments"
+QCOM_FIRMWARE_SIGN_SECPROFILE[vardepvalue] = "${@d.getVar('QCOM_FIRMWARE_SIGN_SECPROFILE') if d.getVar('QCOM_UBOOT_SPL_SIGN') == 'sectools' else ''}"
 do_uboot_assemble_fitimage[file-checksums] += "${@qcom_firmware_sign_key_checksums(d) if d.getVar('QCOM_UBOOT_SPL_FIT') == '1' and d.getVar('QCOM_FIRMWARE_SIGN_ENABLE') == '1' else ''}"
 
 # The segment holding the entry point becomes atf, the others post-ddr loadables.
@@ -179,15 +182,24 @@ python qcom_spl_fit_atf_elf() {
 }
 do_uboot_assemble_fitimage[prefuncs] += "qcom_spl_fit_atf_elf"
 
-# Rebuild the SPL after uboot-sign, and sign it with sectools as its flash
-# image when QCOM_FIRMWARE_SIGN_ENABLE is "1", else as QCOM_SPL_FW_TYPE (with
-# the SWIV segment if QCOM_FW_SWIV_PLATFORM is set) unless U-Boot signs it.
+# Rebuild the SPL after uboot-sign and sign it with QCOM_UBOOT_SPL_SIGN.
 uboot_assemble_fitimage_helper:append() {
     if [ "${QCOM_UBOOT_SPL_FIT}" = "1" ]; then
         mbn_header=$(uboot_config_get_indexed_value "${BOARD_MBN_HEADER}" $i)
         [ -n "${mbn_header}" ] || mbn_header="v6"
 
-        if [ "${QCOM_UBOOT_SPL_MBN_SIGN}" = "1" ] || [ "${QCOM_FIRMWARE_SIGN_ENABLE}" = "1" ]; then
+        case "${QCOM_UBOOT_SPL_SIGN}" in
+        sectools)
+            ;;
+        qtestsign)
+            [ "${QCOM_FIRMWARE_SIGN_ENABLE}" != "1" ] || bbfatal "QCOM_FIRMWARE_SIGN_ENABLE = \"1\" needs QCOM_UBOOT_SPL_SIGN = \"sectools\""
+            ;;
+        *)
+            bbfatal "QCOM_UBOOT_SPL_SIGN must be \"qtestsign\" or \"sectools\", not \"${QCOM_UBOOT_SPL_SIGN}\""
+            ;;
+        esac
+
+        if [ "${QCOM_UBOOT_SPL_MBN_SIGN}" = "1" ] || [ "${QCOM_UBOOT_SPL_SIGN}" = "sectools" ]; then
             spl_target=spl/u-boot-spl.elf
         else
             spl_target=spl/u-boot-spl.mbn
@@ -196,8 +208,7 @@ uboot_assemble_fitimage_helper:append() {
         rm -f ${spl_target} u-boot-spl.mbn
         (unset LDFLAGS CFLAGS; oe_runmake -C ${S} O=${B}/${builddir} ${UBOOT_MAKE_OPTS} ${spl_target})
 
-        if [ "${QCOM_FIRMWARE_SIGN_ENABLE}" = "1" ]; then
-            qcom_firmware_sign_check_prereqs
+        if [ "${QCOM_UBOOT_SPL_SIGN}" = "sectools" ]; then
             rm -rf spl-sign
             mkdir spl-sign
             if [ -n "${QCOM_FW_SWIV_PLATFORM}" ]; then
@@ -206,7 +217,19 @@ uboot_assemble_fitimage_helper:append() {
                 install -m 0644 spl/u-boot-spl.elf spl-sign/u-boot-spl-unsigned.elf
             fi
             install -m 0644 spl-sign/u-boot-spl-unsigned.elf spl-sign/${QCOM_UBOOT_SPL_FLASH_IMAGE}
-            qcom_sign_verify_file ${B}/${builddir}/spl-sign/${QCOM_UBOOT_SPL_FLASH_IMAGE}
+            if [ "${QCOM_FIRMWARE_SIGN_ENABLE}" = "1" ]; then
+                qcom_firmware_sign_check_prereqs
+                qcom_sign_verify_file ${B}/${builddir}/spl-sign/${QCOM_UBOOT_SPL_FLASH_IMAGE}
+            else
+                [ -f "${QCOM_FIRMWARE_SIGN_SECPROFILE_PATH}" ] || bbfatal "Security profile not found: '${QCOM_FIRMWARE_SIGN_SECPROFILE_PATH}'"
+                image_id=$(qcom_sign_lookup_image_id ${QCOM_UBOOT_SPL_FLASH_IMAGE})
+                [ -n "${image_id}" ] || bbfatal "${QCOM_UBOOT_SPL_FLASH_IMAGE}: not in QCOM_FIRMWARE_SIGN_IMAGE_ID_MAP"
+                bbnote "sectools test-sign ${QCOM_UBOOT_SPL_FLASH_IMAGE} as ${image_id}"
+                ${QCOM_FIRMWARE_SIGN_SECTOOLS} secure-image --sign spl-sign/${QCOM_UBOOT_SPL_FLASH_IMAGE} \
+                    --image-id=${image_id} --security-profile ${QCOM_FIRMWARE_SIGN_SECPROFILE_PATH} \
+                    --signing-mode TEST --outfile spl-sign/${QCOM_UBOOT_SPL_FLASH_IMAGE} \
+                    || bbfatal "Signing ${QCOM_UBOOT_SPL_FLASH_IMAGE} failed"
+            fi
             if cmp -s spl-sign/u-boot-spl-unsigned.elf spl-sign/${QCOM_UBOOT_SPL_FLASH_IMAGE}; then
                 bbfatal "${QCOM_UBOOT_SPL_FLASH_IMAGE}: the SPL was not signed, see the warnings above"
             fi
