@@ -13,7 +13,7 @@ overrides:
         meta-arm:
             commit: 673e8d7c5dcd14de58092eb73e6ecc5eee5c1735
         meta-qcom-distro:
-            commit: 55b9f4339f4351cc7273196198403e81139402c4
+            commit: 0744c8ce7f01b262b5051e4b23936a364b1f5eb3
         meta-openembedded:
             commit: e720cf76b3437f106682805e21e9dfcd0558d6ea
         meta-virtualization:
