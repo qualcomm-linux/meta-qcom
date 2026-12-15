@@ -1,0 +1,126 @@
+From 5806301cb4ae9ce2e34075b99cc42f3c289e6835 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Tue, 15 Dec 2026 18:34:29 +0000
+Subject: [PATCH] classifier: fix hang on termination
+
+urm never exits on SIGTERM once the contextual classifier is running.
+Terminate() joins the netlink thread while it is blocked in recv():
+since Linux 6.6 nothing more is delivered to a socket that has sent
+PROC_CN_MCAST_IGNORE, not even the ACK, and closing the socket does not
+wake recv(). Since e2e1e34 ("Add tty checks to reduce classifier
+requests (#187)"), Terminate() also keeps mQueueMutex locked across
+both joins, but the classifier thread has to re-acquire that mutex to
+return from its condition wait, so that join cannot return either.
+
+systemd stops urm.service with SIGKILL after TimeoutStopSec=2, which
+hides the hang, but on a forced reboot systemd-shutdown waits up to 90 s
+for urm, long enough for a hardware watchdog to fire first.
+
+Release the mutex before joining, give the netlink socket a 1 s receive
+timeout so the listener sees mNeedExit, and close the socket only after
+the listener has stopped using it. urm now exits within about 4 s of
+SIGTERM, which can still exceed TimeoutStopSec=2.
+
+Upstream-Status: Backport [https://github.com/qualcomm/userspace-resource-manager/commit/9fd55730f49c25fc18dfea5787f7026fca72be21]
+Assisted-by: Claude Code:claude-opus-5-5
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+---
+ .../ContextualClassifier.cpp                  | 20 ++++++++++++-------
+ contextual-classifier/Include/NetLinkComm.h   |  2 +-
+ contextual-classifier/NetLinkComm.cpp         | 15 ++++++++++++++
+ 3 files changed, 29 insertions(+), 8 deletions(-)
+
+diff --git a/contextual-classifier/ContextualClassifier.cpp b/contextual-classifier/ContextualClassifier.cpp
+index 208d3c4..3c6cd3d 100644
+--- a/contextual-classifier/ContextualClassifier.cpp
++++ b/contextual-classifier/ContextualClassifier.cpp
+@@ -189,20 +189,26 @@ ErrCode ContextualClassifier::Terminate() {
+         this->mNetLinkComm.setListen(false);
+     }
+ 
+-    std::unique_lock<std::mutex> lock(this->mQueueMutex);
+-    this->mNeedExit = true;
+-    // Clear any pending PIDs so the worker doesn't see stale entries
+-    while(!this->mPendingEv.empty()) {
+-        this->mPendingEv.pop();
++    {
++        const std::lock_guard<std::mutex> lock(this->mQueueMutex);
++        this->mNeedExit = true;
++        // Clear any pending PIDs so the worker doesn't see stale entries
++        while(!this->mPendingEv.empty()) {
++            this->mPendingEv.pop();
++        }
+     }
+     this->mQueueCond.notify_all();
+ 
+-    this->mNetLinkComm.closeSocket();
+-
++    // Join only after releasing mQueueMutex: the classifier needs it to
++    // leave its wait and the listener needs it to queue an event. The
++    // listener sees mNeedExit within the socket's receive timeout; close
++    // the socket once it has stopped.
+     if(this->mNetlinkThread.joinable()) {
+         this->mNetlinkThread.join();
+     }
+ 
++    this->mNetLinkComm.closeSocket();
++
+     if(this->mClassifierMain.joinable()) {
+         this->mClassifierMain.join();
+     }
+diff --git a/contextual-classifier/Include/NetLinkComm.h b/contextual-classifier/Include/NetLinkComm.h
+index 8e943be..dab29c9 100644
+--- a/contextual-classifier/Include/NetLinkComm.h
++++ b/contextual-classifier/Include/NetLinkComm.h
+@@ -40,7 +40,7 @@ public:
+     // Returns:
+     //   CC_APP_OPEN  on EXEC
+     //   CC_APP_CLOSE on EXIT
+-    //   0            on non-actionable events
++    //   0            on non-actionable events or receive timeout
+     //   -1           on error
+     int32_t recvEvent(ProcEvent &ev);
+ };
+diff --git a/contextual-classifier/NetLinkComm.cpp b/contextual-classifier/NetLinkComm.cpp
+index 42e7c50..93953fc 100644
+--- a/contextual-classifier/NetLinkComm.cpp
++++ b/contextual-classifier/NetLinkComm.cpp
+@@ -4,6 +4,7 @@
+ #include <cerrno>
+ #include <cstdarg>
+ #include <cstring>
++#include <sys/time.h>
+ #include <unistd.h>
+ 
+ #include "Logger.h"
+@@ -101,6 +102,16 @@ int32_t NetLinkComm::connect() {
+         return -1;
+     }
+ 
++    // Closing the socket does not wake a thread blocked in recv(), so time
++    // out periodically to let the listener notice a termination request.
++    struct timeval tv = {};
++    tv.tv_sec = 1;
++    if(setsockopt(this->mNlSock, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv)) == -1) {
++        TYPELOGV(ERRNO_LOG, "setsockopt", strerror(errno));
++        this->closeSocket();
++        return -1;
++    }
++
+     return this->mNlSock;
+ }
+ 
+@@ -153,6 +164,10 @@ int32_t NetLinkComm::recvEvent(ProcEvent &ev) {
+             // Caller (ContextualClassifier::HandleProcEv) will handle EINTR.
+             return -1;
+         }
++        if(errno == EAGAIN || errno == EWOULDBLOCK) {
++            // Receive timeout, nothing to process.
++            return CC_IGNORE;
++        }
+         TYPELOGV(ERRNO_LOG, "netlink recv", strerror(errno));
+         return -1;
+     }
+-- 
+2.43.0
+
