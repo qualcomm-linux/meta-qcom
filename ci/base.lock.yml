@@ -3,26 +3,26 @@ header:
 overrides:
     repos:
         oe-core:
-            commit: 7e9debc901dc4d246c2d6da3628fda662956460d
+            commit: 64c70fc4c6367ec6b198b19511f7da485f874059
         bitbake:
-            commit: cb9e4d26cbb11fcf0c063366e3e3cba4fd642588
+            commit: a9571f6fb93022b699a4babbc02e8e5d5fa10df7
         meta-arm:
-            commit: 89d606beca149b80b7dc7b4c0cb5fab66ce329b9
+            commit: 8c38e8f76ab8adb3c0df07352a146ecfb02e1f1f
         meta-openembedded:
-            commit: 9137a6feba25ec6457db939267d76cc71d1edc5d
+            commit: 7acb8a66112b0627b7f17a9a617c4df153253c48
         meta-virtualization:
-            commit: 8f20dd54ffc57b6dee705d9ed41cd2176332741d
+            commit: 6ca1126047ac0da92bb86667ec93b0df0c05879a
         meta-audioreach:
             commit: aac6552ab2525caf59087b9c13e6ed83b217f450
         meta-selinux:
             commit: 3c4f5f9baafa030bad69dd03887c178e0fabf6a1
         meta-updater:
-            commit: 63c0ceac36bcccbf2ce132a3d49baab96ed6c89c
+            commit: 7bff472972d95b19ac1b3f2dc0ec476622c216af
         meta-security:
-            commit: 9c1310cd1257a9ae70179d20101ac4c2668e47c9
+            commit: 87ab111e8139c903a0db2131dba2d854d74aa81a
         meta-dpdk:
-            commit: 7b1d81a157636bc1c16707b5bc656a986dfd3e35
+            commit: 72c96c0e27d386cce41fd44550dfe0f76291056d
         meta-ai:
-            commit: 5ef2c9520ce865a30b3cf618387c2655747f26c0
+            commit: 27dff02009e1fdbe150e3c2661634a30f8713987
         meta-yocto:
-            commit: 6ee74fbbe3a36dabb7f8f85ee10691eaf8aa3252
+            commit: 8ab24ce9fdf1943da2695f9919007ecfd537bc33

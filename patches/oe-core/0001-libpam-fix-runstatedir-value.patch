@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chen Qi <chenqi_hycx@cetc.com.cn>
+Date: Thu, 17 Dec 2026 10:32:05 +0800
+Subject: [PATCH] libpam: fix runstatedir value
+
+With selinux enabled, the new 1.7.4 libpam gives out the following
+error:
+
+  QA Issue: libpam: Files/directories were installed but not shipped in any package:
+  /run
+  /run/sepermit
+
+This is because when upgrading to 1.7.4, the runstatedir value was
+not set correctly. Commit message said "Use -Drunstatedir=/var/run
+to retain the old paths." But the actual value given was ${runtimedir}
+which is /run by default.
+
+So we need to use ${localstatedir}/run to actually retain the old path.
+
+Upstream-Status: Submitted [https://lists.openembedded.org/g/openembedded-core/message/253130]
+
+Signed-off-by: Chen Qi <chenqi_hycx@cetc.com.cn>
+---
+ meta/recipes-extended/pam/libpam_1.7.4.bb | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/meta/recipes-extended/pam/libpam_1.7.4.bb b/meta/recipes-extended/pam/libpam_1.7.4.bb
+index 0826ff5acf..8fb7823c2c 100644
+--- a/meta/recipes-extended/pam/libpam_1.7.4.bb
++++ b/meta/recipes-extended/pam/libpam_1.7.4.bb
+@@ -28,7 +28,7 @@ SRC_URI[sha256sum] = "c343f85891c6fbdd039599612a63144a4c6ebc1b74cad7cfd1e49315d6
+ 
+ DEPENDS = "bison-native flex-native libxml2-native virtual/crypt"
+ 
+-EXTRA_OEMESON = "-Ddocs=disabled -Dsecuredir=${base_libdir}/security -Dvendordir=${sysconfdir} -Drunstatedir=${runtimedir}"
++EXTRA_OEMESON = "-Ddocs=disabled -Dsecuredir=${base_libdir}/security -Dvendordir=${sysconfdir} -Drunstatedir=${localstatedir}/run"
+ 
+ LDFLAGS += "${@bb.utils.contains('DISTRO_FEATURES', 'ld-is-lld', ' -Wl,--undefined-version', '', d)}"
+ 
