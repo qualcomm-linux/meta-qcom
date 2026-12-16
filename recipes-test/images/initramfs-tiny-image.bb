@@ -45,10 +45,10 @@ ROOTFS_POSTPROCESS_COMMAND += "${@oe.utils.conditional('VIRTUAL-RUNTIME_init_man
 # on. This can be handled by .bbappends, but then image recipes including this
 # one would not get all these tools. So simulate dynamic bbappend here.
 #
-# To use it define PACKAGE_INSTALL_foo-layer variable containing the list of
-# packages to be installed if (and only if) layer foo-layer is enabled.
+# To use it define PACKAGE_INSTALL_<layername> variable containing the list of
+# packages to be installed if (and only if) that layer is enabled.
 python() {
-    for layer in d.getVar("BBFILE_COLLECTIONS", True).split():
+    for layer in d.getVar("layerdata", False):
         extra = d.getVar("PACKAGE_INSTALL_%s" % layer)
         if extra:
             d.appendVar("PACKAGE_INSTALL", " " + extra)
