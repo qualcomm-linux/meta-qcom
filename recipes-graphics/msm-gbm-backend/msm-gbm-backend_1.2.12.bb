@@ -5,7 +5,7 @@ HOMEPAGE = "https://github.com/qualcomm-linux/gbm-msm-backend"
 LICENSE = "BSD-3-Clause"
 LIC_FILES_CHKSUM = "file://src/gbm_msm.h;md5=6791d9c2788673887aec4e056911f371"
 
-SRCREV = "8ea10f9854b348375ef99d3bfc7ca15fc2b2fc84"
+SRCREV = "89f4e07742c14230e78aa1ed12a33cba0e3c316b"
 
 SRC_URI = "git://github.com/qualcomm-linux/gbm-msm-backend.git;protocol=https;branch=main;tag=v${PV}"
 
