@@ -15,7 +15,7 @@ SRC_URI += "file://56-qcom-raw-partitions-systemd-unready.rules"
 
 do_compile() {
     cd ${S}
-    ${STAGING_BINDIR_NATIVE}/qcom-ptool gen_udev_rules \
+    ${STAGING_BINDIR_NATIVE}/qcom-ptool gen_udev_rules platforms \
         --output ${QCOM_RAW_PARTITIONS_RULES}
 }
 
