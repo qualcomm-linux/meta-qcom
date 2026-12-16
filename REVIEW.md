@@ -76,7 +76,7 @@ A green run is evidence only for what it ran. Before relying on it, check:
   the skipped tests with a target branch run on the same board.
 - **Not built, not installed.** Find the changed recipe's tasks in a
   build log. A recipe left out of the world build, or under a
-  `dynamic-layers/` collection the job does not include, is not compiled.
+  `dynamic-recipes/` layer the job does not include, is not compiled.
   Check that the image a test job flashes installs the package. Otherwise
   the change is untested: say so and ask for evidence.
 - **Patched layers.** CI builds with kas, which applies the patches under
@@ -312,11 +312,11 @@ not apply to the change.
 | Note | Applies to |
 | --- | --- |
 | [Version bumps](docs/review/version-bumps.md) | A changed `SRCREV`, `SRC_URI` or `LIC_FILES_CHKSUM` |
-| [Kernel recipes](docs/review/kernel.md) | `recipes-kernel/linux/`, also under `dynamic-layers/` |
+| [Kernel recipes](docs/review/kernel.md) | `recipes-kernel/linux/`, also under `dynamic-recipes/` |
 | [Boot firmware](docs/review/boot-firmware.md) | `recipes-bsp/firmware-boot/`, `recipes-bsp/partition/`, boot loaders, TF-A and OP-TEE |
 | [Machines](docs/review/machines.md) | `conf/machine/`, `ci/` |
 | [FIT images and device trees](docs/review/fit-dtb.md) | `dtb-fit-image.bbclass`, `fit-dtb-compatible*.inc` |
-| [Packaging and task inputs](docs/review/packaging.md) | Recipes, classes, `dynamic-layers/` |
+| [Packaging and task inputs](docs/review/packaging.md) | Recipes, classes, `dynamic-recipes/` |
 | [CI and workflows](docs/review/ci-workflows.md) | `.github/`, `ci/` |
 | [Cross-layer impact](docs/review/cross-layer.md) | Recipes, classes and configuration other layers consume |
 | [Licensing](docs/review/licensing.md) | `licenses/`, a changed `LICENSE`, `LIC_FILES_CHKSUM` or runtime dependency |
