@@ -9,15 +9,17 @@ Enable basic functionality of Adreno 850 and Adreno 845.
 Upstream-Status: Submitted [https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45384]
 Signed-off-by: Lakshman Chandu Kondreddy <lkondred@qti.qualcomm.com>
 Signed-off-by: Tupili Krishna Gowtham Reddy <tupilikr@qti.qualcomm.com>
+[Mesa 26.3.1 has no magic_regs: leave it out of the entry]
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
 ---
- src/freedreno/common/freedreno_devices.py | 32 +++++++++++++++++++++++
- 1 file changed, 32 insertions(+)
+ src/freedreno/common/freedreno_devices.py | 31 +++++++++++++++++++++++
+ 1 file changed, 31 insertions(+)
 
 diff --git a/src/freedreno/common/freedreno_devices.py b/src/freedreno/common/freedreno_devices.py
-index d9e4e665b56..b7cc3afdde7 100644
+index f28a0b3..c70b19a 100644
 --- a/src/freedreno/common/freedreno_devices.py
 +++ b/src/freedreno/common/freedreno_devices.py
-@@ -1334,6 +1334,15 @@ a8xx_base_raw_magic_regs = [
+@@ -1478,6 +1478,15 @@ a8xx_base_raw_magic_regs = [
          [A6XXRegs.REG_A8XX_PC_MODE_CNTL,    0x00003f00],
      ]
  
@@ -33,7 +35,7 @@ index d9e4e665b56..b7cc3afdde7 100644
  a8xx_gen1 = GPUProps(
          reg_size_vec4 = 96,
          sysmem_vpc_attr_buf_size = 131072,
-@@ -1504,5 +1513,28 @@ add_gpus([
+@@ -1662,5 +1671,27 @@ add_gpus([
          raw_magic_regs = a8xx_base_raw_magic_regs,
      ))
  
@@ -56,12 +58,8 @@ index d9e4e665b56..b7cc3afdde7 100644
 +        cs_shared_mem_size = 32 * 1024,
 +        wave_granularity = 2,
 +        fibers_per_sp = 128 * 2 * 16,
-+        magic_regs = dict(),
 +        raw_magic_regs = a8xx_rb_fdm_raw_magic_regs,
 +    ))
 +
  if __name__ == "__main__":
      main()
--- 
-2.34.1
-

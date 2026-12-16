@@ -10,15 +10,18 @@ Verified weston, glmark2, vkmark.
 
 Upstream-Status: Backport [https://gitlab.freedesktop.org/mesa/mesa/-/commit/02d8e720ee76a621be87746a72a0015c9d10ede8]
 Signed-off-by: Lakshman Chandu Kondreddy <lkondred@qti.qualcomm.com>
+[Mesa 26.3.1 has no a8xx_vpc_cache_lg, gmem_size or magic_regs: leave them
+ out of the entry, as the X2-85 entry does]
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
 ---
- src/freedreno/common/freedreno_devices.py | 19 +++++++++++++++++++
- 1 file changed, 19 insertions(+)
+ src/freedreno/common/freedreno_devices.py | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
 
 diff --git a/src/freedreno/common/freedreno_devices.py b/src/freedreno/common/freedreno_devices.py
-index 47791d645d4..de7b8a4fd2c 100644
+index bbdec9c..ac71bf1 100644
 --- a/src/freedreno/common/freedreno_devices.py
 +++ b/src/freedreno/common/freedreno_devices.py
-@@ -1462,6 +1462,25 @@ add_gpus([
+@@ -1653,6 +1653,24 @@ add_gpus([
          raw_magic_regs = a8xx_base_raw_magic_regs,
      ))
  
@@ -37,13 +40,9 @@ index 47791d645d4..de7b8a4fd2c 100644
 +        cs_shared_mem_size = 32 * 1024,
 +        wave_granularity = 2,
 +        fibers_per_sp = 64 * 2 * 32,
-+        magic_regs = dict(),
 +        raw_magic_regs = a8xx_base_raw_magic_regs,
 +    ))
 +
  add_gpus([
          GPUId(chip_id=0xffff44070041, name="Adreno (TM) X2-90"),
      ], A6xxGPUInfo(
--- 
-2.34.1
-

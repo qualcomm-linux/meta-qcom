@@ -22,23 +22,23 @@ Signed-off-by: Tupili Krishna Gowtham Reddy <tupilikr@qti.qualcomm.com>
  4 files changed, 12 insertions(+), 3 deletions(-)
 
 diff --git a/src/freedreno/common/freedreno_dev_info.h b/src/freedreno/common/freedreno_dev_info.h
-index 3a6eeed5dbf..41fdd9eab2c 100644
+index b881e4f..63d903c 100644
 --- a/src/freedreno/common/freedreno_dev_info.h
 +++ b/src/freedreno/common/freedreno_dev_info.h
-@@ -491,6 +491,8 @@ struct fd_dev_info {
+@@ -492,6 +492,8 @@ struct fd_dev_info {
  
-       uint32_t max_texel_buffer_range_elements;
-       uint32_t max_storage_buffer_range_bytes;
+       /* On a750+ SUBPASS_FENCE also implicitly does CCU_RESOLVE_CLEAN */
+       bool subpass_fence_cleans_resolve;
 +
 +      bool has_fdm_offset_gmem_clamping_disable;
     } props;
- };
  
+ #define FD_QUIRK(info, name) (info)->quirks.name
 diff --git a/src/freedreno/common/freedreno_devices.py b/src/freedreno/common/freedreno_devices.py
-index b7cc3afdde7..21a3d266d12 100644
+index c70b19a..bbdec9c 100644
 --- a/src/freedreno/common/freedreno_devices.py
 +++ b/src/freedreno/common/freedreno_devices.py
-@@ -1521,6 +1521,7 @@ add_gpus([
+@@ -1679,6 +1679,7 @@ add_gpus([
          [a7xx_base, a7xx_gen3, a8xx_base, a8xx_gen2,
           GPUProps(
               shading_rate_matches_vk = True,
@@ -47,10 +47,10 @@ index b7cc3afdde7..21a3d266d12 100644
          num_ccu = 6,
          num_slices = 3,
 diff --git a/src/freedreno/registers/adreno/a6xx.xml b/src/freedreno/registers/adreno/a6xx.xml
-index c26f1a950b7..4d84e6a013b 100644
+index 1d51019..0406076 100644
 --- a/src/freedreno/registers/adreno/a6xx.xml
 +++ b/src/freedreno/registers/adreno/a6xx.xml
-@@ -1332,8 +1332,9 @@ by a particular renderpass/blit.
+@@ -1334,8 +1334,9 @@ by a particular renderpass/blit.
  	</reg32>
  
  	<bitset name="a8xx_bin_size" inline="yes">
@@ -63,18 +63,18 @@ index c26f1a950b7..4d84e6a013b 100644
  
  	<reg32 offset="0x0c02" name="VSC_BIN_SIZE" type="a8xx_bin_size" usage="cmd" variants="A8XX"/>
 diff --git a/src/freedreno/vulkan/tu_cmd_buffer.cc b/src/freedreno/vulkan/tu_cmd_buffer.cc
-index 6cf3050a995..1c2e705ede8 100644
+index b90e4e6..efe76ab 100644
 --- a/src/freedreno/vulkan/tu_cmd_buffer.cc
 +++ b/src/freedreno/vulkan/tu_cmd_buffer.cc
-@@ -926,6 +926,7 @@ struct tu_bin_size_params {
-    enum a6xx_buffers_location buffers_location;
+@@ -979,6 +979,7 @@ struct tu_bin_size_params {
     enum a6xx_lrz_feedback_mask lrz_feedback_zmode_mask;
     bool force_lrz_dis;
+    bool cons_vis_in_binning;
 +   bool fdm_offset_en;
  };
  
  template <chip CHIP>
-@@ -955,7 +956,8 @@ tu6_emit_bin_size(struct tu_cs *cs,
+@@ -1009,7 +1010,8 @@ tu6_emit_bin_size(struct tu_cs *cs,
     if (CHIP >= A8XX) {
        tu_crb crb = cs->crb(13);
  
@@ -84,7 +84,7 @@ index 6cf3050a995..1c2e705ede8 100644
        crb.add(TPL1_A2D_BIN_SIZE(CHIP, .binw = bin_w, .binh = bin_h));
        crb.add(SP_BIN_SIZE(CHIP, .binw = bin_w, .binh = bin_h));
  
-@@ -1500,6 +1502,9 @@ tu6_emit_bin_size_gmem(struct tu_cmd_buffer *cmd,
+@@ -1552,6 +1554,9 @@ tu6_emit_bin_size_gmem(struct tu_cmd_buffer *cmd,
                    LRZ_FEEDBACK_EARLY_Z_LATE_Z)
                 : LRZ_FEEDBACK_NONE,
           .force_lrz_dis = CHIP >= A7XX && disable_lrz,
@@ -94,6 +94,3 @@ index 6cf3050a995..1c2e705ede8 100644
        });
  
  }
--- 
-2.34.1
-
