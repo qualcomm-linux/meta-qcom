@@ -11,7 +11,7 @@ header:
 
 local_conf_header:
   ecdsa-secure-boot-test-keys: |
-    QCOM_FIRMWARE_SIGN_ROOT_CERT = "${LAYERDIR_qcom}/ci/test-keys/ecdsa/qpsa_rootca0.cer"
-    QCOM_FIRMWARE_SIGN_CA_CERT   = "${LAYERDIR_qcom}/ci/test-keys/ecdsa/qpsa_attestca0.cer"
-    QCOM_FIRMWARE_SIGN_CA_KEY    = "${LAYERDIR_qcom}/ci/test-keys/ecdsa/qpsa_attestca0.key"
-    QCOM_FIRMWARE_SIGN_ROOT_HASH = "${LAYERDIR_qcom}/ci/test-keys/ecdsa/sha384_roots_hash.txt"
+    QCOM_FIRMWARE_SIGN_ROOT_CERT = "${LAYERDIR_meta-qcom}/ci/test-keys/ecdsa/qpsa_rootca0.cer"
+    QCOM_FIRMWARE_SIGN_CA_CERT   = "${LAYERDIR_meta-qcom}/ci/test-keys/ecdsa/qpsa_attestca0.cer"
+    QCOM_FIRMWARE_SIGN_CA_KEY    = "${LAYERDIR_meta-qcom}/ci/test-keys/ecdsa/qpsa_attestca0.key"
+    QCOM_FIRMWARE_SIGN_ROOT_HASH = "${LAYERDIR_meta-qcom}/ci/test-keys/ecdsa/sha384_roots_hash.txt"

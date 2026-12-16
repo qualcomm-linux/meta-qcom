@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Wed, 16 Dec 2026 21:15:38 +0000
+Subject: [PATCH 2/3] pipewire: enable the options the meta-oe recipe had
+
+OE-Core took pipewire from meta-oe with the options that need meta-oe
+recipes turned off: the Opus, aptX and (with the commercial licence
+flag) AAC Bluetooth codecs, JACK, libusb, WebRTC echo cancelling and
+libcamera. This layer has meta-oe and meta-multimedia, so enable them
+again for the target.
+
+The libpulse support came from the pulseaudio distro feature, which
+OE-Core replaced with pipewire (a597ad01a7ac) when it removed the
+pulseaudio recipe. Enable it as well, built against meta-oe's libpulse,
+since OE-Core's PACKAGECONFIG still depends on the removed recipe.
+
+Upstream-Status: Submitted [https://github.com/qualcomm-linux/meta-qcom-distro/pull/651]
+Assisted-by: Claude Code:claude-opus-5-5
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+---
+ recipes-multimedia/pipewire/pipewire_%.bbappend | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/recipes-multimedia/pipewire/pipewire_%.bbappend b/recipes-multimedia/pipewire/pipewire_%.bbappend
+index cc5f97d03..d84491921 100644
+--- a/recipes-multimedia/pipewire/pipewire_%.bbappend
++++ b/recipes-multimedia/pipewire/pipewire_%.bbappend
+@@ -1,5 +1,15 @@
+ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
+ 
++# OE-Core's pipewire leaves out the options that need recipes from
++# meta-oe, which this layer has, so enable the ones meta-oe's recipe did.
++PACKAGECONFIG:append:class-target:qcom-distro = " \
++    ${@bb.utils.contains('DISTRO_FEATURES', 'bluetooth', 'bluez-opus bluez-aptx', '', d)} \
++    ${@bb.utils.contains('DISTRO_FEATURES', 'bluetooth', bb.utils.contains('LICENSE_FLAGS_ACCEPTED', 'commercial', 'bluez-aac', '', d), '', d)} \
++    jack libcamera libusb pulseaudio webrtc-echo-cancelling \
++"
++# The pulseaudio recipe is gone; libpulse is the client library it built.
++PACKAGECONFIG[pulseaudio] = "-Dlibpulse=enabled,-Dlibpulse=disabled,libpulse,,${MLPREFIX}pipewire-pulse"
++
+ SRC_URI:append:qcom-distro = " file://dmaheap.conf"
+ SRC_URI:append:qcom-distro = " file://pipewire-telephony-dbus.conf"
+ SRC_URI:append:qcom-distro = " file://rlimits.conf"

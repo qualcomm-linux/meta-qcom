@@ -11,7 +11,7 @@ header:
 
 local_conf_header:
   capsule-test-keys: |
-    CAPSULE_ROOT_CER = "${LAYERDIR_qcom}/ci/test-keys/QcFMPRoot.cer"
-    CAPSULE_CERT_PEM = "${LAYERDIR_qcom}/ci/test-keys/QcFMPCert.pem"
-    CAPSULE_ROOT_PUB = "${LAYERDIR_qcom}/ci/test-keys/QcFMPRoot.pub.pem"
-    CAPSULE_SUB_PUB  = "${LAYERDIR_qcom}/ci/test-keys/QcFMPSub.pub.pem"
+    CAPSULE_ROOT_CER = "${LAYERDIR_meta-qcom}/ci/test-keys/QcFMPRoot.cer"
+    CAPSULE_CERT_PEM = "${LAYERDIR_meta-qcom}/ci/test-keys/QcFMPCert.pem"
+    CAPSULE_ROOT_PUB = "${LAYERDIR_meta-qcom}/ci/test-keys/QcFMPRoot.pub.pem"
+    CAPSULE_SUB_PUB  = "${LAYERDIR_meta-qcom}/ci/test-keys/QcFMPSub.pub.pem"

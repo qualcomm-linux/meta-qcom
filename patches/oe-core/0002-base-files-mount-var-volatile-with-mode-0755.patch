@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Thu, 17 Dec 2026 14:52:44 +0000
+Subject: [PATCH] base-files: mount /var/volatile with mode 0755
+
+base-files installs /var/volatile as 0755, but the tmpfs mounted over it
+uses the tmpfs default of 1777, leaving it world-writable even though
+everything below it is created by root and /var/volatile/tmp gets its
+own 1777 mode. auditd 4.2.2 refuses to log below a group- or
+world-writable directory, so it fails to start once its log path points
+at /var/volatile/log.
+
+Mount it with mode 0755. Keep "defaults" in front, as meta-selinux
+appends its rootcontext option to this line by matching it.
+
+Upstream-Status: Pending
+
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+---
+ meta/recipes-core/base-files/base-files/fstab | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/meta/recipes-core/base-files/base-files/fstab b/meta/recipes-core/base-files/base-files/fstab
+index 70e400f567..9efb621a85 100644
+--- a/meta/recipes-core/base-files/base-files/fstab
++++ b/meta/recipes-core/base-files/base-files/fstab
+@@ -4,7 +4,7 @@
+ proc                 /proc                proc       defaults              0  0
+ devpts               /dev/pts             devpts     mode=0620,ptmxmode=0666,gid=5      0  0
+ tmpfs                /run                 tmpfs      mode=0755,nodev,nosuid,strictatime 0  0
+-tmpfs                /var/volatile        tmpfs      defaults              0  0
++tmpfs                /var/volatile        tmpfs      defaults,mode=0755    0  0
+ 
+ # uncomment this if your device has a SD/MMC/Transflash slot
+ #/dev/mmcblk0p1       /media/card          auto       defaults,sync,noauto  0  0
+-- 
+2.43.0
+

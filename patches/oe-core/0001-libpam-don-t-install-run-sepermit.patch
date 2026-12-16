@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Wed, 16 Dec 2026 22:45:55 +0000
+Subject: [PATCH] libpam: don't install /run/sepermit
+
+Since 1.7.4 is built with -Drunstatedir=${runtimedir}, pam_sepermit
+installs its runtime directory to /run/sepermit instead of
+/var/run/sepermit, where do_install used to remove it. With the selinux
+distro feature, do_package now fails with an installed-vs-shipped error.
+
+Remove ${D}${runtimedir} as well; the tmpfiles.d and volatiles
+configuration already create /run/sepermit at boot.
+
+Fixes: 26110be03c66 ("libpam: upgrade 1.7.3 -> 1.7.4")
+Upstream-Status: Pending
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+---
+ meta/recipes-extended/pam/libpam_1.7.4.bb | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/meta/recipes-extended/pam/libpam_1.7.4.bb b/meta/recipes-extended/pam/libpam_1.7.4.bb
+index 0826ff5acf..77aee20397 100644
+--- a/meta/recipes-extended/pam/libpam_1.7.4.bb
++++ b/meta/recipes-extended/pam/libpam_1.7.4.bb
+@@ -117,8 +117,8 @@ python populate_packages:prepend () {
+ }
+ 
+ do_install:append() {
+-	# don't install /var/run when populating rootfs. Do it through volatile
+-	rm -rf ${D}${localstatedir}
++	# don't install /var/run or /run when populating rootfs. Do it through volatile
++	rm -rf ${D}${localstatedir} ${D}${runtimedir}
+ 
+         if ${@bb.utils.contains('DISTRO_FEATURES','sysvinit','false','true',d)}; then
+             rm -rf ${D}${sysconfdir}/init.d/

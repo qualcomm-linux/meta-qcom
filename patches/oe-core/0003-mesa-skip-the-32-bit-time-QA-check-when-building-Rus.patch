@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Thu, 17 Dec 2026 16:44:48 +0000
+Subject: [PATCH] mesa: skip the 32-bit time QA check when building Rusticl
+
+Rusticl, the OpenCL driver the opencl PACKAGECONFIG builds, is written
+in Rust, and Rust's libc does not use the 64-bit time API on 32-bit
+glibc targets yet, so do_package_qa warns on 32-bit Arm:
+
+  QA Issue: /usr/lib/libRusticlOpenCL.so.1.0.0 uses 32-bit api
+  'clock_gettime' [32bit-time]
+
+Skip the check when opencl is enabled, as cargo_common.bbclass does for
+every recipe built with cargo.
+
+Upstream-Status: Pending
+
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+---
+ meta/recipes-graphics/mesa/mesa.inc | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/meta/recipes-graphics/mesa/mesa.inc b/meta/recipes-graphics/mesa/mesa.inc
+index ebdfd0470d..79a32a9e01 100644
+--- a/meta/recipes-graphics/mesa/mesa.inc
++++ b/meta/recipes-graphics/mesa/mesa.inc
+@@ -368,6 +368,8 @@ INSANE_SKIP:${MLPREFIX}mesa-megadriver += "dev-so"
+ 
+ # OpenCL ICDs package also ship correspondig .so files, there is no -dev package
+ INSANE_SKIP:libopencl-mesa += "dev-so"
++# Rusticl is written in Rust, see cargo_common.bbclass about the 32-bit time API
++INSANE_SKIP:append = "${@bb.utils.contains('PACKAGECONFIG', 'opencl', ' 32bit-time', '', d)}"
+ 
+ # Fix upgrade path from mesa to mesa-megadriver
+ RREPLACES:mesa-megadriver = "mesa"
+-- 
+2.43.0
+

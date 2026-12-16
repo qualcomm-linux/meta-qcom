@@ -7,4 +7,4 @@ header:
 
 local_conf_header:
   download_mirror_disable: |
-    OE_FRAGMENTS:remove = "qcom/qli-mirrors"
+    OE_FRAGMENTS:remove = "meta-qcom/qli-mirrors"
