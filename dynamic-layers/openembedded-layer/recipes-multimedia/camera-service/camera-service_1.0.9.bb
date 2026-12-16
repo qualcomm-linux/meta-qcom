@@ -1,7 +1,11 @@
 SUMMARY = "Qualcomm Linux Embedded Camera Service"
 DESCRIPTION = "Qualcomm Linux Embedded Camera Service with client and server modules."
-LICENSE = "BSD-3-Clause"
-LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=2998c54c288b081076c9af987bdf4838"
+LICENSE = "Apache-2.0 & BSD-3-Clause & BSD-3-Clause-Clear"
+LIC_FILES_CHKSUM = " \
+    file://LICENSE.txt;md5=2998c54c288b081076c9af987bdf4838 \
+    file://NOTICE;md5=11e2de45cf2f4bde0c987483e3136a6e \
+    file://include/system/camera_metadata.h;beginline=2;endline=14;md5=4b6e71cfc04d07d3e216a548d13a5ebd \
+"
 
 HOMEPAGE = "https://github.com/qualcomm/camera-service"
 
