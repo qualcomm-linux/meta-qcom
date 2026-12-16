@@ -1,0 +1,46 @@
+From c9f1b6aa9253b22dd9bea7ff129f2318beae19ec Mon Sep 17 00:00:00 2001
+From: Saddam Patan <saddam.patan@oss.qualcomm.com>
+Date: Tue, 8 Dec 2026 10:53:00 +0800
+Subject: [PATCH] eliza: add links for Eliza CQS EVK eMMC and Eliza CQS EVK UFS
+ platforms
+
+eliza-cqs-evk-emmc.dts sets the board model to
+"Qualcomm Technologies, Inc. Eliza CQS EVK (eMMC)".
+
+The existing "Eliza CQS EVK" entry does not match this model,
+preventing FastRPC from locating the required DSP libraries
+on Eliza EVK eMMC.
+
+Add separate eMMC and UFS configurations to match the
+respective board model strings and reuse the existing
+Eliza MTP ADSP/CDSP binaries.
+
+Keep the original Eliza CQS EVK configuration and DSP packages
+for backward compatibility, as boards booting older device
+trees still report the generic "Eliza CQS EVK" model string.
+Removing these entries would prevent FastRPC from locating
+the required DSP libraries on those boards.
+
+Upstream-Status: Backport [https://github.com/linux-msm/hexagon-dsp-binaries/commit/4dbf4ebaa29bd802755711f49d87f664ae5c9b52]
+Signed-off-by: Saddam Patan <saddam.patan@oss.qualcomm.com>
+Signed-off-by: Jianping Li <jianping.li@oss.qualcomm.com>
+---
+ config.txt | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/config.txt b/config.txt
+index 1c69a3ac9cc7..92c1f210c8a0 100644
+--- a/config.txt
++++ b/config.txt
+@@ -20,6 +20,8 @@ Install: apq8096/Qualcomm/db820c	adsp	ADSP.8996.2.7.1-00138
+ 
+ # ELIZA CQS EVK
+ Machine: eliza/Qualcomm/Eliza-CQS-EVK	Qualcomm Technologies, Inc. Eliza CQS EVK
++Machine: eliza/Qualcomm/Eliza-CQS-EVK	Qualcomm Technologies, Inc. Eliza CQS EVK (UFS)
++Machine: eliza/Qualcomm/Eliza-CQS-EVK	Qualcomm Technologies, Inc. Eliza CQS EVK (eMMC)
+ Reuse: eliza/Qualcomm/Eliza-CQS-EVK	adsp	eliza/Qualcomm/Eliza-MTP
+ Reuse: eliza/Qualcomm/Eliza-CQS-EVK	cdsp	eliza/Qualcomm/Eliza-MTP
+ 
+-- 
+2.43.0
+
