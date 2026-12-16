@@ -1,7 +1,7 @@
 +++
 title = "Cross-layer impact"
-paths = ["classes/", "classes-recipe/", "conf/", "recipes-*/", "dynamic-layers/"]
-symbols = ["BBFILES_DYNAMIC", "LAYERDEPENDS", "PREFERRED_PROVIDER", "PREFERRED_VERSION"]
+paths = ["classes/", "classes-recipe/", "conf/", "recipes-*/", "dynamic-recipes/"]
+symbols = ["have_layer", "LAYERDEPENDS", "PREFERRED_PROVIDER", "PREFERRED_VERSION"]
 +++
 
 Review notes for changes that other layers, branches or open pull requests
