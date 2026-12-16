@@ -862,13 +862,13 @@ class QcomFitImageMatrixTests(OESelftestTestCase):
 
     @classmethod
     def _layer_dir(cls):
-        """Return the meta-qcom layer directory using LAYERDIR_qcom from bitbake."""
+        """Return the meta-qcom layer directory using LAYERDIR_meta-qcom from bitbake."""
         if cls._layer_dir_cache is not None:
             return cls._layer_dir_cache
-        bb_vars = get_bb_vars(["LAYERDIR_qcom"], "virtual/kernel")
-        layerdir = bb_vars.get("LAYERDIR_qcom")
+        bb_vars = get_bb_vars(["LAYERDIR_meta-qcom"], "virtual/kernel")
+        layerdir = bb_vars.get("LAYERDIR_meta-qcom")
         if not layerdir:
-            raise AssertionError("LAYERDIR_qcom is not defined")
+            raise AssertionError("LAYERDIR_meta-qcom is not defined")
         cls._layer_dir_cache = layerdir
         return cls._layer_dir_cache
 
