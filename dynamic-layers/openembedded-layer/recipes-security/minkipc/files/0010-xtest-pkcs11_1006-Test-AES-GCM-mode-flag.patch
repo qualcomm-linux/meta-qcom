@@ -1,0 +1,56 @@
+From ea18800d10ce628bc1b8ed316efb8cf4bcf54e1d Mon Sep 17 00:00:00 2001
+From: Marouene Boubakri <marouene.boubakri@nxp.com>
+Date: Tue, 9 Jan 2024 21:03:50 +0100
+Subject: [PATCH] xtest: pkcs11_1006: Test AES GCM mode flag
+
+Extends Test 1005 to include checks for AES-GCM with both
+valid and invalid modes.
+
+Upstream-Status: Backport [https://github.com/OP-TEE/optee_test/commit/ea18800d10ce628bc1b8ed316efb8cf4bcf54e1d]
+
+Signed-off-by: Marouene Boubakri <marouene.boubakri@nxp.com>
+Reviewed-by: Etienne Carriere <etienne.carriere@foss.st.com>
+Signed-off-by: Ashish Agrawal <asag@qti.qualcomm.com>
+---
+ host/xtest/pkcs11_1000.c | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+
+diff --git a/host/xtest/pkcs11_1000.c b/host/xtest/pkcs11_1000.c
+index 0ee76234a..50221936f 100644
+--- a/host/xtest/pkcs11_1000.c
++++ b/host/xtest/pkcs11_1000.c
+@@ -1562,6 +1562,8 @@ CK_KEY_ALLOWED_AES_ENC_TEST(cktest_aes_enc_only_cts, allowed_only_aes_cts);
+
+ CK_KEY_ALLOWED_AES_DEC_TEST(cktest_aes_dec_only_ctr, allowed_only_aes_ctr);
+
++CK_KEY_ALLOWED_AES_ENC_TEST(cktest_aes_enc_only_gcm, allowed_only_aes_gcm);
++
+ static void xtest_pkcs11_test_1005(ADBG_Case_t *c)
+ {
+ 	CK_RV rv = CKR_GENERAL_ERROR;
+@@ -1678,6 +1680,25 @@ static void xtest_pkcs11_test_1006(ADBG_Case_t *c)
+ 	if (!ADBG_EXPECT_CK_OK(c, rv))
+ 		goto out;
+
++	/* Encrypt only AES GCM key */
++	rv = cipher_init_final(c, session,
++				cktest_aes_enc_only_gcm,
++				ARRAY_SIZE(cktest_aes_enc_only_gcm),
++				&cktest_aes_gcm_mechanism,
++				TEE_MODE_ENCRYPT,
++				CKR_OK);
++	if (!ADBG_EXPECT_CK_OK(c, rv))
++		goto out;
++
++	rv = cipher_init_final(c, session,
++				cktest_aes_enc_only_gcm,
++				ARRAY_SIZE(cktest_aes_enc_only_gcm),
++				&cktest_aes_gcm_mechanism,
++				TEE_MODE_DECRYPT,
++				CKR_KEY_FUNCTION_NOT_PERMITTED);
++	if (!ADBG_EXPECT_CK_OK(c, rv))
++		goto out;
++
+ out:
+ 	rv = C_CloseSession(session);
+ 	ADBG_EXPECT_CK_OK(c, rv);

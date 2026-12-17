@@ -1,0 +1,75 @@
+From cc7db8c8f934d5b7c972e071544193c78727bf55 Mon Sep 17 00:00:00 2001
+From: Etienne Carriere <etienne.carriere@foss.st.com>
+Date: Tue, 21 Nov 2023 22:08:31 +0100
+Subject: [PATCH] xtest: pkcs11: fix false positive error report on
+ CKR_HOST_MEMORY
+
+Fix false positive error cases in tests pkcs11_1004 and pkcs11_1007.
+
+In the pkcs11_1004 test, the client creates as many PKCS#11 objects
+as possible until the system fails on memory allocation error. In the
+pkcs11_1007 test, the client prepares as many cipher sessions as
+possible until the system fails on memory allocation error. Both
+test implementations consider only CKR_DEVICE_MEMORY return code as
+the condition for expected resource exhaustion while they should also
+consider the host resource exhaustion return code CKR_HOST_MEMORY.
+
+Upstream-Status: Backport [https://github.com/OP-TEE/optee_test/commit/cc7db8c8f934d5b7c972e071544193c78727bf55]
+
+Fixes: 2d6dc9312935 ("xtest: pkcs11: add symmetric cipher tests")
+Reviewed-by: Joakim Bech <joakim.bech@linaro.org>
+Reviewed-by: Jens Wiklander <jens.wiklander@linaro.org>
+Signed-off-by: Etienne Carriere <etienne.carriere@foss.st.com>
+Signed-off-by: Ashish Agrawal <asag@qti.qualcomm.com>
+---
+ host/xtest/pkcs11_1000.c | 11 ++++++-----
+ 1 file changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/host/xtest/pkcs11_1000.c b/host/xtest/pkcs11_1000.c
+index 9dccd1f04..0282332af 100644
+--- a/host/xtest/pkcs11_1000.c
++++ b/host/xtest/pkcs11_1000.c
+@@ -1235,7 +1235,8 @@ static void test_create_destroy_session_objects(ADBG_Case_t *c)
+ 				    ARRAY_SIZE(cktest_session_object),
+ 				    obj_hdl + n);
+ 
+-		if (rv == CKR_DEVICE_MEMORY || !ADBG_EXPECT_CK_OK(c, rv))
++		if (rv == CKR_DEVICE_MEMORY || rv == CKR_HOST_MEMORY ||
++		    !ADBG_EXPECT_CK_OK(c, rv))
+ 			break;
+ 	}
+ 
+@@ -1654,13 +1655,13 @@ static CK_RV open_cipher_session(ADBG_Case_t *c,
+ 	}
+ 
+ 	rv = C_OpenSession(slot, session_flags, NULL, 0, session);
+-	if (rv == CKR_DEVICE_MEMORY)
++	if (rv == CKR_DEVICE_MEMORY || rv == CKR_HOST_MEMORY)
+ 		return rv;
+ 	if (!ADBG_EXPECT_CK_OK(c, rv))
+ 		return rv;
+ 
+ 	rv = C_CreateObject(*session, attr_key, attr_count, &object);
+-	if (rv == CKR_DEVICE_MEMORY)
++	if (rv == CKR_DEVICE_MEMORY || rv == CKR_HOST_MEMORY)
+ 		return rv;
+ 	if (!ADBG_EXPECT_CK_OK(c, rv))
+ 		return rv;
+@@ -1670,7 +1671,7 @@ static CK_RV open_cipher_session(ADBG_Case_t *c,
+ 	if (mode == TEE_MODE_DECRYPT)
+ 		rv = C_DecryptInit(*session, mechanism, object);
+ 
+-	if (rv == CKR_DEVICE_MEMORY)
++	if (rv == CKR_DEVICE_MEMORY || rv == CKR_HOST_MEMORY)
+ 		return rv;
+ 	if (!ADBG_EXPECT_CK_OK(c, rv))
+ 		return CKR_GENERAL_ERROR;
+@@ -1701,7 +1702,7 @@ static void xtest_pkcs11_test_1007(ADBG_Case_t *c)
+ 					 TEE_MODE_ENCRYPT);
+ 
+ 		/* Failure due to memory allocation is not a error case */
+-		if (rv == CKR_DEVICE_MEMORY)
++		if (rv == CKR_DEVICE_MEMORY || rv == CKR_HOST_MEMORY)
+ 			break;
+ 
+ 		if (!ADBG_EXPECT_CK_OK(c, rv))
