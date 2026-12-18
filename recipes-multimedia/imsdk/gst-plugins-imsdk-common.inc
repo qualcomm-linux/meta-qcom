@@ -16,7 +16,7 @@ SRC_URI = " \
     file://0001-cmake-link-OpenCV-by-full-library-path.patch \
 "
 
-SRCREV = "b5a61a107414ac669e0bda62c82c7abb7363bfd1"
+SRCREV = "96b4771a41fe3a9e7e27b86ed171f080669fddfe"
 
 DEPENDS += "\
     gstreamer1.0 \
