@@ -8,7 +8,7 @@ KAS_CONTAINER_PATH="$(dirname "$(mktemp -u)")/kas-container-from-image-"
 
 # extract
 {
-  KAS_CONTAINE_ID=$(${KAS_CONTAINER_ENGINE} container create "${KAS_CONTAINER_IMAGE}")
+  KAS_CONTAINE_ID=$(${KAS_CONTAINER_ENGINE} container create --pull=newer "${KAS_CONTAINER_IMAGE}")
   KAS_CONTAINER_PATH="${KAS_CONTAINER_PATH}$(${KAS_CONTAINER_ENGINE} container inspect --format='{{.Image}}' "${KAS_CONTAINE_ID}")"
   if ! [ -f "${KAS_CONTAINER_PATH}" ]; then
     ${KAS_CONTAINER_ENGINE} container cp "${KAS_CONTAINE_ID}":/usr/local/bin/kas-container "${KAS_CONTAINER_PATH}" || exit
