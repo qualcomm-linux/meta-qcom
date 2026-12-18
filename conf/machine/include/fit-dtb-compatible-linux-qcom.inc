@@ -354,6 +354,10 @@ FIT_DTB_COMPATIBLE[qcom_shikracqs-itp-staging] = \
     "shikra-cqs-evk shikra-cqm-evk-imx577-camera shikra-cqs-evk-staging shikra-el2"
 FIT_DTB_COMPATIBLE[qcom_shikracqs-itp-el2gh-staging] = \
     "shikra-cqs-evk shikra-cqm-evk-imx577-camera shikra-cqs-evk-staging"
+FIT_DTB_COMPATIBLE[qcom_shikraiqs-itp-r10.0-subtype0-camx] = \
+    "shikra-iqs-evk shikra-iqs-evk-camx shikra-iqs-evk-m2-wifi-bt shikra-el2"
+FIT_DTB_COMPATIBLE[qcom_shikraiqs-itp-r8.0-subtype1-camx] = \
+    "shikra-iqs-evk shikra-iqs-evk-camx shikra-iqs-evk-m2-wifi-bt shikra-el2"
 
 # ---------- nord ----------
 FIT_DTB_COMPATIBLE[qcom_qam8x97p-qam] = "nord-ride-embedded"
