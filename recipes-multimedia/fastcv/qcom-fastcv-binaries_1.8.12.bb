@@ -35,6 +35,7 @@ do_install() {
     install -d ${D}${datadir}/qcom/qcs8300/Qualcomm/QCS8300-RIDE/dsp/cdsp
     install -d ${D}${datadir}/qcom/sa8775p/Qualcomm/SA8775P-RIDE/dsp/cdsp
     install -d ${D}${datadir}/qcom/shikra/Qualcomm/Shikra-CQS-EVK/dsp/cdsp
+    install -d ${D}${datadir}/qcom/qcs8550/Qualcomm/QCS8550/dsp/cdsp
     install -d ${D}${datadir}/qcom/sm8750/Qualcomm/SM8750-MTP/dsp/cdsp
     install -d ${D}${datadir}/qcom/x1e80100/Qualcomm/Hamoa-IoT-EVK/dsp/cdsp
 
@@ -58,6 +59,7 @@ do_install() {
     install -m 0644 ${S}/usr/share/dsp/cdsp/cv/v73/HAMOA/*.so ${D}${datadir}/qcom/x1e80100/Qualcomm/Hamoa-IoT-EVK/dsp/cdsp
     install -m 0644 ${S}/usr/share/dsp/cdsp/cv/v73/LEMANS/*.so ${D}${datadir}/qcom/sa8775p/Qualcomm/SA8775P-RIDE/dsp/cdsp
     install -m 0644 ${S}/usr/share/dsp/cdsp/cv/v75/MONACO/*.so ${D}${datadir}/qcom/qcs8300/Qualcomm/QCS8300-RIDE/dsp/cdsp
+    install -m 0644 ${S}/usr/share/dsp/cdsp/cv/v69/KAILUA/*.so ${D}${datadir}/qcom/qcs8550/Qualcomm/QCS8550/dsp/cdsp
     install -m 0644 ${S}/usr/share/dsp/cdsp/cv/v79/PAKALA/*.so ${D}${datadir}/qcom/sm8750/Qualcomm/SM8750-MTP/dsp/cdsp
     install -m 0644 ${S}/usr/share/dsp/cdsp/cv/v81/KAANAPALI/*.so ${D}${datadir}/qcom/kaanapali/Qualcomm/Kaanapali-MTP/dsp/cdsp
     install -m 0644 ${S}/usr/share/dsp/cdsp/cv/v81/GLYMUR/*.so ${D}${datadir}/qcom/glymur/Qualcomm/Glymur-CRD/dsp/cdsp
@@ -82,6 +84,7 @@ PACKAGES += "\
     ${PN}-sa8775p-ride-dsp \
     ${PN}-sa8797p-ride-dsp \
     ${PN}-shikra-evk-dsp \
+    ${PN}-qcs8550-dsp \
     ${PN}-sm8750-mtp-dsp \
     ${PN}-thundercomm-rb3gen2-dsp \
 "
@@ -98,6 +101,7 @@ RDEPENDS:${PN}-maili-mtp-dsp = "${PN}-dsp ${PN}-hawi-mtp-dsp"
 RDEPENDS:${PN}-purwa-iot-evk-dsp = "${PN}-dsp ${PN}-hamoa-iot-evk-dsp"
 RDEPENDS:${PN}-qcs615-ride-dsp = "${PN}-dsp"
 RDEPENDS:${PN}-qcs8300-ride-dsp = "${PN}-dsp"
+RDEPENDS:${PN}-qcs8550-dsp = "${PN}-dsp"
 RDEPENDS:${PN}-sa8775p-ride-dsp = "${PN}-dsp"
 RDEPENDS:${PN}-sa8797p-ride-dsp = "${PN}-dsp"
 RDEPENDS:${PN}-shikra-evk-dsp = "${PN}-dsp"
@@ -113,6 +117,7 @@ INSANE_SKIP:${PN}-hawi-mtp-dsp = "arch ldflags libdir"
 INSANE_SKIP:${PN}-kaanapali-mtp-dsp = "arch ldflags libdir"
 INSANE_SKIP:${PN}-qcs615-ride-dsp = "arch ldflags libdir"
 INSANE_SKIP:${PN}-qcs8300-ride-dsp = "arch ldflags libdir"
+INSANE_SKIP:${PN}-qcs8550-dsp = "arch libdir"
 INSANE_SKIP:${PN}-sa8775p-ride-dsp = "arch ldflags libdir"
 INSANE_SKIP:${PN}-sa8797p-ride-dsp = "arch libdir ldflags file-rdeps"
 INSANE_SKIP:${PN}-shikra-evk-dsp = "arch ldflags libdir"
@@ -129,6 +134,7 @@ FILES:${PN}-hawi-mtp-dsp += "${datadir}/qcom/hawi/Qualcomm/Hawi-MTP/dsp/cdsp"
 FILES:${PN}-kaanapali-mtp-dsp += "${datadir}/qcom/kaanapali/Qualcomm/Kaanapali-MTP/dsp/cdsp"
 FILES:${PN}-qcs615-ride-dsp += "${datadir}/qcom/qcs615/Qualcomm/QCS615-RIDE/dsp"
 FILES:${PN}-qcs8300-ride-dsp += "${datadir}/qcom/qcs8300/Qualcomm/QCS8300-RIDE/dsp"
+FILES:${PN}-qcs8550-dsp += "${datadir}/qcom/qcs8550/Qualcomm/QCS8550/dsp"
 FILES:${PN}-sa8775p-ride-dsp += "${datadir}/qcom/sa8775p/Qualcomm/SA8775P-RIDE/dsp"
 FILES:${PN}-sa8797p-ride-dsp += "${datadir}/qcom/nord/Qualcomm/SA8797P-Ride/dsp/cdsp"
 FILES:${PN}-shikra-evk-dsp += "${datadir}/qcom/shikra/Qualcomm/Shikra-CQS-EVK/dsp/cdsp"
