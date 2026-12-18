@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Thu, 17 Dec 2026 14:53:00 +0000
+Subject: [PATCH] audit: log to the volatile directory when /var/log is a
+ symlink
+
+audit 4.2.2 refuses to open a log path that goes through a symlink, and
+OE images link /var/log to volatile/log by default, so auditd exits with
+"Unsafe audit log directory for /var/log/audit/audit.log (Not a
+directory)".
+
+Point log_file at /var/volatile/log/audit when the volatile log link is
+in use, as the systemd recipe does for its own /var/log handling. auditd
+also refuses group- or world-writable directories on the path, so this
+needs the OE-Core change "base-files: mount /var/volatile with mode
+0755".
+
+Upstream-Status: Pending
+
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+---
+ meta-oe/recipes-security/audit/audit_4.2.2.bb | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/meta-oe/recipes-security/audit/audit_4.2.2.bb b/meta-oe/recipes-security/audit/audit_4.2.2.bb
+index 949632e189..d0ae4f8208 100644
+--- a/meta-oe/recipes-security/audit/audit_4.2.2.bb
++++ b/meta-oe/recipes-security/audit/audit_4.2.2.bb
+@@ -103,6 +103,12 @@ do_install:append() {
+ 
+     # Create /var/spool/audit directory for audisp-remote
+     install -d -m 0700 ${D}${localstatedir}/spool/audit
++
++    # auditd refuses a log path that goes through a symlink
++    if ${@bb.utils.contains('FILESYSTEM_PERMS_TABLES', 'files/fs-perms-volatile-log.txt', 'true', 'false', d)}; then
++        sed -i -e 's|^log_file = .*|log_file = ${localstatedir}/volatile/log/audit/audit.log|' \
++            ${D}${sysconfdir}/audit/auditd.conf
++    fi
+ }
+ 
+ CVE_PRODUCT = "linux:audit"
+-- 
+2.43.0
+

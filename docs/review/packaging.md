@@ -1,6 +1,6 @@
 +++
 title = "Packaging and task inputs"
-paths = ["recipes-*/", "classes/", "classes-recipe/", "dynamic-layers/", "conf/layer.conf"]
+paths = ["recipes-*/", "classes/", "classes-recipe/", "dynamic-recipes/", "conf/layer.conf"]
 symbols = ["FILES", "RDEPENDS", "RRECOMMENDS", "PACKAGECONFIG", "PACKAGE_ARCH", "COMPATIBLE_MACHINE", "EXTRA_OECMAKE", "EXTRA_OEMESON"]
 +++
 
@@ -37,7 +37,7 @@ or a single recipe build rather than by reading.
 - After new Python in a recipe or class, force a parse and compare the
   warnings with the base.
 - This layer depends on OE-Core only. Anything that needs another layer
-  goes under `dynamic-layers/`.
+  goes under `dynamic-recipes/`.
 - A recipe for one architecture or SoC family sets `COMPATIBLE_MACHINE`.
 - Runtime state under `/var` is created at boot, not packaged.
 - For a service, prefer adapting the unit or adding a drop-in over wrapping
