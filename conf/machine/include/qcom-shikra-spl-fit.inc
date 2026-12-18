@@ -25,13 +25,14 @@ UBOOT_FIT_MKIMAGE_EXTRA_OPTS ?= "-E"
 # addresses in the release's fit-elf/manifest.json.
 QCOM_UBOOT_SPL_FIT_SEGMENTS ?= "fit-elf"
 
-# The PMIC, DCB, SHRM, QcLib, ECC and RPM blobs, all from
-# QCOM_UBOOT_SPL_FIT_FIRMWARE. All but RPM are loaded by the SPL at the
-# pre-ddr stage; RPM and the TOS manifest go with BL31/OP-TEE/U-Boot at
-# post-ddr.
+# The PMIC, DCB, SHRM, QcLib, ECC, RPM and RAM dump blobs, all from
+# QCOM_UBOOT_SPL_FIT_FIRMWARE. All but RPM and RAM dump are loaded by the SPL
+# at the pre-ddr stage; RPM and the TOS manifest go with BL31/OP-TEE/U-Boot at
+# post-ddr, RAM dump at post-ddr-ramdump.
 UBOOT_FIT_LOADABLES ?= "\
     pmic_cocos pmic_wailua dcb_lp4 dcb_lp5 ecc \
     shrm_1 shrm_2 qclib_1 qclib_2 qclib_3 qclib_4 rpm_1 rpm_2 tos_fdt \
+    ramdump_1 ramdump_2 \
 "
 
 UBOOT_FIT_LOADABLE_DESCRIPTION[pmic_cocos] ?= "PMIC Cocos Config"
@@ -69,6 +70,8 @@ UBOOT_FIT_LOADABLE_DESCRIPTION[qclib_3] ?= "QcLib segment 3"
 UBOOT_FIT_LOADABLE_DESCRIPTION[qclib_4] ?= "QcLib segment 4"
 UBOOT_FIT_LOADABLE_DESCRIPTION[rpm_1] ?= "RPM segment 1"
 UBOOT_FIT_LOADABLE_DESCRIPTION[rpm_2] ?= "RPM segment 2"
+UBOOT_FIT_LOADABLE_DESCRIPTION[ramdump_1] ?= "RAM dump segment 1"
+UBOOT_FIT_LOADABLE_DESCRIPTION[ramdump_2] ?= "RAM dump segment 2"
 UBOOT_FIT_LOADABLE_DESCRIPTION[tos_fdt] ?= "TOS FDT config"
 UBOOT_FIT_LOADABLE_FILENAME[tos_fdt] ?= "shikra_tos_fw_manifest.dtb"
 UBOOT_FIT_LOADABLE_LOADADDRESS[tos_fdt] ?= "0xa1400000"
@@ -77,10 +80,14 @@ UBOOT_FIT_LOADABLE_ENTRYPOINT[tos_fdt] ?= "0xa1400000"
 UBOOT_FIT_CONF_LOADABLES ?= "rpm_1 rpm_2 tos_fdt"
 
 # The SPL picks the configuration by description, "pre-ddr" ahead of DDR
-# init and "post-ddr" (set in qcom-uboot-spl-fit.inc) after it.
-UBOOT_FIT_CONFIGURATIONS ?= "pre-ddr"
+# init and "post-ddr" (set in qcom-uboot-spl-fit.inc) after it, or
+# "post-ddr-ramdump" when the RAM dump cookie is set.
+UBOOT_FIT_CONFIGURATIONS ?= "pre-ddr post-ddr-ramdump"
 UBOOT_FIT_CONFIGURATION_DESCRIPTION[pre-ddr] ?= "pre-ddr"
 UBOOT_FIT_CONFIGURATION_LOADABLES[pre-ddr] ?= "\
     pmic_cocos pmic_wailua dcb_lp4 dcb_lp5 ecc \
     shrm_1 shrm_2 qclib_1 qclib_2 qclib_3 qclib_4 \
 "
+
+UBOOT_FIT_CONFIGURATION_DESCRIPTION[post-ddr-ramdump] ?= "post-ddr-ramdump"
+UBOOT_FIT_CONFIGURATION_LOADABLES[post-ddr-ramdump] ?= "ramdump_1 ramdump_2"
