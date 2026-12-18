@@ -3,11 +3,11 @@ header:
 overrides:
     repos:
         oe-core:
-            commit: 16a03ed6c2db2fa1d7edac4f288a74958a00eb9f
+            commit: 1dc4b90903b014a610c753ce0cc65b343a17796b
         meta-lts-mixins:
             commit: fcfc28dc7b71da5de548d1069a422a682afd2c1e
         meta-lts-mixins-connectivity:
-            commit: 77a32a0dac7c29d4699e630599a841fe66b396e7
+            commit: 33a79a165313b378d6396f6da037881b80cc29a1
         bitbake:
             commit: 6e260eb6ab1631607ea414d9ff8ede1155faa5d9
         meta-arm:
@@ -15,15 +15,15 @@ overrides:
         meta-qcom-distro:
             commit: 9a711c8d01eda8a24e52534f3019b508dc028138
         meta-openembedded:
-            commit: e720cf76b3437f106682805e21e9dfcd0558d6ea
+            commit: 1eeaf39d6d97ca698588f8fe728560a56132e949
         meta-virtualization:
-            commit: 0378ae12622bb478c354d0a0bc428394ec77ca9d
+            commit: 91def3830c2d9111acb5d1bc12a018f59b1b11b8
         meta-audioreach:
             commit: e110aad912899bff56cf23d4a07bd781cdd6318a
         meta-selinux:
-            commit: 83b742346d5aac41ad9a7a5cb07c3a698e89eb11
+            commit: e27068ea0e58b73a6e26c77f7215f66ef6287fd8
         meta-updater:
-            commit: 748e8c13a524d3f67d09a31d2897910b1146a2c5
+            commit: ec320ac0fc3237fec8d6c5cdb91e497f17bcdaa3
         meta-security:
             commit: 3b3a25cf5d2dc252815b182daa0dbd6c9fb65d91
         meta-dpdk:
