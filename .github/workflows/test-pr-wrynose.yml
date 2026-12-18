@@ -44,7 +44,7 @@ jobs:
       # build: it is the literal pull_request event that triggered the build and
       # therefore identifies the target branch reliably, forks included.
       - name: Download event file
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: Event File
           run-id: ${{ github.event.workflow_run.id }}
@@ -93,13 +93,13 @@ jobs:
 
       - name: Download Result Summary
         id: download-result-summary
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           artifact-ids: ${{ needs.test-wrynose.outputs.summary_ids }}
           path: results_summary
 
       - name: Download event file
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
             name: Event File
             run-id: ${{ github.event.workflow_run.id }}
