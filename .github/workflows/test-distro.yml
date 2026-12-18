@@ -24,6 +24,10 @@ on:
         required: false
         type: string
         description: "Suffix for the distro name"
+      image_type:
+        required: false
+        type: string
+        description: "Image to test, when the distro builds more than one. Empty defaults to qcom-multimedia-image for qcom-distro builds and core-image-base otherwise"
       lava_test_plans_ref:
         type: string
         description: "Ref in lava-test-plans repository: commit, tag or branch"
@@ -72,6 +76,10 @@ on:
 env:
   # LAVA instance the test jobs are submitted to and the results are read from
   LAVA_URL: lava.infra.foundries.io
+  # Two images of one distro come out of one build, so they share distro_name
+  # and distro_suffix, which name the build. The reports need this to tell
+  # the jobs of one image from the other's.
+  IMAGE_LABEL: "${{ inputs.image_type != '' && format('-{0}', inputs.image_type) || '' }}"
 
 jobs:
   prepare-boot-jobs:
@@ -93,9 +101,10 @@ jobs:
         with:
           machines: ${{ inputs.devices }}
           distro_name: ${{ inputs.distro_name }}${{ inputs.distro_suffix }}
+          image_type: ${{ inputs.image_type }}
           build_id: ${{ inputs.build_id }}
           gh_token: ${{ secrets.GITHUB_TOKEN }}
-          prefix: boottest
+          prefix: boottest${{ env.IMAGE_LABEL }}
           project: ${{ inputs.project_name }}
           testplan: "${{ inputs.distro_name }}/boot"
           ref: ${{ inputs.lava_test_plans_ref }}
@@ -145,7 +154,7 @@ jobs:
           fail_action_on_incomplete: true
           save_result_as_artifact: false
           save_job_details: true
-          test_job_file_name_prefix: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}-"
+          test_job_file_name_prefix: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}${{ env.IMAGE_LABEL }}-"
 
       # The submit step stops waiting at its timeout, or when the run is
       # canceled, but the LAVA job keeps its place in the queue or its
@@ -157,7 +166,7 @@ jobs:
         shell: bash
         env:
           LAVA_TOKEN: ${{ secrets.LAVATOKEN }}
-          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}-test-job-"
+          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}${{ env.IMAGE_LABEL }}-test-job-"
         run: |
           for DETAILS in "${JOB_DETAILS_PREFIX}"*.json; do
               [ -f "${DETAILS}" ] || continue
@@ -195,7 +204,7 @@ jobs:
           LAVA_TOKEN: ${{ secrets.LAVATOKEN }}
           UNFINISHED: ${{ steps.cancel.outputs.unfinished == 'true' || steps.cancel.outcome == 'failure' }}
           RESULT_FILE: "${{ matrix.target.result_file }}.xml"
-          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}-test-job-"
+          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}${{ env.IMAGE_LABEL }}-test-job-"
         run: |
           # the results of a job that had not finished above are incomplete
           if [ "${UNFINISHED}" != "true" ]; then
@@ -243,9 +252,9 @@ jobs:
         if: always()
         id: out
         with:
-          matrix-step-name: "${{ github.job }}-${{ inputs.distro_name }}${{ inputs.distro_suffix }}"
-          matrix-key: ${{ matrix.target.name }}-${{ inputs.distro_name }}${{ inputs.distro_suffix }}
-          artifact-name: ${{ github.job }}-${{ inputs.distro_name }}${{ inputs.distro_suffix }}-${{ matrix.target.name }}
+          matrix-step-name: "${{ github.job }}-${{ inputs.distro_name }}${{ inputs.distro_suffix }}${{ env.IMAGE_LABEL }}"
+          matrix-key: ${{ matrix.target.name }}-${{ inputs.distro_name }}${{ inputs.distro_suffix }}${{ env.IMAGE_LABEL }}
+          artifact-name: ${{ github.job }}-${{ inputs.distro_name }}${{ inputs.distro_suffix }}${{ env.IMAGE_LABEL }}-${{ matrix.target.name }}
           outputs: |-
             result: ${{ steps.submit.outcome }}
 
@@ -258,8 +267,8 @@ jobs:
       - uses: qualcomm-linux/github-action-matrix-outputs-read@2b2498aa0fc6c565e02af0f3a3c5b7e1b6ae07f4
         id: read
         with:
-          matrix-step-name: "submit-boot-job-${{ inputs.distro_name }}${{ inputs.distro_suffix }}"
-          download-file-pattern: "submit-boot-job-${{ inputs.distro_name }}${{ inputs.distro_suffix }}*"
+          matrix-step-name: "submit-boot-job-${{ inputs.distro_name }}${{ inputs.distro_suffix }}${{ env.IMAGE_LABEL }}"
+          download-file-pattern: "submit-boot-job-${{ inputs.distro_name }}${{ inputs.distro_suffix }}${{ env.IMAGE_LABEL }}*"
       - id: print-boot-result
         name: "Print boot result"
         env:
@@ -323,9 +332,10 @@ jobs:
         with:
           machines: ${{ steps.determine-device-list.outputs.PREMERGE_DEVICE_LIST }}
           distro_name: ${{ inputs.distro_name }}${{ inputs.distro_suffix }}
+          image_type: ${{ inputs.image_type }}
           build_id: ${{ inputs.build_id }}
           gh_token: ${{ secrets.GITHUB_TOKEN }}
-          prefix: premerge
+          prefix: premerge${{ env.IMAGE_LABEL }}
           project: ${{ inputs.project_name }}
           testplan: "${{ inputs.distro_name }}/pre-merge"
           ref: ${{ inputs.lava_test_plans_ref }}
@@ -371,7 +381,7 @@ jobs:
           fail_action_on_incomplete: true
           save_result_as_artifact: false
           save_job_details: true
-          test_job_file_name_prefix: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}-"
+          test_job_file_name_prefix: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}${{ env.IMAGE_LABEL }}-"
 
       # The submit step stops waiting at its timeout, or when the run is
       # canceled, but the LAVA job keeps its place in the queue or its
@@ -383,7 +393,7 @@ jobs:
         shell: bash
         env:
           LAVA_TOKEN: ${{ secrets.LAVATOKEN }}
-          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}-test-job-"
+          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}${{ env.IMAGE_LABEL }}-test-job-"
         run: |
           for DETAILS in "${JOB_DETAILS_PREFIX}"*.json; do
               [ -f "${DETAILS}" ] || continue
@@ -421,7 +431,7 @@ jobs:
           LAVA_TOKEN: ${{ secrets.LAVATOKEN }}
           UNFINISHED: ${{ steps.cancel.outputs.unfinished == 'true' || steps.cancel.outcome == 'failure' }}
           RESULT_FILE: "${{ matrix.target.result_file }}.xml"
-          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}-test-job-"
+          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}${{ env.IMAGE_LABEL }}-test-job-"
         run: |
           # the results of a job that had not finished above are incomplete
           if [ "${UNFINISHED}" != "true" ]; then
@@ -467,7 +477,7 @@ jobs:
         env:
           KNOWN_FAILURES: ${{ needs.prepare-premerge-jobs.outputs.known_failures }}
           RESULT_FILE: "${{ matrix.target.result_file }}.xml"
-          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}-test-job-"
+          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}${{ env.IMAGE_LABEL }}-test-job-"
         run: |
           import glob
           import json
@@ -575,9 +585,9 @@ jobs:
         with:
           build_id: ${{ github.run_id }}
           gh_token: ${{ secrets.GITHUB_TOKEN }}
-          prefix: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}-test-job*"
-          summary_file_name: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}-test_job_summary"
-          summary_title: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}"
+          prefix: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}${{ env.IMAGE_LABEL }}-test-job*"
+          summary_file_name: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}${{ env.IMAGE_LABEL }}-test_job_summary"
+          summary_title: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}${{ env.IMAGE_LABEL }}"
           lava_base_url: https://${{ env.LAVA_URL }}
           known_failures: ${{ steps.known-failures.outputs.known_failures }}
 
@@ -585,5 +595,6 @@ jobs:
         env:
           INPUTS_DISTRO_NAME: "${{ inputs.distro_name }}"
           INPUTS_DISTRO_SUFFIX: "${{ inputs.distro_suffix }}"
+          IMAGE_LABEL: "${{ env.IMAGE_LABEL }}"
         run: |
-            cat ${INPUTS_DISTRO_NAME}${INPUTS_DISTRO_SUFFIX}-test_job_summary >> $GITHUB_STEP_SUMMARY
+            cat ${INPUTS_DISTRO_NAME}${INPUTS_DISTRO_SUFFIX}${IMAGE_LABEL}-test_job_summary >> $GITHUB_STEP_SUMMARY

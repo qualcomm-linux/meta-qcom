@@ -1,0 +1,7 @@
+# Known failures for qcom-distro built with qcom-multimedia-proprietary-image,
+# see README.md for the format.
+#
+# Kept apart from qcom-distro.yml on purpose: the two lanes test different
+# images of the same build, and a test listed here that passes is reported as
+# an unexpected pass and counted as a failure. An entry that holds for one
+# image would fail the other lane as soon as that image fixes it.
