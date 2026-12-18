@@ -16,6 +16,12 @@ KAS_CONTAINER_PATH="$(dirname "$(mktemp -u)")/kas-container-from-image-"
   ${KAS_CONTAINER_ENGINE} container rm "${KAS_CONTAINE_ID}"
 } > /dev/null
 
+# set your helper to be executed here
+if [ -f "${KAS_CONTAINER_HELPER}" ]; then
+  # shellcheck source=/dev/null
+  . "${KAS_CONTAINER_HELPER}"
+fi
+
 # run it
 # shellcheck source=/dev/null
 . "${KAS_CONTAINER_PATH}"
