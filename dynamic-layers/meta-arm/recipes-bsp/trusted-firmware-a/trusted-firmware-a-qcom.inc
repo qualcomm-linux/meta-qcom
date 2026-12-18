@@ -3,7 +3,7 @@ require recipes-bsp/trusted-firmware-a/trusted-firmware-a.inc
 DEPENDS += "qtestsign-native"
 
 # u-boot-qcom is only needed to pull u-boot.bin into the FIP. The SPL FIT flow
-# builds no FIP, and u-boot-qcom depends on this recipe for bl31.bin, so keeping
+# builds no FIP, and u-boot-qcom depends on this recipe for BL31, so keeping
 # the dependency both ways would make bitbake reject the task graph.
 DEPENDS += "${@bb.utils.contains('QCOM_UBOOT_SPL_FIT', '1', '', 'u-boot-qcom', d)}"
 
@@ -58,3 +58,74 @@ do_install:append() {
 }
 
 FILES:${PN} += "${FIRMWARE_DIR}/*.mbn"
+
+# The SPL can't load an ELF, so split bl31.elf into its load segments for the FIT.
+python qcom_tfa_split_bl31() {
+    import hashlib
+    import json
+    import struct
+
+    fwdir = d.getVar('D') + d.getVar('FIRMWARE_DIR')
+    elf = os.path.join(fwdir, 'bl31.elf')
+    with open(elf, 'rb') as f:
+        data = f.read()
+    if data[:6] != b'\x7fELF\x02\x01':
+        bb.fatal('%s: not a little-endian ELF64' % elf)
+    entry, phoff = struct.unpack_from('<QQ', data, 0x18)
+    phentsize, phnum = struct.unpack_from('<HH', data, 0x36)
+
+    loads = []
+    for i in range(phnum):
+        p_type, _, offset, vaddr, paddr, filesz, memsz = struct.unpack_from('<IIQQQQQ', data, phoff + i * phentsize)
+        if p_type == 1 and filesz:
+            loads.append((paddr, vaddr, memsz, data[offset:offset + filesz]))
+
+    merged = []
+    for paddr, vaddr, memsz, blob in sorted(loads):
+        if merged and merged[-1]['load'] + len(merged[-1]['data']) == paddr:
+            merged[-1]['data'] += blob
+            merged[-1]['memsz'] = paddr + memsz - merged[-1]['load']
+        else:
+            merged.append({'load': paddr, 'vaddr': vaddr, 'memsz': memsz, 'data': blob})
+
+    outdir = os.path.join(fwdir, 'bl31-segments')
+    bb.utils.mkdirhier(outdir)
+    segments = []
+    for n, seg in enumerate(merged, 1):
+        name = 'bl31_%d' % n
+        with open(os.path.join(outdir, name + '.bin'), 'wb') as f:
+            f.write(seg['data'])
+        holds_entry = seg['load'] <= entry < seg['load'] + len(seg['data'])
+        segments.append({
+            'name': name,
+            'file': name + '.bin',
+            'load': '0x%08x' % seg['load'],
+            'vaddr': '0x%08x' % seg['vaddr'],
+            'entry': '0x%08x' % entry if holds_entry else None,
+            'filesz': len(seg['data']),
+            'memsz': seg['memsz'],
+            'sha256': hashlib.sha256(seg['data']).hexdigest(),
+        })
+    if not any(s['entry'] for s in segments):
+        bb.fatal('%s: no PT_LOAD segment holds the entry point 0x%08x' % (elf, entry))
+
+    manifest = {
+        'version': 1,
+        'images': [{
+            'name': 'bl31',
+            'file': 'bl31.elf',
+            'sha256': hashlib.sha256(data).hexdigest(),
+            'arch': 'arm64',
+            'os': 'arm-trusted-firmware',
+            'entry_rule': 'containing',
+            'entry': '0x%08x' % entry,
+            'segments': segments,
+        }],
+    }
+    with open(os.path.join(outdir, 'manifest.json'), 'w') as f:
+        json.dump(manifest, f, indent=2)
+        f.write('\n')
+}
+do_install[postfuncs] += "${@'qcom_tfa_split_bl31' if d.getVar('QCOM_UBOOT_SPL_FIT') == '1' else ''}"
+
+FILES:${PN} += "${FIRMWARE_DIR}/bl31-segments"
