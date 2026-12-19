@@ -15,7 +15,7 @@ PACKAGE_INSTALL += " \
     ncurses-terminfo-base \
     net-tools \
     openssh-sftp-server \
-    pulseaudio-misc \
+    pipewire-tools \
     rng-tools \
     stress-ng \
     util-linux \
@@ -46,6 +46,7 @@ PACKAGE_INSTALL_meta-oe += " \
     iozone3 \
     libgpiod \
     libgpiod-tools \
+    libpulse-utils \
     lmbench \
     makedumpfile \
     mbw \
@@ -54,8 +55,4 @@ PACKAGE_INSTALL_meta-oe += " \
     tinymembench \
     tiobench \
     whetstone \
-"
-
-PACKAGE_INSTALL_meta-oe-multimedia += " \
-    pipewire-tools \
 "
