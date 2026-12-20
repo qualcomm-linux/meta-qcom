@@ -8,7 +8,11 @@ inputs:
     description: "GitHub token. It's required to download artifacts from the workflow"
     required: true
   prefix:
-    description: "Name pattern of the test job artifacts and of the job JSON files they contain"
+    description: >
+      Name pattern of the test job artifacts and of the job JSON files they
+      contain. A pattern of the form "<distro>.*-test-job*" reports one
+      column per machine, taken from the file name; anything else reports
+      one column per LAVA device type.
     default: "*test-job*"
   summary_file_name:
     description: "File name that is used to save test job summary"
@@ -123,19 +127,45 @@ runs:
               done
               printf '%s' "${results}" | jq -s -c '{results: .}'
           }
+
+          # A LAVA job knows only its device type, and several machines share
+          # one: iq-9075-evk and iq-9075-evk-open-fw are both lemans-evk. The
+          # machine is what the build and the test.yml device lists are named
+          # after, so take it from the job-detail file name, which the caller
+          # prefixes with "<distro>.<machine>-".
+          machine_of() {
+              local name machine
+              name=$(basename "$1")
+              # the prefix input is "<distro>.*-test-job*": its leading literal
+              # part is the distro, and the machine is what follows it
+              machine=${name#"${INPUTS_PREFIX%%\**}"}
+              case "${machine}" in
+              *-test-job-*)
+                  printf '%s' "${machine%-test-job-*}"
+                  ;;
+              *)
+                  # a caller that leaves the machine out of the file name
+                  # keeps the old behaviour: one column per device type
+                  jq -j '.requested_device_type' "$1"
+                  ;;
+              esac
+          }
+
           # When a failed LAVA job is re-run, GitHub keeps the original failed
-          # job's "<distro>-test-job-<id>" artifact AND adds a new artifact for the
+          # job's "<distro>.<machine>-test-job-<id>" artifact AND adds a new artifact for the
           # re-submitted job (LAVA assigns a fresh, higher id). Both get downloaded
           # here, so without de-duplication the stale failed job is counted again
           # and the summary reports phantom failures even after a green re-run.
           # Keep only the newest LAVA job (highest id) per device + test, keyed by
-          # (requested_device_type, description) which is stable across re-runs of
-          # the same job. The fields are read from the saved job-detail JSON.
+          # (machine, description) which is stable across re-runs of the same
+          # job. The description is read from the saved job-detail JSON. Keying
+          # on the device type instead would collapse two machines that share
+          # one, dropping the results of whichever got the lower LAVA job id.
           declare -A KEEP_FILE
           declare -A KEEP_ID
           for TESTJOB in $(find "${GITHUB_WORKSPACE}" -name "${INPUTS_PREFIX}.json")
           do
-              KEY=$(jq -r '"\(.requested_device_type)@@\(.description)"' "${TESTJOB}")
+              KEY="$(machine_of "${TESTJOB}")@@$(jq -r '.description' "${TESTJOB}")"
               JOB_ID=$(jq -r '.id' "${TESTJOB}")
               if [ -z "${KEEP_ID[$KEY]:-}" ] || [ "${JOB_ID}" -gt "${KEEP_ID[$KEY]}" ]; then
                   KEEP_ID["$KEY"]="${JOB_ID}"
@@ -144,8 +174,9 @@ runs:
           done
           TESTJOBS=$(printf '%s\n' "${KEEP_FILE[@]}")
 
-          INPUT=$(for TESTJOB in ${TESTJOBS}
+          ENTRIES=$(for TESTJOB in ${TESTJOBS}
           do
+              MACHINE=$(machine_of "${TESTJOB}")
               JOB_ID=$(cat "$TESTJOB" | jq ".id")
               JOB_URL="${INPUTS_LAVA_BASE_URL}/results/$JOB_ID"
               JOB_DETAILS=$(lava_api "jobs/$JOB_ID/")
@@ -182,9 +213,12 @@ runs:
                       fi
                   done | jq -s -c --sort-keys 'from_entries')
               fi
-              echo "{\"key\": \"$JOB_DEVICE_TYPE\", \"value\": $TEST_RESULTS}" | jq
+              echo "{\"key\": \"$MACHINE\", \"device_type\": \"$JOB_DEVICE_TYPE\", \"value\": $TEST_RESULTS}" | jq
+          done)
           # combine entries from boot jobs and pre-merge jobs
-          done | jq -s -c 'reduce .[] as $i ({}; .[$i.key] = ((.[$i.key] // {}) + $i.value))')
+          INPUT=$(echo "$ENTRIES" | jq -s -c 'reduce .[] as $i ({}; .[$i.key] = ((.[$i.key] // {}) + $i.value))')
+          # the device type each machine ran on, for the known failures below
+          DEVICE_TYPES=$(echo "$ENTRIES" | jq -s -c 'map({key, value: .device_type}) | from_entries')
           echo "$INPUT"
 
           # the known failures, as {device: {test name: comment}}
@@ -198,10 +232,12 @@ runs:
           # the list is reported as an unexpected pass and counted as a
           # failure, so that stale entries get noticed and removed. The comment
           # of the entry is carried over so it can be reported too.
-          INPUT=$(echo "$INPUT" | jq -c --argjson known "${KNOWN_FAILURES}" '
+          INPUT=$(echo "$INPUT" | jq -c --argjson known "${KNOWN_FAILURES}" \
+                                     --argjson types "${DEVICE_TYPES}" '
             with_entries(
+              # the list is keyed by device type, the results by machine
               # a device specific entry overrides the one listed for all devices
-              (($known["*"] // {}) + ($known[.key] // {})) as $known_tests
+              (($known["*"] // {}) + ($known[$types[.key]] // {})) as $known_tests
               | .value |= with_entries(
                   .key as $test
                   | ($known_tests | has($test)) as $is_known
@@ -359,17 +395,20 @@ runs:
           echo "<details>" >> "${INPUTS_SUMMARY_FILE_NAME}"
           echo "<summary>All jobs summary</summary>" >> "${INPUTS_SUMMARY_FILE_NAME}"
           echo "" >> "${INPUTS_SUMMARY_FILE_NAME}"
-          echo "| Job ID | Device | State | Health |" >> "${INPUTS_SUMMARY_FILE_NAME}"
-          echo "| ---- | ---- | ---- | ---- |" >> "${INPUTS_SUMMARY_FILE_NAME}"
+          # the device type is kept alongside the machine: it is what an entry
+          # in the known failures list has to be keyed by
+          echo "| Job ID | Device | Device type | State | Health |" >> "${INPUTS_SUMMARY_FILE_NAME}"
+          echo "| ---- | ---- | ---- | ---- | ---- |" >> "${INPUTS_SUMMARY_FILE_NAME}"
           for TESTJOB in ${TESTJOBS}
           do
+              MACHINE=$(machine_of "${TESTJOB}")
               JOB_ID=$(cat "${TESTJOB}" | jq ".id")
               JOB_URL="${INPUTS_LAVA_BASE_URL}/results/$JOB_ID"
               JOB_DETAILS=$(lava_api "jobs/$JOB_ID/")
               JOB_HEALTH=$(echo "$JOB_DETAILS" | jq -r ".health")
               JOB_STATE=$(echo "$JOB_DETAILS" | jq -r ".state")
               JOB_DEVICE_TYPE=$(echo "$JOB_DETAILS" | jq -r ".requested_device_type")
-              echo "| [$JOB_ID]($JOB_URL) | $JOB_DEVICE_TYPE | $JOB_STATE | $JOB_HEALTH |" >> "${INPUTS_SUMMARY_FILE_NAME}"
+              echo "| [$JOB_ID]($JOB_URL) | $MACHINE | $JOB_DEVICE_TYPE | $JOB_STATE | $JOB_HEALTH |" >> "${INPUTS_SUMMARY_FILE_NAME}"
           done
           echo "</details>" >> "${INPUTS_SUMMARY_FILE_NAME}"
       - name: Upload summary

@@ -145,7 +145,12 @@ jobs:
           fail_action_on_incomplete: true
           save_result_as_artifact: false
           save_job_details: true
-          test_job_file_name_prefix: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}-"
+          # The machine goes in the file name because a LAVA job only knows
+          # its device type, and several machines share one. The separator
+          # is a dot, not a dash: a dash would make this name pattern a
+          # prefix of the one of a distro with a longer suffix, and the
+          # summary below would pick up that distro's jobs too.
+          test_job_file_name_prefix: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}.${{ matrix.target.name }}-"
 
       # The submit step stops waiting at its timeout, or when the run is
       # canceled, but the LAVA job keeps its place in the queue or its
@@ -157,7 +162,7 @@ jobs:
         shell: bash
         env:
           LAVA_TOKEN: ${{ secrets.LAVATOKEN }}
-          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}-test-job-"
+          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}.${{ matrix.target.name }}-test-job-"
         run: |
           for DETAILS in "${JOB_DETAILS_PREFIX}"*.json; do
               [ -f "${DETAILS}" ] || continue
@@ -195,7 +200,7 @@ jobs:
           LAVA_TOKEN: ${{ secrets.LAVATOKEN }}
           UNFINISHED: ${{ steps.cancel.outputs.unfinished == 'true' || steps.cancel.outcome == 'failure' }}
           RESULT_FILE: "${{ matrix.target.result_file }}.xml"
-          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}-test-job-"
+          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}.${{ matrix.target.name }}-test-job-"
         run: |
           # the results of a job that had not finished above are incomplete
           if [ "${UNFINISHED}" != "true" ]; then
@@ -371,7 +376,12 @@ jobs:
           fail_action_on_incomplete: true
           save_result_as_artifact: false
           save_job_details: true
-          test_job_file_name_prefix: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}-"
+          # The machine goes in the file name because a LAVA job only knows
+          # its device type, and several machines share one. The separator
+          # is a dot, not a dash: a dash would make this name pattern a
+          # prefix of the one of a distro with a longer suffix, and the
+          # summary below would pick up that distro's jobs too.
+          test_job_file_name_prefix: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}.${{ matrix.target.name }}-"
 
       # The submit step stops waiting at its timeout, or when the run is
       # canceled, but the LAVA job keeps its place in the queue or its
@@ -383,7 +393,7 @@ jobs:
         shell: bash
         env:
           LAVA_TOKEN: ${{ secrets.LAVATOKEN }}
-          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}-test-job-"
+          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}.${{ matrix.target.name }}-test-job-"
         run: |
           for DETAILS in "${JOB_DETAILS_PREFIX}"*.json; do
               [ -f "${DETAILS}" ] || continue
@@ -421,7 +431,7 @@ jobs:
           LAVA_TOKEN: ${{ secrets.LAVATOKEN }}
           UNFINISHED: ${{ steps.cancel.outputs.unfinished == 'true' || steps.cancel.outcome == 'failure' }}
           RESULT_FILE: "${{ matrix.target.result_file }}.xml"
-          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}-test-job-"
+          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}.${{ matrix.target.name }}-test-job-"
         run: |
           # the results of a job that had not finished above are incomplete
           if [ "${UNFINISHED}" != "true" ]; then
@@ -467,7 +477,7 @@ jobs:
         env:
           KNOWN_FAILURES: ${{ needs.prepare-premerge-jobs.outputs.known_failures }}
           RESULT_FILE: "${{ matrix.target.result_file }}.xml"
-          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}-test-job-"
+          JOB_DETAILS_PREFIX: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}.${{ matrix.target.name }}-test-job-"
         run: |
           import glob
           import json
@@ -575,7 +585,7 @@ jobs:
         with:
           build_id: ${{ github.run_id }}
           gh_token: ${{ secrets.GITHUB_TOKEN }}
-          prefix: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}-test-job*"
+          prefix: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}.*-test-job*"
           summary_file_name: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}-test_job_summary"
           summary_title: "${{ inputs.distro_name }}${{ inputs.distro_suffix }}"
           lava_base_url: https://${{ env.LAVA_URL }}
