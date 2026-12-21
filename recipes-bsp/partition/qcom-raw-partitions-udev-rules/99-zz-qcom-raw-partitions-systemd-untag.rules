@@ -1,0 +1,22 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause
+
+# Keep raw Qualcomm GPT partitions out of PID1's device monitor.
+#
+# 99-systemd.rules tags every block device "systemd". PID1 subscribes to
+# that tag, so it still receives and processes every uevent for the raw
+# partitions even though 56-qcom-raw-partitions-systemd-unready.rules marks
+# them SYSTEMD_READY=0. This rule must run after 99-systemd.rules.
+#
+# TAG= (assign) is used on purpose. It drops the tags added while processing
+# this event, including the sticky TAGS entry, and keeps tags already stored
+# in the udev database. TAG-= would only clear CURRENT_TAGS, and the events
+# would still reach PID1.
+#
+# Device nodes and /dev/disk/by-* symlinks are not affected.
+ACTION=="remove", GOTO="qcom_raw_systemd_untag_end"
+SUBSYSTEM!="block", GOTO="qcom_raw_systemd_untag_end"
+ENV{QCOM_RAW_PARTITION}!="1", GOTO="qcom_raw_systemd_untag_end"
+TAG="qcom-raw-partition"
+
+LABEL="qcom_raw_systemd_untag_end"
