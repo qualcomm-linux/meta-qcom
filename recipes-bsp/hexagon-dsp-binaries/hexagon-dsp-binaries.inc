@@ -78,6 +78,7 @@ PACKAGE_BEFORE_PN =+ "\
     ${PN}-qcom-qcs8300-ride-adsp \
     ${PN}-qcom-qcs8300-ride-cdsp \
     ${PN}-qcom-qcs8300-ride-gdsp \
+    ${PN}-qcom-qcs8550-adsp \
     ${PN}-qcom-sa8775p-ride-adsp \
     ${PN}-qcom-sa8775p-ride-cdsp \
     ${PN}-qcom-sa8775p-ride-gdsp \
@@ -157,6 +158,7 @@ LICENSE:${PN}-qcom-qcs615-ride-cdsp = "LicenseRef-Firmware-qcom-2"
 LICENSE:${PN}-qcom-qcs8300-ride-adsp = "LicenseRef-Firmware-qcom-2"
 LICENSE:${PN}-qcom-qcs8300-ride-cdsp = "LicenseRef-Firmware-qcom-2"
 LICENSE:${PN}-qcom-qcs8300-ride-gdsp = "LicenseRef-Firmware-qcom-2"
+LICENSE:${PN}-qcom-qcs8550-adsp = "LicenseRef-Firmware-qcom-2"
 LICENSE:${PN}-qcom-sa8775p-ride-adsp = "LicenseRef-Firmware-qcom-2"
 LICENSE:${PN}-qcom-sa8775p-ride-cdsp = "LicenseRef-Firmware-qcom-2"
 LICENSE:${PN}-qcom-sa8775p-ride-gdsp = "LicenseRef-Firmware-qcom-2"
@@ -338,6 +340,7 @@ FILES:${PN}-qcom-qcs615-ride-cdsp = "${datadir}/qcom/qcs615/Qualcomm/QCS615-RIDE
 FILES:${PN}-qcom-qcs8300-ride-adsp = "${datadir}/qcom/qcs8300/Qualcomm/QCS8300-RIDE/dsp/adsp"
 FILES:${PN}-qcom-qcs8300-ride-cdsp = "${datadir}/qcom/qcs8300/Qualcomm/QCS8300-RIDE/dsp/cdsp*"
 FILES:${PN}-qcom-qcs8300-ride-gdsp = "${datadir}/qcom/qcs8300/Qualcomm/QCS8300-RIDE/dsp/gdsp*"
+FILES:${PN}-qcom-qcs8550-adsp = "${datadir}/qcom/qcs8550/Qualcomm/QCS8550/dsp/adsp"
 FILES:${PN}-qcom-sa8775p-ride-adsp = "${datadir}/qcom/sa8775p/Qualcomm/SA8775P-RIDE/dsp/adsp"
 FILES:${PN}-qcom-sa8775p-ride-cdsp = "${datadir}/qcom/sa8775p/Qualcomm/SA8775P-RIDE/dsp/cdsp*"
 FILES:${PN}-qcom-sa8775p-ride-gdsp = "${datadir}/qcom/sa8775p/Qualcomm/SA8775P-RIDE/dsp/gdsp*"
@@ -385,6 +388,7 @@ INSANE_SKIP:${PN}-qcom-qcs615-ride-cdsp = "arch libdir file-rdeps textrel"
 INSANE_SKIP:${PN}-qcom-qcs8300-ride-adsp = "arch libdir file-rdeps textrel"
 INSANE_SKIP:${PN}-qcom-qcs8300-ride-cdsp = "arch libdir file-rdeps textrel"
 INSANE_SKIP:${PN}-qcom-qcs8300-ride-gdsp = "arch libdir file-rdeps textrel"
+INSANE_SKIP:${PN}-qcom-qcs8550-adsp = "arch libdir file-rdeps textrel"
 INSANE_SKIP:${PN}-qcom-sa8775p-ride-adsp = "arch libdir file-rdeps textrel"
 INSANE_SKIP:${PN}-qcom-sa8775p-ride-cdsp = "arch libdir file-rdeps textrel"
 INSANE_SKIP:${PN}-qcom-sa8775p-ride-gdsp = "arch libdir file-rdeps textrel"
@@ -422,6 +426,7 @@ SKIP_FILEDEPS:${PN}-qcom-maili-mtp-adsp = "1"
 SKIP_FILEDEPS:${PN}-qcom-qcs8300-ride-adsp = "1"
 SKIP_FILEDEPS:${PN}-qcom-qcs8300-ride-cdsp = "1"
 SKIP_FILEDEPS:${PN}-qcom-qcs8300-ride-gdsp = "1"
+SKIP_FILEDEPS:${PN}-qcom-qcs8550-adsp = "1"
 SKIP_FILEDEPS:${PN}-qcom-sa8775p-ride-adsp = "1"
 SKIP_FILEDEPS:${PN}-qcom-sa8775p-ride-cdsp = "1"
 SKIP_FILEDEPS:${PN}-qcom-sa8775p-ride-gdsp = "1"
