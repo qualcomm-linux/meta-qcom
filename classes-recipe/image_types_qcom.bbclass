@@ -319,10 +319,14 @@ python () {
                  "or clear QCOM_FLASH_VARIANTS" % (cdt_file, default))
 }
 
-# Write variants/<name> for each variant: a copy of its programmer, and its
+# Write variants/<name> for each variant: a copy of its programmer, its
 # Sahara configs and XMLs with ../../ paths (links break on Windows) and the
-# variant's CDT. A Sahara config as the programmer loads the programmer ELF
-# from the root, so the ELF is not copied.
+# variant's CDT, and its own contents.xml. A Sahara config as the programmer
+# loads the programmer ELF from the root, so the ELF is not copied. contents.xml
+# can list more than one device_programmer (e.g. a lite firehose variant, or the
+# Sahara-loaded images on top of the Sahara config itself), so only the entry
+# naming the variant's own $programmer is left pointing at the bundle, not
+# every entry tagged device_programmer.
 create_qcomflash_variants() {
     for variant in ${QCOM_FLASH_VARIANT_LIST}; do
         name="${variant%%:*}"
@@ -358,6 +362,17 @@ create_qcomflash_variants() {
             sed -e 's|image_path="\([^"][^"]*\)"|image_path="../../\1"|g' \
                 "$sahara" > "$vdir/$sahara"
         done
+
+        # contents.xml: every file it references lives at the bundle root,
+        # except the rawprogram/patch XMLs (already distinguished by their
+        # flavor="default" file_path, so untouched here) and $programmer
+        # itself, just written above into $vdir under its own name. Point
+        # everything else at ../.. , and point the cdt entry at this
+        # variant's own CDT instead of the default one.
+        if [ -f contents.xml ]; then
+            sed -e "/<file_name>/{N;s|<file_name>cdt\.bin</file_name>|<file_name>$cdt.bin</file_name>|;/<file_name>$programmer<\/file_name>/!s|<file_path>\.</file_path>|<file_path>../..</file_path>|}" \
+                contents.xml > "$vdir/contents.xml"
+        fi
     done
 }
 
