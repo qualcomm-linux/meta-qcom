@@ -13,7 +13,7 @@ DEPENDS = " \
 "
 
 SRC_URI = "git://github.com/qualcomm/rtss-can.git;branch=rtss-can.le.1.0;tag=v${PV};protocol=https"
-SRCREV = "15607f6cae7e1202506f85fa5ac17608a1214fa4"
+SRCREV = "ba3bcb821ab01d1c33ed8d3d3cb37b9def42c855"
 
 inherit cmake pkgconfig
 
