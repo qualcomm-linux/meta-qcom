@@ -19,6 +19,13 @@ SRC_URI = "git://github.com/qualcomm/minkipc.git;branch=main;protocol=https;tag=
            file://0002-xtest-pkcs11-Stub-the-test-cases-inapplicable-for-QT.patch;patchdir=optee-test/optee_test \
            file://0003-test-pkcs11-Fix-static-initialization-issue-caused-b.patch;patchdir=optee-test/optee_test \
            file://0001-xtest-pkcs11-keep-the-X.509-subject-and-issuer-names.patch;patchdir=optee-test/optee_test \
+           file://0004-xtest-pkcs11-skip-tests-1003-and-1027-if-no-openssl.patch;patchdir=optee-test/optee_test \
+           file://0005-xtest-pkcs11-fix-false-positive-error-report-on-CKR_HOST_MEMORY.patch;patchdir=optee-test/optee_test \
+           file://0006-xtest-pkcs11_1000.c-Test-support-of-object-checksum-value-computation.patch;patchdir=optee-test/optee_test \
+           file://0007-xtest-pkcs11_1001-Test-CK_UNAVAILABLE_INFORMATION-output-value.patch;patchdir=optee-test/optee_test \
+           file://0008-xtest-pkcs11_1005-Test-AES-GCM-support-flag.patch;patchdir=optee-test/optee_test \
+           file://0009-xtest-pkcs11_1030-Test-AES-GCM-processing.patch;patchdir=optee-test/optee_test \
+           file://0010-xtest-pkcs11_1006-Test-AES-GCM-mode-flag.patch;patchdir=optee-test/optee_test \
            "
 
 LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=2b1366ebba1ebd9ae25ad19626bbca93 \

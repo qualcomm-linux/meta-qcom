@@ -1,0 +1,94 @@
+From 96f6dd7db7b981b4c827c06488dfaf3ea5146005 Mon Sep 17 00:00:00 2001
+From: Marouene Boubakri <marouene.boubakri@nxp.com>
+Date: Tue, 9 Jan 2024 20:58:30 +0100
+Subject: [PATCH] xtest: pkcs11_1005: Test AES GCM support flag
+
+Extends Test 1005 to include checks for AES-GCM flag with both
+valid and invalid uage.
+
+Upstream-Status: Backport [https://github.com/OP-TEE/optee_test/commit/96f6dd7db7b981b4c827c06488dfaf3ea5146005]
+
+Signed-off-by: Marouene Boubakri <marouene.boubakri@nxp.com>
+Reviewed-by: Etienne Carriere <etienne.carriere@foss.st.com>
+Signed-off-by: Ashish Agrawal <asag@qti.qualcomm.com>
+---
+ host/xtest/pkcs11_1000.c | 24 +++++++++++++++++++++++-
+ 1 file changed, 23 insertions(+), 1 deletion(-)
+
+diff --git a/host/xtest/pkcs11_1000.c b/host/xtest/pkcs11_1000.c
+index 88726d965..0ee76234a 100644
+--- a/host/xtest/pkcs11_1000.c
++++ b/host/xtest/pkcs11_1000.c
+@@ -27,6 +27,9 @@
+ 
+ #include <regression_4000_data.h>
+ 
++/* AES GCM tag size in bytes */
++#define AES_GCM_TAG_SIZE 16
++
+ /*
+  * auth_type enumerates the types of user authentication
+  *
+@@ -45,7 +48,11 @@ static const CK_BYTE cktest_aes128_iv[16];
+ static const CK_AES_CTR_PARAMS cktest_aes_ctr_params = {
+ 	.ulCounterBits = 1,
+ };
+-
++static const CK_GCM_PARAMS cktest_aes_gcm_params = {
++	.pIv = (CK_BYTE_PTR)cktest_aes128_iv,
++	.ulIvLen = sizeof(cktest_aes128_iv),
++	.ulTagBits = AES_GCM_TAG_SIZE * 8,
++};
+ static CK_MECHANISM cktest_aes_ecb_mechanism = {
+ 	CKM_AES_ECB,
+ 	NULL, 0,
+@@ -62,6 +69,10 @@ static CK_MECHANISM cktest_aes_cts_mechanism = {
+ 	CKM_AES_CTS,
+ 	(CK_BYTE_PTR)cktest_aes128_iv, sizeof(cktest_aes128_iv),
+ };
++static CK_MECHANISM cktest_aes_gcm_mechanism = {
++	CKM_AES_GCM,
++	(CK_BYTE_PTR)&cktest_aes_gcm_params, sizeof(cktest_aes_gcm_params),
++};
+ static CK_MECHANISM cktest_aes_cmac_mechanism = {
+ 	CKM_AES_CMAC, NULL, 0,
+ };
+@@ -1402,6 +1413,13 @@ static const CK_MECHANISM_TYPE allowed_not_aes_cts[] = {
+ 	CKM_AES_ECB, CKM_AES_CBC, CKM_AES_CBC_PAD, CKM_AES_CTR,
+ 	CKM_AES_GCM, CKM_AES_CCM,
+ };
++static const CK_MECHANISM_TYPE allowed_only_aes_gcm[] = {
++	CKM_AES_GCM,
++};
++static const CK_MECHANISM_TYPE allowed_not_aes_gcm[] = {
++	CKM_AES_ECB, CKM_AES_CBC, CKM_AES_CBC_PAD, CKM_AES_CTS,
++	CKM_AES_CTR, CKM_AES_CCM,
++};
+ 
+ #define CKTEST_AES_KEY \
+ 	{ CKA_CLASS,	&(CK_OBJECT_CLASS){CKO_SECRET_KEY},	\
+@@ -1443,6 +1461,8 @@ CK_KEY_ALLOWED_AES_TEST(cktest_aes_only_cts, allowed_only_aes_cts);
+ CK_KEY_ALLOWED_AES_TEST(cktest_aes_not_cts, allowed_not_aes_cts);
+ CK_KEY_ALLOWED_AES_TEST(cktest_aes_only_ctr, allowed_only_aes_ctr);
+ CK_KEY_ALLOWED_AES_TEST(cktest_aes_not_ctr, allowed_not_aes_ctr);
++CK_KEY_ALLOWED_AES_TEST(cktest_aes_only_gcm, allowed_only_aes_gcm);
++CK_KEY_ALLOWED_AES_TEST(cktest_aes_not_gcm, allowed_not_aes_gcm);
+ 
+ struct cktest_allowed_test {
+ 	CK_ATTRIBUTE_PTR attr_key;
+@@ -1461,6 +1481,7 @@ static const struct cktest_allowed_test cktest_allowed_valid[] = {
+ 	CKTEST_KEY_MECHA(cktest_aes_only_cbcnopad, &cktest_aes_cbc_mechanism),
+ 	CKTEST_KEY_MECHA(cktest_aes_only_cts, &cktest_aes_cts_mechanism),
+ 	CKTEST_KEY_MECHA(cktest_aes_only_ctr, &cktest_aes_ctr_mechanism),
++	CKTEST_KEY_MECHA(cktest_aes_only_gcm, &cktest_aes_gcm_mechanism),
+ };
+ 
+ static const struct cktest_allowed_test cktest_allowed_invalid[] = {
+@@ -1468,6 +1489,7 @@ static const struct cktest_allowed_test cktest_allowed_invalid[] = {
+ 	CKTEST_KEY_MECHA(cktest_aes_not_cbcnopad, &cktest_aes_cbc_mechanism),
+ 	CKTEST_KEY_MECHA(cktest_aes_not_cts, &cktest_aes_cts_mechanism),
+ 	CKTEST_KEY_MECHA(cktest_aes_not_ctr, &cktest_aes_ctr_mechanism),
++	CKTEST_KEY_MECHA(cktest_aes_not_gcm, &cktest_aes_gcm_mechanism),
+ };
+ 
+ /* Create session object and token object from a session */
