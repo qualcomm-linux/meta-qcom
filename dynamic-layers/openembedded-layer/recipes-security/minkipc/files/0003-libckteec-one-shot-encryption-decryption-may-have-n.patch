@@ -1,0 +1,47 @@
+From c5b3920f58080fda3423235d2620106456bd5b50 Mon Sep 17 00:00:00 2001
+From: Etienne Carriere <etienne.carriere@foss.st.com>
+Date: Mon, 12 Feb 2024 06:19:59 +0100
+Subject: [PATCH] libckteec: one shot encryption/decryption may have no input
+ data
+
+Change the one shot encryption and decryption handler function to
+allow input buffer reference to be NULL. This may happen for example
+with AES GCM operation where encryption of a NULL buffer is expected to
+produce an AES GCM authentication tag. Before this change, providing a
+NULL buffer to C_Encrypt() made ckteec_register_shm() to fail and
+ckteec_register_shm() to return CKR_HOST_MEMORY error code.
+
+Fixes: aa3dd58d605e ("libckteec: Allow 0 length input buffer  for update operations.")
+
+Upstream-Status: Backport [https://github.com/OP-TEE/optee_client/commit/c5b3920f58080fda3423235d2620106456bd5b50]
+
+Acked-by: Jerome Forissier <jerome.forissier@linaro.org>
+Signed-off-by: Etienne Carriere <etienne.carriere@foss.st.com>
+Signed-off-by: Ashish Agrawal <asag@qti.qualcomm.com>
+---
+ libckteec/src/pkcs11_processing.c | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/libckteec/src/pkcs11_processing.c b/libckteec/src/pkcs11_processing.c
+index bb26c1f..9af5ecf 100644
+--- a/libckteec/src/pkcs11_processing.c
++++ b/libckteec/src/pkcs11_processing.c
+@@ -262,10 +262,12 @@ CK_RV ck_encdecrypt_oneshot(CK_SESSION_HANDLE session,
+ 	memcpy(ctrl->buffer, &session_handle, sizeof(session_handle));
+
+ 	/* Shm io1: input data buffer */
+-	in_shm = ckteec_register_shm(in, in_len, CKTEEC_SHM_IN);
+-	if (!in_shm) {
+-		rv = CKR_HOST_MEMORY;
+-		goto bail;
++	if (in) {
++		in_shm = ckteec_register_shm(in, in_len, CKTEEC_SHM_IN);
++		if (!in_shm) {
++			rv = CKR_HOST_MEMORY;
++			goto bail;
++		}
+ 	}
+
+ 	/* Shm io2: output data buffer */
+--
+2.34.1
