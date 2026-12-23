@@ -17,6 +17,7 @@ SRC_URI = "git://github.com/qualcomm/minkipc.git;branch=main;protocol=https;tag=
            git://github.com/OP-TEE/optee_test.git;branch=master;protocol=https;tag=4.0.0;name=opteet;destsuffix=${BPN}-${PV}/optee-test/optee_test \
            file://0001-libckteec-serialize_ck.c-serialize-AES-GCM-mechanis.patch;patchdir=optee-client/optee_client \
            file://0002-libckteec-add-CKM_HKDF_DERIVE-mechanism-support.patch;patchdir=optee-client/optee_client \
+           file://0003-libckteec-one-shot-encryption-decryption-may-have-n.patch;patchdir=optee-client/optee_client \
            file://0001-xtest-Remove-regression-suite-from-default-test-suit.patch;patchdir=optee-test/optee_test \
            file://0002-xtest-pkcs11-Stub-the-test-cases-inapplicable-for-QT.patch;patchdir=optee-test/optee_test \
            file://0003-test-pkcs11-Fix-static-initialization-issue-caused-b.patch;patchdir=optee-test/optee_test \
