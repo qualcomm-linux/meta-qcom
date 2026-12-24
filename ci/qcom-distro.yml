@@ -13,6 +13,19 @@ repos:
   meta-qcom-distro:
     url: https://github.com/qualcomm-linux/meta-qcom-distro
     branch: main
+    patches:
+      layer-format:
+        repo: meta-qcom
+        path: patches/meta-qcom-distro/0001-conf-layer.conf-migrate-to-the-new-layer-format.patch
+      pipewire-options:
+        repo: meta-qcom
+        path: patches/meta-qcom-distro/0002-pipewire-enable-the-options-the-meta-oe-recipe-had.patch
+      pulse-elements:
+        repo: meta-qcom
+        path: patches/meta-qcom-distro/0003-gstreamer1.0-plugins-good-build-the-pulse-elements-a.patch
+      refpolicy-provider:
+        repo: meta-qcom
+        path: patches/meta-qcom-distro/0004-qcom-distro-selinux-select-the-targeted-reference-po.patch
 
   meta-openembedded:
     url: https://github.com/openembedded/meta-openembedded
@@ -24,6 +37,13 @@ repos:
       meta-oe:
       meta-python:
       meta-xfce:
+    patches:
+      libpulse-oss:
+        repo: meta-qcom
+        path: patches/meta-openembedded/0001-libpulse-disable-the-OSS-wrapper-by-default.patch
+      audit:
+        repo: meta-qcom
+        path: patches/meta-openembedded/0002-audit-fix-auditd-startup-with-SELinux-and-volatile-v.patch
 
   meta-ai:
     url: https://github.com/qualcomm-linux/meta-ai
@@ -31,9 +51,17 @@ repos:
 
   meta-virtualization:
     url: https://git.yoctoproject.org/meta-virtualization
+    patches:
+      libvirt-capng:
+        repo: meta-qcom
+        path: patches/meta-virtualization/0001-libvirt-fix-the-build-with-libcap-ng-1.0.patch
 
   meta-audioreach:
     url: https://github.com/AudioReach/meta-audioreach
+    patches:
+      layer-format:
+        repo: meta-qcom
+        path: patches/meta-audioreach/0001-layer.conf-migrate-to-the-new-layer-format.patch
 
   meta-selinux:
     url: https://git.yoctoproject.org/meta-selinux
@@ -44,6 +72,9 @@ repos:
       libselinux-nativesdk:
         repo: meta-qcom
         path: patches/selinux/0002-libselinux-enable-nativesdk.patch
+      layer-format:
+        repo: meta-qcom
+        path: patches/selinux/0003-conf-migrate-to-the-new-layer.conf-format.patch
 
   meta-updater:
     url: https://github.com/uptane/meta-updater
@@ -52,6 +83,10 @@ repos:
     url: https://git.yoctoproject.org/meta-security
     layers:
       meta-tpm:
+    patches:
+      have-layer:
+        repo: meta-qcom
+        path: patches/meta-security/0001-Replace-BBFILE_COLLECTIONS-checks-with-bb.utils.have.patch
 
 local_conf_header:
   virtualization:

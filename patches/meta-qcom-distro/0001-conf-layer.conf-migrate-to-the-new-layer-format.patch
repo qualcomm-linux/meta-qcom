@@ -1,0 +1,241 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Wed, 16 Dec 2026 21:15:33 +0000
+Subject: [PATCH 1/4] conf/layer.conf: migrate to the new layer format
+
+OE-Core b45a643af881 ("core: Migrate to new layer format") and bitbake
+abcc7c451029 ("cooker: Change layer.conf handling to new approach")
+switch to a new layer format: layers are named by LAYERNAME, collections
+and layer priorities are gone, recipes for optional layers live in
+dynamic-recipes/<layername>/, and layer.conf only passes a fixed list of
+variables on to the global configuration. Layers in the old format no
+longer parse.
+
+Name the layer meta-qcom-distro and use the new names of its
+dependencies. The dpdk dynamic recipes move to dynamic-recipes/meta-dpdk
+and the BBFILE_COLLECTIONS checks use bb.utils.have_layer(), with
+meta-chromium as the name proposed for meta-browser's chromium layer,
+which is not converted yet.
+
+meta-tpm and meta-virtualization no longer configure the build from
+their layer.conf, and bitbake warns when none of their recommended
+configuration fragments is enabled. Enable meta-tpm/tpm2 and
+meta-virtualization/kvm-host, which add the tpm2 and kvm distro features
+qcom-base.inc listed, and inherit meta-virt-cfg for the container
+configuration. The container-host-* fragments are not used because each
+selects a container profile other than the "default" one, which would
+change the container engine and networking.
+
+OE-Core also removed pulseaudio (808a96e7e6b8), so take the pulseaudio
+clients from meta-oe's libpulse-utils, which talk to pipewire-pulse, and
+its pipewire recipe has no pipewire-modules-meta (328082e3d0c0): install
+pipewire-modules, which recommends every module.
+
+Upstream-Status: Submitted [https://github.com/qualcomm-linux/meta-qcom-distro/pull/651]
+Assisted-by: Claude Code:claude-opus-5-5
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+---
+ conf/distro/include/qcom-base.inc             |  8 +++-
+ conf/layer.conf                               | 47 +++++++------------
+ .../recipes-extended/dpdk/dpdk_%.bbappend     |  0
+ .../images/qcom-networking-image.bbappend     |  0
+ .../images/qcom-multimedia-demo-image.bb      |  2 +-
+ .../qcom-multimedia-demo-proprietary-image.bb |  2 +-
+ .../images/qcom-multimedia-image.bb           |  4 +-
+ .../qcom-multimedia-proprietary-image.bb      |  2 +-
+ .../packagegroup-qcom-test-pkgs.bb            |  2 +-
+ .../quickboot-audio/quickboot-audio_1.0.bb    |  4 +-
+ 10 files changed, 31 insertions(+), 40 deletions(-)
+ rename {dynamic-layers/dpdk => dynamic-recipes/meta-dpdk}/recipes-extended/dpdk/dpdk_%.bbappend (100%)
+ rename {dynamic-layers/dpdk => dynamic-recipes/meta-dpdk}/recipes-products/images/qcom-networking-image.bbappend (100%)
+
+diff --git a/conf/distro/include/qcom-base.inc b/conf/distro/include/qcom-base.inc
+index 02f81ef0e..4ad8438be 100644
+--- a/conf/distro/include/qcom-base.inc
++++ b/conf/distro/include/qcom-base.inc
+@@ -16,7 +16,6 @@ DISTROOVERRIDES =. "${@ 'qcom-distro:' if d.getVar('DISTRO') != 'qcom-distro' el
+ DISTRO_FEATURES:append = " \
+     efi \
+     glvnd \
+-    kvm \
+     minidebuginfo \
+     opencl \
+     overlayfs \
+@@ -24,12 +23,17 @@ DISTRO_FEATURES:append = " \
+     pni-names \
+     polkit \
+     security \
+-    tpm2 \
+     virtualization \
+     wifi \
+     x11 \
+ "
+ 
++# TPM 2.0 and KVM support: the tpm2 and kvm distro features
++OE_FRAGMENTS += "meta-tpm/tpm2 meta-virtualization/kvm-host"
++
++# Container configuration, with the "default" container profile
++INHERIT += "meta-virt-cfg"
++
+ # Use systemd init manager for system initialization.
+ INIT_MANAGER = "systemd"
+ 
+diff --git a/conf/layer.conf b/conf/layer.conf
+index ac267b8bc..e6f4f7e9a 100644
+--- a/conf/layer.conf
++++ b/conf/layer.conf
+@@ -1,37 +1,24 @@
+-# We have a conf and classes directory, add to BBPATH
+-BBPATH .= ":${LAYERDIR}"
++LAYERNAME = "meta-qcom-distro"
+ 
+-# We have a packages directory, add to BBFILES
+-BBFILES += "${LAYERDIR}/recipes-*/*/*.bb \
+-            ${LAYERDIR}/recipes-*/*/*.bbappend"
+-
+-BBFILE_COLLECTIONS        += "qcom-distro"
+-BBFILE_PATTERN_qcom-distro := "^${LAYERDIR}/"
+-BBFILE_PRIORITY_qcom-distro = "10"
+-
+-LAYERDEPENDS_qcom-distro = " \
+-    ai \
+-    core \
+-    meta-python \
+-    multimedia-layer \
+-    networking-layer \
+-    openembedded-layer \
+-    qcom \
+-    selinux \
+-    sota \
+-    tpm-layer \
+-    virtualization-layer \
+-    xfce-layer \
++LAYERDEPENDS = " \
++    meta-ai \
++    meta-oe \
++    meta-oe-multimedia \
++    meta-oe-networking \
++    meta-oe-python \
++    meta-oe-xfce \
++    meta-qcom \
++    meta-selinux \
++    meta-tpm \
++    meta-updater \
++    meta-virtualization \
++    oe-core \
+ "
+-LAYERRECOMMENDS_qcom-distro = " \
++LAYERRECOMMENDS = " \
+     meta-audioreach \
+-    dpdk \
+-"
+-BBFILES_DYNAMIC += " \
+-    dpdk:${LAYERDIR}/dynamic-layers/dpdk/*/*/*.bb \
+-    dpdk:${LAYERDIR}/dynamic-layers/dpdk/*/*/*.bbappend \
++    meta-dpdk \
+ "
+-LAYERSERIES_COMPAT_qcom-distro = "blacksail"
++LAYERSERIES_COMPAT = "garburn"
+ 
+ # gst-plugins-imsdk-oss adds the Qdemo launcher to the weston.ini of
+ # weston-init, which is MACHINE_ARCH: as oe-core does for weston->weston-init,
+diff --git a/dynamic-layers/dpdk/recipes-extended/dpdk/dpdk_%.bbappend b/dynamic-recipes/meta-dpdk/recipes-extended/dpdk/dpdk_%.bbappend
+similarity index 100%
+rename from dynamic-layers/dpdk/recipes-extended/dpdk/dpdk_%.bbappend
+rename to dynamic-recipes/meta-dpdk/recipes-extended/dpdk/dpdk_%.bbappend
+diff --git a/dynamic-layers/dpdk/recipes-products/images/qcom-networking-image.bbappend b/dynamic-recipes/meta-dpdk/recipes-products/images/qcom-networking-image.bbappend
+similarity index 100%
+rename from dynamic-layers/dpdk/recipes-products/images/qcom-networking-image.bbappend
+rename to dynamic-recipes/meta-dpdk/recipes-products/images/qcom-networking-image.bbappend
+diff --git a/recipes-products/images/qcom-multimedia-demo-image.bb b/recipes-products/images/qcom-multimedia-demo-image.bb
+index c6a2b31af..b742cedb9 100644
+--- a/recipes-products/images/qcom-multimedia-demo-image.bb
++++ b/recipes-products/images/qcom-multimedia-demo-image.bb
+@@ -5,5 +5,5 @@ SUMMARY = "Feature rich Weston Wayland image with support for browser and other
+ EXCLUDE_FROM_WORLD = "1"
+ 
+ CORE_IMAGE_BASE_INSTALL += " \
+-    ${@bb.utils.contains('BBFILE_COLLECTIONS', 'chromium-browser-layer', 'chromium-ozone-wayland', '', d)} \
++    ${@bb.utils.have_layer('meta-chromium', d, 'chromium-ozone-wayland', '')} \
+ "
+diff --git a/recipes-products/images/qcom-multimedia-demo-proprietary-image.bb b/recipes-products/images/qcom-multimedia-demo-proprietary-image.bb
+index ee6f88e41..6ec5e2f37 100644
+--- a/recipes-products/images/qcom-multimedia-demo-proprietary-image.bb
++++ b/recipes-products/images/qcom-multimedia-demo-proprietary-image.bb
+@@ -5,5 +5,5 @@ SUMMARY = "Image Built on top of multimedia proprietary image to support browser
+ EXCLUDE_FROM_WORLD = "1"
+ 
+ CORE_IMAGE_BASE_INSTALL += " \
+-    ${@bb.utils.contains('BBFILE_COLLECTIONS', 'chromium-browser-layer', 'chromium-ozone-wayland', '', d)} \
++    ${@bb.utils.have_layer('meta-chromium', d, 'chromium-ozone-wayland', '')} \
+ "
+diff --git a/recipes-products/images/qcom-multimedia-image.bb b/recipes-products/images/qcom-multimedia-image.bb
+index b1c805af3..a5173d998 100644
+--- a/recipes-products/images/qcom-multimedia-image.bb
++++ b/recipes-products/images/qcom-multimedia-image.bb
+@@ -19,6 +19,7 @@ CORE_IMAGE_BASE_INSTALL += " \
+     libcamera \
+     libcamera-gst \
+     libdrm-tests \
++    libpulse-utils \
+     ${@bb.utils.contains('DISTRO_FEATURES', 'virtualization', 'packagegroup-container', '', d)} \
+     packagegroup-qcom-benchmark \
+     packagegroup-qcom-quickboot \
+@@ -27,11 +28,10 @@ CORE_IMAGE_BASE_INSTALL += " \
+     packagegroup-qcom-utilities-gpu-utils \
+     pipewire \
+     pipewire-alsa \
+-    pipewire-modules-meta \
++    pipewire-modules \
+     pipewire-pulse \
+     pipewire-spa-tools \
+     pipewire-tools \
+-    pulseaudio-pactl \
+     quickboot-camera-camss \
+     tensorflow-lite-tools \
+     thermald \
+diff --git a/recipes-products/images/qcom-multimedia-proprietary-image.bb b/recipes-products/images/qcom-multimedia-proprietary-image.bb
+index 7dfb5f176..736040dd8 100644
+--- a/recipes-products/images/qcom-multimedia-proprietary-image.bb
++++ b/recipes-products/images/qcom-multimedia-proprietary-image.bb
+@@ -31,7 +31,7 @@ CORE_IMAGE_BASE_INSTALL += " \
+ "
+ 
+ CORE_IMAGE_BASE_INSTALL:append = " \
+-    ${@bb.utils.contains('BBFILE_COLLECTIONS', 'meta-audioreach', ' packagegroup-audioreach', '', d)} \
++    ${@bb.utils.have_layer('meta-audioreach', d, ' packagegroup-audioreach', '')} \
+ "
+ 
+ TOOLCHAIN_HOST_TASK:append = " nativesdk-protobuf-compiler"
+diff --git a/recipes-products/packagegroups/packagegroup-qcom-test-pkgs.bb b/recipes-products/packagegroups/packagegroup-qcom-test-pkgs.bb
+index 25a4d42ec..93fb73cec 100644
+--- a/recipes-products/packagegroups/packagegroup-qcom-test-pkgs.bb
++++ b/recipes-products/packagegroups/packagegroup-qcom-test-pkgs.bb
+@@ -14,11 +14,11 @@ RDEPENDS:${PN} = "\
+     iperf3 \
+     iproute2 \
+     libkcapi \
++    libpulse-utils \
+     lmbench \
+     media-ctl \
+     opencv-apps \
+     openssh-sftp-server \
+-    pulseaudio-misc \
+     python3-dbus \
+     rng-tools \
+     sigma-dut \
+diff --git a/recipes-quickboot/quickboot-audio/quickboot-audio_1.0.bb b/recipes-quickboot/quickboot-audio/quickboot-audio_1.0.bb
+index 1a8231ca4..a5d7c7e6e 100644
+--- a/recipes-quickboot/quickboot-audio/quickboot-audio_1.0.bb
++++ b/recipes-quickboot/quickboot-audio/quickboot-audio_1.0.bb
+@@ -7,8 +7,8 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
+ 
+ PACKAGE_ARCH = "${MACHINE_ARCH}"
+ 
+-AUDIOREACH_MODULE = "${@bb.utils.contains('BBFILE_COLLECTIONS', \
+-        'meta-audioreach', 'file://audioreach-modules.conf', '', d)}"
++AUDIOREACH_MODULE = "${@bb.utils.have_layer('meta-audioreach', d, \
++        'file://audioreach-modules.conf', '')}"
+ 
+ # audio-modules-common.conf lists all generic modules
+ # audio-modules.conf is machine-specific and available at "files/${MACHINE}/"

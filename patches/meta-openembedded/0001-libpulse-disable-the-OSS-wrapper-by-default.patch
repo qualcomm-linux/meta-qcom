@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Thu, 17 Dec 2026 14:39:38 +0000
+Subject: [PATCH] libpulse: disable the OSS wrapper by default
+
+Meson builds the OSS wrapper (padsp and libpulsedsp.so, shipped in
+libpulse-utils) whenever sys/soundcard.h is found. padsp.c undefines
+_FILE_OFFSET_BITS, so it fails to compile on 32-bit glibc targets built
+with _TIME_BITS=64:
+
+  features-time64.h:26:5: error: #error "_TIME_BITS=64 is allowed only
+  with _FILE_OFFSET_BITS=64"
+
+There is no upstream fix yet:
+https://gitlab.freedesktop.org/pulseaudio/pulseaudio/-/issues/3770
+
+OE-Core's pulseaudio recipe put OSS behind a PACKAGECONFIG that is off
+by default for the same reason (c74a7382f4e3 "pulseaudio: Add
+PACKAGECONFIG for optional OSS support"). Do the same here.
+
+Upstream-Status: Submitted [https://lists.openembedded.org/g/openembedded-devel/message/134728]
+
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+---
+ meta-oe/recipes-multimedia/libpulse/libpulse_17.0.bb | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/meta-oe/recipes-multimedia/libpulse/libpulse_17.0.bb b/meta-oe/recipes-multimedia/libpulse/libpulse_17.0.bb
+index 1c3600c542..d175a0d666 100644
+--- a/meta-oe/recipes-multimedia/libpulse/libpulse_17.0.bb
++++ b/meta-oe/recipes-multimedia/libpulse/libpulse_17.0.bb
+@@ -52,6 +52,8 @@ PACKAGECONFIG ??= "dbus ${@bb.utils.filter('DISTRO_FEATURES', 'ipv6 x11', d)}"
+ PACKAGECONFIG[dbus] = "-Ddbus=enabled,-Ddbus=disabled,dbus"
+ PACKAGECONFIG[ipv6] = "-Dipv6=true,-Dipv6=false"
+ PACKAGECONFIG[x11] = "-Dx11=enabled,-Dx11=disabled,virtual/libx11 libxtst libice libsm libxcb"
++# The OSS wrapper (padsp) does not build with 64-bit time_t on 32-bit targets.
++PACKAGECONFIG[oss-output] = "-Doss-output=enabled,-Doss-output=disabled"
+ 
+ PACKAGE_BEFORE_PN += "${PN}-simple ${PN}-mainloop-glib ${PN}-utils"
+ 

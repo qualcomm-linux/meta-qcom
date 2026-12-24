@@ -1,0 +1,98 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chen Qi <chenqi_hycx@cetc.com.cn>
+Date: Thu, 17 Dec 2026 09:47:44 +0800
+Subject: [PATCH] conf: migrate to the new layer.conf format
+
+Bitbake now requires LAYERNAME and derives BBPATH and BBFILES from
+LAYERDEPENDS. Drop the removed BBPATH, BBFILES, BBFILES_DYNAMIC and
+BBFILE_* variables, rename the layer-specific LAYER* variables, and
+depend on the new layer names oe-core and meta-oe-python.
+
+Move dynamic-layers/networking-layer to
+dynamic-recipes/meta-oe-networking so bitbake picks up the bbappends
+when the meta-oe-networking layer is present.
+
+Drop the PREFERRED_PROVIDER_virtual/refpolicy weak default. Variables
+from layer.conf are now merged into the global datastore as plain
+assignments, so the default would override both the enable fragment
+and local.conf ?= settings. The README already asks the user to choose
+the policy provider.
+
+Upstream-Status: Backport [https://git.yoctoproject.org/meta-selinux/commit/?id=b04a069c7b4bd1c36e2c2616befc8abd2160ef57]
+
+AI-Generated: Uses Deepseek Flash
+Signed-off-by: Chen Qi <chenqi_hycx@cetc.com.cn>
+---
+ MAINTAINERS                                   |  2 +-
+ conf/layer.conf                               | 26 +++----------------
+ .../iscsi-initiator-utils/files/initd.debian  |  0
+ .../iscsi-initiator-utils_%.bbappend          |  0
+ .../iscsi-initiator-utils_selinux.inc         |  0
+ 5 files changed, 5 insertions(+), 23 deletions(-)
+ rename {dynamic-layers/networking-layer => dynamic-recipes/meta-oe-networking}/recipes-daemons/iscsi-initiator-utils/files/initd.debian (100%)
+ rename {dynamic-layers/networking-layer => dynamic-recipes/meta-oe-networking}/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_%.bbappend (100%)
+ rename {dynamic-layers/networking-layer => dynamic-recipes/meta-oe-networking}/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_selinux.inc (100%)
+
+diff --git a/MAINTAINERS b/MAINTAINERS
+index 2933168..a707fac 100644
+--- a/MAINTAINERS
++++ b/MAINTAINERS
+@@ -32,7 +32,7 @@ Q:	https://patchwork.yoctoproject.org/project/yocto/
+ S:	Maintained
+ F:	conf
+ F:	classes
+-F:	dynamic-layers
++F:	dynamic-recipes
+ F:	recipes-*
+ 
+ COMMON
+diff --git a/conf/layer.conf b/conf/layer.conf
+index f11510a..308b6bc 100644
+--- a/conf/layer.conf
++++ b/conf/layer.conf
+@@ -1,29 +1,11 @@
+-# We have a conf and classes directory, add to BBPATH
+-BBPATH .= ":${LAYERDIR}"
+-
+-# We have a packages directory, add to BBFILES
+-BBFILES += "${LAYERDIR}/recipes-*/*/*.bb \
+-            ${LAYERDIR}/recipes-*/*/*.bbappend"
+-
+-BBFILES_DYNAMIC += "networking-layer:${LAYERDIR}/dynamic-layers/networking-layer/*/*/*.bb \
+-                    networking-layer:${LAYERDIR}/dynamic-layers/networking-layer/*/*/*.bbappend \
+-                   "
+-
+-BBFILE_COLLECTIONS += "selinux"
+-BBFILE_PATTERN_selinux = "^${LAYERDIR}/"
+-BBFILE_PRIORITY_selinux = "5"
++LAYERNAME = "meta-selinux"
+ 
+ # This should only be incremented on significant changes that will
+ # cause compatibility issues with other layers
+-LAYERVERSION_selinux = "1"
+-
+-LAYERSERIES_COMPAT_selinux = "blacksail"
++LAYERVERSION = "1"
+ 
+-LAYERDEPENDS_selinux = " \
+-    core \
+-    meta-python \
+-"
++LAYERSERIES_COMPAT = "garburn"
+ 
+-PREFERRED_PROVIDER_virtual/refpolicy ??= "refpolicy-targeted"
++LAYERDEPENDS = "oe-core meta-oe-python"
+ 
+ DISTRO_FEATURES_FILTER_NATIVE:append = " selinux"
+diff --git a/dynamic-layers/networking-layer/recipes-daemons/iscsi-initiator-utils/files/initd.debian b/dynamic-recipes/meta-oe-networking/recipes-daemons/iscsi-initiator-utils/files/initd.debian
+similarity index 100%
+rename from dynamic-layers/networking-layer/recipes-daemons/iscsi-initiator-utils/files/initd.debian
+rename to dynamic-recipes/meta-oe-networking/recipes-daemons/iscsi-initiator-utils/files/initd.debian
+diff --git a/dynamic-layers/networking-layer/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_%.bbappend b/dynamic-recipes/meta-oe-networking/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_%.bbappend
+similarity index 100%
+rename from dynamic-layers/networking-layer/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_%.bbappend
+rename to dynamic-recipes/meta-oe-networking/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_%.bbappend
+diff --git a/dynamic-layers/networking-layer/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_selinux.inc b/dynamic-recipes/meta-oe-networking/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_selinux.inc
+similarity index 100%
+rename from dynamic-layers/networking-layer/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_selinux.inc
+rename to dynamic-recipes/meta-oe-networking/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_selinux.inc

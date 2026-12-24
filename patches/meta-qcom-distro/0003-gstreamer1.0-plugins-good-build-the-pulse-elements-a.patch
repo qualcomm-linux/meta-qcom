@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Wed, 16 Dec 2026 21:50:47 +0000
+Subject: [PATCH 3/4] gstreamer1.0-plugins-good: build the pulse elements
+ against libpulse
+
+OE-Core removed the pulseaudio recipe and replaced the pulseaudio distro
+feature with pipewire (a597ad01a7ac), so qcom-distro no longer builds the
+pulsesink and pulsesrc elements, nor meta-qcom's pulsedirectsink, which
+the GStreamer audio tests use. OE-Core's PACKAGECONFIG still depends on
+the removed recipe.
+
+Enable the pulse elements for qcom-distro and build them against
+meta-oe's libpulse, which talks to pipewire-pulse.
+
+Upstream-Status: Submitted [https://github.com/qualcomm-linux/meta-qcom-distro/pull/651]
+Assisted-by: Claude Code:claude-opus-5-5
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+---
+ .../gstreamer/gstreamer1.0-plugins-good_%.bbappend           | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/recipes-multimedia/gstreamer/gstreamer1.0-plugins-good_%.bbappend b/recipes-multimedia/gstreamer/gstreamer1.0-plugins-good_%.bbappend
+index 9da8e19f3..8ae66a309 100644
+--- a/recipes-multimedia/gstreamer/gstreamer1.0-plugins-good_%.bbappend
++++ b/recipes-multimedia/gstreamer/gstreamer1.0-plugins-good_%.bbappend
+@@ -1,3 +1,8 @@
+ # gtk is an optional feature from the recipe and not enabled by default
+ # gtk plugins are needed for UI-based sample apps
+ PACKAGECONFIG:append:qcom-distro = " gtk"
++
++# The pulse elements, including meta-qcom's pulsedirectsink, need the
++# pulseaudio client library: libpulse, now that the pulseaudio recipe is gone.
++PACKAGECONFIG:append:qcom-distro = " pulseaudio"
++PACKAGECONFIG[pulseaudio] = "-Dpulse=enabled,-Dpulse=disabled,libpulse"

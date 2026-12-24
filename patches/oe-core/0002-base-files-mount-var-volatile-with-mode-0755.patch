@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chen Qi <chenqi_hycx@cetc.com.cn>
+Date: Thu, 17 Dec 2026 13:49:08 +0800
+Subject: [PATCH] base-files: mount /var/volatile with mode=0755
+
+The /var/volatile tmpfs has always been mounted with the mount default
+mode 1777, since the fstab entry only says "defaults".  That makes the
+root of the tmpfs world-writable, which is neither needed nor
+appropriate: writable scratch space belongs in /var/volatile/tmp, which
+is explicitly created as 1777 by base-files and tmpfiles.d, just like
+/tmp.  The directory itself is only a container for per-service
+subdirectories such as /var/volatile/log and /var/volatile/lib.
+
+Mounting it 1777 also breaks services that validate their ancestor
+directories, for example auditd 4.2.2 rejects group- or world-writable
+paths:
+https://github.com/linux-audit/audit-userspace/commit/3a0f32a827d9bbec0561851fea935b60e8de3ab1
+
+Set mode=0755 on the /var/volatile mount so it matches the 0755 mode
+that base-files gives the directory in the rootfs.
+
+Upstream-Status: Submitted [https://lists.openembedded.org/g/openembedded-core/message/253141]
+
+AI-Generated: Uses Deepseek Flash
+Signed-off-by: Chen Qi <chenqi_hycx@cetc.com.cn>
+---
+ meta/recipes-core/base-files/base-files/fstab | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/meta/recipes-core/base-files/base-files/fstab b/meta/recipes-core/base-files/base-files/fstab
+index 70e400f567..9efb621a85 100644
+--- a/meta/recipes-core/base-files/base-files/fstab
++++ b/meta/recipes-core/base-files/base-files/fstab
+@@ -4,7 +4,7 @@
+ proc                 /proc                proc       defaults              0  0
+ devpts               /dev/pts             devpts     mode=0620,ptmxmode=0666,gid=5      0  0
+ tmpfs                /run                 tmpfs      mode=0755,nodev,nosuid,strictatime 0  0
+-tmpfs                /var/volatile        tmpfs      defaults              0  0
++tmpfs                /var/volatile        tmpfs      defaults,mode=0755    0  0
+ 
+ # uncomment this if your device has a SD/MMC/Transflash slot
+ #/dev/mmcblk0p1       /media/card          auto       defaults,sync,noauto  0  0

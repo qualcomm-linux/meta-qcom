@@ -1,0 +1,98 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Wed, 16 Dec 2026 20:39:26 +0000
+Subject: [PATCH] Replace BBFILE_COLLECTIONS checks with bb.utils.have_layer()
+
+Commit 9b3065dd5e9c ("Updates for new layer format") converted the
+layer.conf files, but some recipes still look for a layer in
+BBFILE_COLLECTIONS. Nothing sets that variable with the new layer
+format, so those checks are always false: swtpm builds without CUSE
+even when meta-filesystems is present, security-test-image loses its
+TPM, Parsec and IMA packagegroups, and parsec-service its TPM provider.
+apparmor would fail to parse with the apache2 PACKAGECONFIG.
+
+Check for the layers by their new names with bb.utils.have_layer(), and
+update the meta-parsec README, which names the old TPM layer.
+
+Upstream-Status: Submitted [https://lists.yoctoproject.org/g/yocto-patches/message/5784]
+
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+---
+ meta-parsec/README.md                                     | 2 +-
+ .../recipes-parsec/parsec-service/parsec-service_1.5.0.bb | 2 +-
+ meta-security/recipes-core/images/security-test-image.bb  | 8 ++++----
+ meta-security/recipes-mac/AppArmor/apparmor_4.0.3.bb      | 2 +-
+ meta-tpm/recipes-tpm/swtpm/swtpm_0.10.2.bb                | 2 +-
+ 5 files changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/meta-parsec/README.md b/meta-parsec/README.md
+index 913bba7..c881c4d 100644
+--- a/meta-parsec/README.md
++++ b/meta-parsec/README.md
+@@ -42,7 +42,7 @@ local.conf:
+ PKCS11 and MBED-CRYPTO providers build-in.
+   The TPM provider will also be built by default if:
+ - DISTRO_FEATURES contains "tmp2" and
+-- "tpm-layer" (meta-tpm) is included in BBLAYERS
++- the meta-tpm layer is included in BBLAYERS
+ 
+ The trusted service provider depends on libts recipe from meta-arm layer. 
+ 
+diff --git a/meta-parsec/recipes-parsec/parsec-service/parsec-service_1.5.0.bb b/meta-parsec/recipes-parsec/parsec-service/parsec-service_1.5.0.bb
+index 857a3c8..6280776 100644
+--- a/meta-parsec/recipes-parsec/parsec-service/parsec-service_1.5.0.bb
++++ b/meta-parsec/recipes-parsec/parsec-service/parsec-service_1.5.0.bb
+@@ -17,7 +17,7 @@ SRC_URI[parsec-service-1.5.0.sha256sum] = "819f1f658a1c62fee1b4986fe33232d5dc539
+ B = "${CARGO_VENDORING_DIRECTORY}/${BP}"
+ 
+ have_TPM = "${@bb.utils.contains('DISTRO_FEATURES', 'tpm2', 'TPM', '', d)}"
+-PACKAGECONFIG ??= "PKCS11 MBED-CRYPTO ${@bb.utils.contains('BBFILE_COLLECTIONS', 'tpm-layer', '${have_TPM}', '', d)}"
++PACKAGECONFIG ??= "PKCS11 MBED-CRYPTO ${@bb.utils.have_layer('meta-tpm', d, '${have_TPM}', '')}"
+ 
+ PACKAGECONFIG[TPM] = "-F tpm-provider -F tss-esapi/generate-bindings,,tpm2-tss,tpm2-tss libtss2-tcti-device"
+ PACKAGECONFIG[PKCS11] = "-F pkcs11-provider -F cryptoki/generate-bindings,"
+diff --git a/meta-security/recipes-core/images/security-test-image.bb b/meta-security/recipes-core/images/security-test-image.bb
+index e7e354e..d7846d4 100644
+--- a/meta-security/recipes-core/images/security-test-image.bb
++++ b/meta-security/recipes-core/images/security-test-image.bb
+@@ -6,10 +6,10 @@ IMAGE_FEATURES += "ssh-server-openssh"
+ 
+ IMAGE_INSTALL:append = "\
+     ${@bb.utils.contains("DISTRO_FEATURES", "smack", "smack-test", "",d)} \
+-    ${@bb.utils.contains("BBFILE_COLLECTIONS", "tpm-layer", "packagegroup-security-tpm","", d)} \
+-    ${@bb.utils.contains("BBFILE_COLLECTIONS", "tpm-layer", "packagegroup-security-tpm2","", d)} \
+-    ${@bb.utils.contains("BBFILE_COLLECTIONS", "parsec-layer", "packagegroup-security-parsec","", d)} \
+-    ${@bb.utils.contains("BBFILE_COLLECTIONS", "integrity", "packagegroup-ima-evm-utils","", d)} \
++    ${@bb.utils.have_layer("meta-tpm", d, "packagegroup-security-tpm", "")} \
++    ${@bb.utils.have_layer("meta-tpm", d, "packagegroup-security-tpm2", "")} \
++    ${@bb.utils.have_layer("meta-parsec", d, "packagegroup-security-parsec", "")} \
++    ${@bb.utils.have_layer("meta-integrity", d, "packagegroup-ima-evm-utils", "")} \
+ "
+ 
+ TEST_SUITES = "ssh ping apparmor clamav openscap samhain sssd checksec smack suricata aide firejail"
+diff --git a/meta-security/recipes-mac/AppArmor/apparmor_4.0.3.bb b/meta-security/recipes-mac/AppArmor/apparmor_4.0.3.bb
+index 76025bd..e156f3b 100644
+--- a/meta-security/recipes-mac/AppArmor/apparmor_4.0.3.bb
++++ b/meta-security/recipes-mac/AppArmor/apparmor_4.0.3.bb
+@@ -41,7 +41,7 @@ PACKAGECONFIG[aa-decode] = ",,,bash"
+ 
+ python() {
+     if 'apache2' in d.getVar('PACKAGECONFIG').split() and \
+-       'webserver' not in d.getVar('BBFILE_COLLECTIONS').split():
++       not bb.utils.have_layer('meta-oe-webserver', d):
+         raise bb.parse.SkipRecipe('Requires meta-webserver to be present.')
+ }
+ 
+diff --git a/meta-tpm/recipes-tpm/swtpm/swtpm_0.10.2.bb b/meta-tpm/recipes-tpm/swtpm/swtpm_0.10.2.bb
+index 50d2cfc..5ce6657 100644
+--- a/meta-tpm/recipes-tpm/swtpm/swtpm_0.10.2.bb
++++ b/meta-tpm/recipes-tpm/swtpm/swtpm_0.10.2.bb
+@@ -23,7 +23,7 @@ TSS_GROUP = "tss"
+ PACKAGECONFIG ?= "openssl gnutls"
+ PACKAGECONFIG += "${@bb.utils.contains('DISTRO_FEATURES', 'selinux', 'selinux', '', d)}"
+ PACKAGECONFIG += "${@bb.utils.contains('DISTRO_FEATURES', 'seccomp', 'seccomp', '', d)}"
+-PACKAGECONFIG += "${@bb.utils.contains('BBFILE_COLLECTIONS', 'filesystems-layer', 'cuse', '', d)}"
++PACKAGECONFIG += "${@bb.utils.have_layer('meta-oe-filesystems', d, 'cuse', '')}"
+ PACKAGECONFIG[openssl] = "--with-openssl, --without-openssl, openssl"
+ # expect, bash, tpm2-pkcs11-tools (tpm2_ptool), tpmtool and certtool is
+ # used by swtpm-create-tpmca (the last two is provided by gnutls)
