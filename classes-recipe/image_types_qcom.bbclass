@@ -118,11 +118,16 @@ create_qcomflash_pkg() {
         install -m 0644 "${DEPLOY_DIR_IMAGE}/boot-${MACHINE}.img" boot.img
 
     # rootfs image
-    cp -l -L ${IMGDEPLOYDIR}/${IMAGE_LINK_NAME}.${IMAGE_QCOMFLASH_FS_TYPE} rootfs.img
+    if [ -n "${IMAGE_QCOMFLASH_FS_TYPE}" ]; then
+        cp -l -L ${IMGDEPLOYDIR}/${IMAGE_LINK_NAME}.${IMAGE_QCOMFLASH_FS_TYPE} rootfs.img
+    fi
 
     # partition bins/xml files
     if [ -n "${QCOM_PARTITION_FILES_SUBDIR}" ]; then
         deploy_partition_files ${DEPLOY_DIR_IMAGE}/${QCOM_PARTITION_FILES_SUBDIR} .
+        if [ -z "${IMAGE_QCOMFLASH_FS_TYPE}" ]; then
+            sed -i '/filename="rootfs.img"/d' rawprogram[0-9].xml
+        fi
     fi
 
     if [ -n "${QCOM_BOOT_FILES_SUBDIR}" ]; then
