@@ -5,10 +5,10 @@ DESCRIPTION = "This recipe provides headers for all Qualcomm CamX stacks"
 LICENSE = "LicenseRef-LICENSE.qcom-2"
 LIC_FILES_CHKSUM = "file://usr/share/doc/${BPN}/LICENSE.QCOM-2.txt;md5=165287851294f2fb8ac8cbc5e24b02b0"
 
-PBT_BUILD_DATE = "261206"
+PBT_BUILD_DATE = "261221"
 PBT_BRANCH = "master"
-SRC_URI = "https://softwarecenter.qualcomm.com/nexus/generic/software/chip/component/camx.qclinux.0.0/${PBT_BUILD_DATE}/prebuilt_yocto_${PBT_BRANCH}/${BPN}_${PV}_armv8-2a.tar.gz"
-SRC_URI[sha256sum] = "6e2b6426a5a087ba48a905b84c220643d347ee3cab25878ce754bebc09e810e5"
+SRC_URI = "https://softwarecenter.qualcomm.com/nexus/generic/software/chip/component/camx.qclinux.0.0/${PBT_BUILD_DATE}/prebuilt_yocto_${PBT_BRANCH}/${BPN}_${PV}_${PBT_BRANCH}_armv8-2a.tar.gz"
+SRC_URI[sha256sum] = "f288b22070518bd422d0daae591fa0ef230163bf27d7fcb439babe19127c9dcf"
 
 S = "${UNPACKDIR}"
 
