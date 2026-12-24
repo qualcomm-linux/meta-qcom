@@ -117,3 +117,8 @@ RT_KERNEL_CMDLINE = "${RT_ARGS_ISOL} ${RT_ARGS_IRQ} ${RT_ARGS_NOCBS} \
 KERNEL_CMDLINE_EXTRA:append = "${@bb.utils.contains_any('PREFERRED_PROVIDER_virtual/kernel',\
                               'linux-qcom-rt linux-qcom-next-rt', \
                               ' ${RT_KERNEL_CMDLINE}', '', d)}"
+
+# Disable the deep idle states of the RT CPU at boot; the other CPUs keep theirs
+MACHINE_EXTRA_RRECOMMENDS:append = "${@bb.utils.contains_any('PREFERRED_PROVIDER_virtual/kernel', \
+                                   'linux-qcom-rt linux-qcom-next-rt', \
+                                   oe.utils.conditional('QCOM_RT_CPU', '', '', ' qcom-rt-cpuidle', d), '', d)}"
