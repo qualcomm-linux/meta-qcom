@@ -12,7 +12,7 @@ LICENSE = "BSD-3-Clause & BSD-2-Clause & GPL-2.0-only"
 
 inherit cmake systemd pkgconfig
 
-SRC_URI = "git://github.com/qualcomm/minkipc.git;branch=main;protocol=https;tag=v${PV};name=minkipc \
+SRC_URI = "git://github.com/qualcomm/minkipc.git;branch=main;protocol=https;name=minkipc \
            git://github.com/OP-TEE/optee_client.git;branch=master;protocol=https;tag=4.0.0;name=opteec;destsuffix=${BPN}-${PV}/optee-client/optee_client \
            git://github.com/OP-TEE/optee_test.git;branch=master;protocol=https;tag=4.0.0;name=opteet;destsuffix=${BPN}-${PV}/optee-test/optee_test \
            file://0001-xtest-Remove-regression-suite-from-default-test-suit.patch;patchdir=optee-test/optee_test \
@@ -24,7 +24,7 @@ LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=2b1366ebba1ebd9ae25ad19626bbca93 \
                     file://optee-client/optee_client/LICENSE;md5=69663ab153298557a59c67a60a743e5b \
                     file://optee-test/optee_test/LICENSE.md;md5=daa2bcccc666345ab8940aab1315a4fa"
 
-SRCREV_minkipc = "d60a85d90776ecb3badeff2598974e46212d231b"
+SRCREV_minkipc = "1a4a1e6043a9166699f4f63dc927b18b018ccd56"
 SRCREV_opteec = "acb0885c117e73cb6c5c9b1dd9054cb3f93507ee"
 SRCREV_opteet = "1c3d6be5eaa6174e3dbabf60928d15628e39b994"
 
