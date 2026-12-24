@@ -1,12 +1,15 @@
 # Known failures
 
 Each file lists the test failures that are known and accepted for one
-distro tested by `.github/workflows/test.yml`. A listed failure does
-not fail the pre-merge job that ran it: the test job summary reports it
-as a known failure and counts it as a pass, and the Test Results check
-reports it as skipped. A listed test that passes fails its job, and is
-reported as an unexpected pass and counted as a failure, so remove the
-entry once its issue is fixed.
+lane of `.github/workflows/test.yml`. A lane is a distro and, where the
+distro builds more than one image, the image it tests: `qcom-distro.yml`
+covers qcom-multimedia-image and `qcom-distro-proprietary.yml` covers
+qcom-multimedia-proprietary-image, as the same failure rarely holds for
+both. A listed failure does not fail the pre-merge job that ran it: the
+test job summary reports it as a known failure and counts it as a pass,
+and the Test Results check reports it as skipped. A listed test that
+passes fails its job, and is reported as an unexpected pass and counted
+as a failure, so remove the entry once its issue is fixed.
 
 The top-level keys are LAVA device types, as shown in the summary table
 (for example `hamoa-iot-evk` for iq-x7181-evk), or `*` for all devices.

@@ -6,6 +6,12 @@ inputs:
   distro_name:
     description: "Name of the distro including kernel suffix"
     required: true
+  image_type:
+    description: >
+      Image to test, when the distro builds more than one. Empty defaults to
+      qcom-multimedia-image for qcom-distro builds and core-image-base otherwise.
+    required: false
+    default: ""
   build_id:
     description: "ID of the workflow from which build URL will be downloaded"
     required: true
@@ -74,6 +80,7 @@ runs:
         env:
           INPUTS_PROJECT: ${{ inputs.project }}
           INPUTS_DISTRO_NAME: ${{ inputs.distro_name }}
+          INPUTS_IMAGE_TYPE: ${{ inputs.image_type }}
           INPUTS_MACHINES: ${{ inputs.machines }}
           INPUTS_TESTPLAN: ${{ inputs.testplan }}
           INPUTS_PREFIX: ${{ inputs.prefix }}
@@ -134,6 +141,11 @@ runs:
               echo "AUTO_LOGIN_PASSWORD=oelinux123" >> "${VARS_OUT_PATH}/gh-variables.ini"
               ;;
           esac
+          # Override after the case: the login details come with the distro,
+          # not with the image the caller picked out of the several it builds
+          if [ -n "${INPUTS_IMAGE_TYPE}" ]; then
+            IMAGE_TYPE="${INPUTS_IMAGE_TYPE}"
+          fi
 
           RESULT_JSON='{"target": []}'
           for machine in ${INPUTS_MACHINES//,/ }; do
