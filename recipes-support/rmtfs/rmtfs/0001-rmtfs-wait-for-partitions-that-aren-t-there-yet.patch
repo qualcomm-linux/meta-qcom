@@ -1,0 +1,356 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Date: Sun, 13 Dec 2026 19:46:08 +0200
+Subject: [PATCH] rmtfs: wait for partitions that aren't there yet
+
+rmtfs starts the modem, which then asks for its partitions right away. This
+can be before udev has created their links, as disks are probed
+asynchronously. rmtfs returns an error, and the modem crashes. On DB820c
+this happens up to three times during most of the boots:
+
+  rmtfs: [storage] failed to open '/dev/disk/by-partlabel/modemst1'
+  (requested '/boot/modem_fs1'): No such file or directory
+  qcom-q6v5-mss 2080000.remoteproc: fatal error without message
+
+Which partitions are needed depends on the modem, so the service can't wait
+for a fixed list of them.
+
+Hold the response back until the partition is there. Return the error 10
+seconds after the start of rmtfs, as the partition may not exist at all.
+The modem of DB820c was fine with a response that came 10 seconds late.
+
+Upstream-Status: Submitted [https://github.com/linux-msm/rmtfs/pull/43]
+
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+---
+ rmtfs.c   | 152 +++++++++++++++++++++++++++++++++++++++++++++++-------
+ rmtfs.h   |   2 +
+ storage.c |  26 ++++++++++
+ 3 files changed, 161 insertions(+), 19 deletions(-)
+
+diff --git a/rmtfs.c b/rmtfs.c
+index ec33a191f2a7..dd350aea2913 100644
+--- a/rmtfs.c
++++ b/rmtfs.c
+@@ -15,6 +15,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
++#include <time.h>
+ #include <unistd.h>
+ 
+ #include "qmi_rmtfs.h"
+@@ -25,6 +26,21 @@
+ #define RMTFS_QMI_VERSION	1
+ #define RMTFS_QMI_INSTANCE	0
+ 
++#define PARTITIONS_TIMEOUT_SEC	10
++#define PENDING_POLL_USEC	100000
++#define MAX_PENDING_OPENS	10
++
++struct pending_open {
++	bool used;
++	uint32_t node;
++	uint32_t port;
++	unsigned int txn;
++	char path[256];
++};
++
++static struct pending_open pending_opens[MAX_PENDING_OPENS];
++static time_t partitions_deadline;
++
+ static struct rmtfs_mem *rmem;
+ static sig_atomic_t sig_int_count;
+ static char slot_suffix[SLOT_SUFFIX_LEN];
+@@ -52,40 +68,70 @@ static void qmi_result_error(struct rmtfs_qmi_result *result, unsigned error)
+ 	result->error = error;
+ }
+ 
+-static void rmtfs_open(int sock, const struct qrtr_packet *pkt)
++static time_t monotonic_time(void)
++{
++	struct timespec ts;
++
++	clock_gettime(CLOCK_MONOTONIC, &ts);
++
++	return ts.tv_sec;
++}
++
++/* The modem crashes on errors, so give the partitions time to show up */
++static bool rmtfs_defer_open(const struct qrtr_packet *pkt, unsigned int txn, const char *path)
++{
++	struct pending_open *pending;
++	int i;
++
++	if (monotonic_time() >= partitions_deadline || !storage_missing(path, slot_suffix))
++		return false;
++
++	for (i = 0; i < MAX_PENDING_OPENS; i++) {
++		pending = &pending_opens[i];
++		if (pending->used)
++			continue;
++
++		pending->used = true;
++		pending->node = pkt->node;
++		pending->port = pkt->port;
++		pending->txn = txn;
++		snprintf(pending->path, sizeof(pending->path), "%s", path);
++
++		fprintf(stderr, "[RMTFS] waiting for the partition of %s\n", path);
++		return true;
++	}
++
++	return false;
++}
++
++static void rmtfs_open_respond(int sock, uint32_t node, uint32_t port, unsigned int txn,
++			       const char *path, struct rmtfs_open_resp *resp)
+ {
+-	struct rmtfs_open_resp resp = {};
+-	struct rmtfs_open_req req = {};
+ 	DEFINE_QRTR_PACKET(resp_buf, 256);
+ 	struct rmtfd *rmtfd;
+-	unsigned int txn;
+-	ssize_t len;
+ 	int caller_id = -1;
++	ssize_t len;
+ 	int ret;
+ 
+-	ret = qmi_decode_message(&req, &txn, pkt, QMI_REQUEST,
+-				 QMI_RMTFS_OPEN, rmtfs_open_req_ei);
+-	if (ret < 0) {
+-		qmi_result_error(&resp.result, QMI_RMTFS_ERR_MALFORMED_MSG);
++	if (resp->result.result == QMI_RMTFS_RESULT_FAILURE)
+ 		goto respond;
+-	}
+ 
+-	rmtfd = storage_open(pkt->node, req.path, slot_suffix);
++	rmtfd = storage_open(node, path, slot_suffix);
+ 	if (!rmtfd) {
+-		qmi_result_error(&resp.result, QMI_RMTFS_ERR_INTERNAL);
++		qmi_result_error(&resp->result, QMI_RMTFS_ERR_INTERNAL);
+ 		goto respond;
+ 	}
+ 
+ 	caller_id = storage_get_caller_id(rmtfd);
+-	resp.caller_id = caller_id;
+-	resp.caller_id_valid = true;
++	resp->caller_id = caller_id;
++	resp->caller_id_valid = true;
+ 
+ respond:
+ 	dbgprintf("[RMTFS] open %s => %d (%d:%d)\n",
+-		  req.path, caller_id, resp.result.result, resp.result.error);
++		  path, caller_id, resp->result.result, resp->result.error);
+ 
+ 	len = qmi_encode_message(&resp_buf,
+-				 QMI_RESPONSE, QMI_RMTFS_OPEN, txn, &resp,
++				 QMI_RESPONSE, QMI_RMTFS_OPEN, txn, resp,
+ 				 rmtfs_open_resp_ei);
+ 	if (len < 0) {
+ 		fprintf(stderr, "[RMTFS] failed to encode open-response: %s\n",
+@@ -93,13 +139,57 @@ respond:
+ 		return;
+ 	}
+ 
+-	ret = qrtr_sendto(sock, pkt->node, pkt->port,
+-			  resp_buf.data, resp_buf.data_len);
++	ret = qrtr_sendto(sock, node, port, resp_buf.data, resp_buf.data_len);
+ 	if (ret < 0)
+ 		fprintf(stderr, "[RMTFS] failed to send open-response: %s\n",
+ 			strerror(-ret));
+ }
+ 
++/* Returns true if some requests are still waiting */
++static bool rmtfs_handle_pending_opens(int sock)
++{
++	struct pending_open *pending;
++	bool waiting = false;
++	int i;
++
++	for (i = 0; i < MAX_PENDING_OPENS; i++) {
++		struct rmtfs_open_resp resp = {};
++
++		pending = &pending_opens[i];
++		if (!pending->used)
++			continue;
++
++		if (monotonic_time() < partitions_deadline &&
++		    storage_missing(pending->path, slot_suffix)) {
++			waiting = true;
++			continue;
++		}
++
++		pending->used = false;
++		rmtfs_open_respond(sock, pending->node, pending->port, pending->txn,
++				   pending->path, &resp);
++	}
++
++	return waiting;
++}
++
++static void rmtfs_open(int sock, const struct qrtr_packet *pkt)
++{
++	struct rmtfs_open_resp resp = {};
++	struct rmtfs_open_req req = {};
++	unsigned int txn;
++	int ret;
++
++	ret = qmi_decode_message(&req, &txn, pkt, QMI_REQUEST,
++				 QMI_RMTFS_OPEN, rmtfs_open_req_ei);
++	if (ret < 0)
++		qmi_result_error(&resp.result, QMI_RMTFS_ERR_MALFORMED_MSG);
++	else if (rmtfs_defer_open(pkt, txn, req.path))
++		return;
++
++	rmtfs_open_respond(sock, pkt->node, pkt->port, txn, req.path, &resp);
++}
++
+ static void rmtfs_close(int sock, const struct qrtr_packet *pkt)
+ {
+ 	struct rmtfs_close_resp resp = {};
+@@ -345,15 +435,29 @@ respond:
+ 
+ static int rmtfs_bye(uint32_t node)
+ {
++	int i;
++
+ 	dbgprintf("[RMTFS] bye from %d\n", node);
+ 
++	for (i = 0; i < MAX_PENDING_OPENS; i++) {
++		if (pending_opens[i].node == node)
++			pending_opens[i].used = false;
++	}
++
+ 	return 0;
+ }
+ 
+ static int rmtfs_del_client(uint32_t node, uint32_t port)
+ {
++	int i;
++
+ 	dbgprintf("[RMTFS] del_client %d:%d\n", node, port);
+ 
++	for (i = 0; i < MAX_PENDING_OPENS; i++) {
++		if (pending_opens[i].node == node && pending_opens[i].port == port)
++			pending_opens[i].used = false;
++	}
++
+ 	return 0;
+ }
+ 
+@@ -425,7 +529,9 @@ static int sig_int_count;
+ static int run_rmtfs(int rprocfd)
+ {
+ 	bool sig_int_handled = false;
++	struct timeval tv;
+ 	int rmtfs_fd;
++	bool waiting;
+ 	fd_set rfds;
+ 	char done;
+ 	int nfds;
+@@ -437,6 +543,8 @@ static int run_rmtfs(int rprocfd)
+ 		return rmtfs_fd;
+ 	}
+ 
++	memset(pending_opens, 0, sizeof(pending_opens));
++
+ 	dbgprintf("registering services\n");
+ 
+ 	ret = qrtr_publish(rmtfs_fd, RMTFS_QMI_SERVICE,
+@@ -460,13 +568,17 @@ static int run_rmtfs(int rprocfd)
+ 			break;
+ 		}
+ 
++		waiting = rmtfs_handle_pending_opens(rmtfs_fd);
++
+ 		FD_ZERO(&rfds);
+ 		FD_SET(rmtfs_fd, &rfds);
+ 		if (rprocfd >= 0)
+ 			FD_SET(rprocfd, &rfds);
+ 		nfds = MAX(rmtfs_fd, rprocfd) + 1;
+ 
+-		ret = select(nfds, &rfds, NULL, NULL, NULL);
++		tv.tv_sec = 0;
++		tv.tv_usec = PENDING_POLL_USEC;
++		ret = select(nfds, &rfds, NULL, NULL, waiting ? &tv : NULL);
+ 		if (ret < 0 && errno != EINTR)
+ 			break;
+ 		else if (ret < 0 && errno == EINTR)
+@@ -578,6 +690,8 @@ int main(int argc, char **argv)
+ 		goto close_rmtfs_mem;
+ 	}
+ 
++	partitions_deadline = monotonic_time() + PARTITIONS_TIMEOUT_SEC;
++
+ 	do {
+ 		ret = run_rmtfs(rprocfd);
+ 	} while (ret == -ENETRESET);
+diff --git a/rmtfs.h b/rmtfs.h
+index 649b240b11bb..e50bdb760390 100644
+--- a/rmtfs.h
++++ b/rmtfs.h
+@@ -1,6 +1,7 @@
+ #ifndef __RMTFS_H__
+ #define __RMTFS_H__
+ 
++#include <stdbool.h>
+ #include <stdint.h>
+ #include "qmi_rmtfs.h"
+ 
+@@ -27,6 +28,7 @@ struct rmtfd;
+ 
+ int storage_init(const char *storage_root, bool read_only, bool use_partitions);
+ #define SLOT_SUFFIX_LEN	(2 + 1) /* "_a" or "_b", null-terminated */
++bool storage_missing(const char *path, const char *slot_suffix);
+ struct rmtfd *storage_open(unsigned node, const char *path, const char *slot_suffix);
+ struct rmtfd *storage_get(unsigned node, int caller_id);
+ void storage_close(struct rmtfd *rmtfd);
+diff --git a/storage.c b/storage.c
+index ee9d52676295..9c55b7860540 100644
+--- a/storage.c
++++ b/storage.c
+@@ -2,6 +2,7 @@
+ #include <sys/types.h>
+ #include <errno.h>
+ #include <fcntl.h>
++#include <limits.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -109,6 +110,31 @@ static int fd_open(struct rmtfd *rmtfd, const char *fspath, const struct partiti
+ 	return 0;
+ }
+ 
++/* Check if path belongs to a known partition whose device doesn't exist */
++bool storage_missing(const char *path, const char *slot_suffix)
++{
++	const struct partition *part;
++	char fspath[PATH_MAX];
++
++	if (!storage_use_partitions)
++		return false;
++
++	for (part = partition_table; part->path; part++) {
++		if (strcmp(part->path, path) == 0)
++			break;
++	}
++	if (!part->path)
++		return false;
++
++	snprintf(fspath, sizeof(fspath), "%s/%s", storage_dir, part->partlabel);
++	if (access(fspath, F_OK) == 0 || errno != ENOENT)
++		return false;
++
++	snprintf(fspath, sizeof(fspath), "%s/%s%s", storage_dir, part->partlabel, slot_suffix);
++
++	return access(fspath, F_OK) < 0 && errno == ENOENT;
++}
++
+ struct rmtfd *storage_open(unsigned node, const char *path, const char *slot_suffix)
+ {
+ 	char *fspath;
+-- 
+2.47.3
+
