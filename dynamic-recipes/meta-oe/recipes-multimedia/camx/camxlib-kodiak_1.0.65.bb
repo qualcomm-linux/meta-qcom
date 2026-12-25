@@ -8,18 +8,18 @@ LICENSE = "LicenseRef-LICENSE.qcom-2"
 LIC_FILES_CHKSUM = "file://usr/share/doc/${BPN}/LICENSE.QCOM-2.txt;md5=165287851294f2fb8ac8cbc5e24b02b0 \
                     file://usr/share/doc/${BPN}/NOTICE;md5=04facc2e07e3d41171a931477be0c690"
 
-PBT_BUILD_DATE = "261206"
+PBT_BUILD_DATE = "261221"
 PBT_BRANCH = "master"
 SRC_URI = " \
-   https://softwarecenter.qualcomm.com/nexus/generic/software/chip/component/camx.qclinux.0.0/${PBT_BUILD_DATE}/prebuilt_yocto_${PBT_BRANCH}/${BPN}_${PV}_armv8-2a.tar.gz;name=camxlib \
-   https://softwarecenter.qualcomm.com/nexus/generic/software/chip/component/camx.qclinux.0.0/${PBT_BUILD_DATE}/prebuilt_yocto_${PBT_BRANCH}/camx-kodiak_${PV}_armv8-2a.tar.gz;name=camx \
-   https://softwarecenter.qualcomm.com/nexus/generic/software/chip/component/camx.qclinux.0.0/${PBT_BUILD_DATE}/prebuilt_yocto_${PBT_BRANCH}/chicdk-kodiak_${PV}_armv8-2a.tar.gz;name=chicdk \
-   https://softwarecenter.qualcomm.com/nexus/generic/software/chip/component/camx.qclinux.0.0/${PBT_BUILD_DATE}/prebuilt_yocto_${PBT_BRANCH}/camxtest-kodiak_${PV}_armv8-2a.tar.gz;name=camxtest \
+   https://softwarecenter.qualcomm.com/nexus/generic/software/chip/component/camx.qclinux.0.0/${PBT_BUILD_DATE}/prebuilt_yocto_${PBT_BRANCH}/${BPN}_${PV}_${PBT_BRANCH}_armv8-2a.tar.gz;name=camxlib \
+   https://softwarecenter.qualcomm.com/nexus/generic/software/chip/component/camx.qclinux.0.0/${PBT_BUILD_DATE}/prebuilt_yocto_${PBT_BRANCH}/camx-kodiak_${PV}_${PBT_BRANCH}_armv8-2a.tar.gz;name=camx \
+   https://softwarecenter.qualcomm.com/nexus/generic/software/chip/component/camx.qclinux.0.0/${PBT_BUILD_DATE}/prebuilt_yocto_${PBT_BRANCH}/chicdk-kodiak_${PV}_${PBT_BRANCH}_armv8-2a.tar.gz;name=chicdk \
+   https://softwarecenter.qualcomm.com/nexus/generic/software/chip/component/camx.qclinux.0.0/${PBT_BUILD_DATE}/prebuilt_yocto_${PBT_BRANCH}/camxtest-kodiak_${PV}_${PBT_BRANCH}_armv8-2a.tar.gz;name=camxtest \
    "
-SRC_URI[camxlib.sha256sum] = "dc5c47111189d893ae7fe60bdff31eb3848e94c55d24d636d05cc4e7cc858e06"
-SRC_URI[camx.sha256sum] = "87109d11a87b90724d942dbf87f68640fa14ca20ae86fa5d8686f97b2f531e3d"
-SRC_URI[chicdk.sha256sum] = "23be481ec86e97bf2d791ec98be4fb6b982c874e9876c58b0e5533823c5774b4"
-SRC_URI[camxtest.sha256sum] = "91e5a30c9cc48054d8cbdf2f98ce82d08ac1eb5dc2dc51893574d490c5478771"
+SRC_URI[camxlib.sha256sum] = "dc4c689ee4c7c226e406fd91f9178796b07a491a350b9434d1b073824f2d29d4"
+SRC_URI[camx.sha256sum] = "9159cf45932a321b82690d0204a49937df4b3d4c73aee62c9b3ca547a764e5fd"
+SRC_URI[chicdk.sha256sum] = "3056a8e53de95db9fe8b15b1d697a62ef6dcf49accf1353415ace0a03d6ff377"
+SRC_URI[camxtest.sha256sum] = "4045149e5fc153916dcd229fe5f70b460cc02b4d55165ac49d3d77d93202166c"
 
 S = "${UNPACKDIR}"
 
