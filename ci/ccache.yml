@@ -14,20 +14,20 @@ local_conf_header:
 
   ccache-recipe-contol: |
     # disable all recipes
-    CCACHE_DISABLE = "1"
+    CCACHE_DISABLE = True
     # table with enabled recipes
-    CCACHE_DISABLE:pn-clang = "0"
-    CCACHE_DISABLE:pn-clang-native = "0"
-    CCACHE_DISABLE:pn-chromium-ozone-wayland = "0"
-    CCACHE_DISABLE:pn-gcc = "0"
-    CCACHE_DISABLE:pn-gcc-cross-aarch64 = "0"
-    CCACHE_DISABLE:pn-gcc-cross-arm = "0"
-    CCACHE_DISABLE:pn-glibc = "0"
-    CCACHE_DISABLE:pn-llvm = "0"
-    CCACHE_DISABLE:pn-llvm-native = "0"
-    CCACHE_DISABLE:pn-linux-qcom = "0"
-    CCACHE_DISABLE:pn-linux-qcom-next = "0"
-    CCACHE_DISABLE:pn-linux-yocto = "0"
-    CCACHE_DISABLE:pn-opencv = "0"
-    CCACHE_DISABLE:pn-rust = "0"
-    CCACHE_DISABLE:pn-rust-native = "0"
+    CCACHE_DISABLE:pn-clang = False
+    CCACHE_DISABLE:pn-clang-native = False
+    CCACHE_DISABLE:pn-chromium-ozone-wayland = False
+    CCACHE_DISABLE:pn-gcc = False
+    CCACHE_DISABLE:pn-gcc-cross-aarch64 = False
+    CCACHE_DISABLE:pn-gcc-cross-arm = False
+    CCACHE_DISABLE:pn-glibc = False
+    CCACHE_DISABLE:pn-llvm = False
+    CCACHE_DISABLE:pn-llvm-native = False
+    CCACHE_DISABLE:pn-linux-qcom = False
+    CCACHE_DISABLE:pn-linux-qcom-next = False
+    CCACHE_DISABLE:pn-linux-yocto = False
+    CCACHE_DISABLE:pn-opencv = False
+    CCACHE_DISABLE:pn-rust = False
+    CCACHE_DISABLE:pn-rust-native = False

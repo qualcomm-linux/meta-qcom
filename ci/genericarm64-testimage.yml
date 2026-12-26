@@ -16,7 +16,7 @@ local_conf_header:
     # test requirements: parselogs
     CORE_IMAGE_EXTRA_INSTALL += "openssh-sftp-server"
     # running testimage automatically
-    TESTIMAGE_AUTO = "1"
+    TESTIMAGE_AUTO = True
     # change qemu defaults
     TEST_QEMUBOOT_TIMEOUT = "180"
     TEST_RUNQEMUPARAMS = "snapshot slirp nographic"

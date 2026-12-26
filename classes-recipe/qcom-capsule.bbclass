@@ -115,7 +115,7 @@ python () {
                 'with production keys before shipping' % pn)
 }
 
-do_configure[noexec] = "1"
+do_configure[noexec] = True
 
 # Ensure boot binaries are deployed before we try to consume them
 do_compile[depends] += "${@'${QCOM_BOOT_FIRMWARE}:do_deploy' if d.getVar('QCOM_BOOT_FIRMWARE') else ''}"

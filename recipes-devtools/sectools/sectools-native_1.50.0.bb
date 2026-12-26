@@ -20,15 +20,15 @@ S = "${UNPACKDIR}/${ZIP_TOPDIR}"
 COMPATIBLE_HOST = "^(x86_64|aarch64)-linux$"
 SECTOOLS_PLATFORM_DIR = "${@'Linux_aarch64' if d.getVar('BUILD_ARCH') == 'aarch64' else 'Linux'}"
 
-INHIBIT_DEFAULT_DEPS = "1"
+INHIBIT_DEFAULT_DEPS = True
 
 inherit native
 
-do_configure[noexec] = "1"
-do_compile[noexec] = "1"
+do_configure[noexec] = True
+do_compile[noexec] = True
 
 # The binary ships pre-stripped.
-INHIBIT_SYSROOT_STRIP = "1"
+INHIBIT_SYSROOT_STRIP = True
 
 do_install() {
     install -d "${D}${bindir}"
