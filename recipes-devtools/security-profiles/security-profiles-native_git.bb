@@ -10,10 +10,10 @@ SRCREV = "bb3e8c735d6b7fee25227395249f9ec674867464"
 inherit native
 
 # Plain XML data: nothing to build, no toolchain needed.
-INHIBIT_DEFAULT_DEPS = "1"
+INHIBIT_DEFAULT_DEPS = True
 
-do_configure[noexec] = "1"
-do_compile[noexec] = "1"
+do_configure[noexec] = True
+do_compile[noexec] = True
 
 # Install the XML profiles into a well-known native datadir location
 # so qcom-firmware-sign.bbclass can resolve them by filename via

@@ -48,7 +48,7 @@ def platform_dir(d):
 
 PLATFORM_DIR = "${@platform_dir(d)}"
 
-do_compile[noexec] = "1"
+do_compile[noexec] = True
 
 # We currently install and test it only on ARMv8 (aarch64) machines.
 # PLATFORM_DIR resolution also assumes aarch64.
@@ -135,7 +135,7 @@ addtask patch_qairt_needed_soname after do_install before do_package
 # which need not be re-striped or split into debug symbols.
 # So, disable strip, debug split and mute 'already-stripped' warnings.
 INHIBIT_PACKAGE_STRIP = "1"
-INHIBIT_PACKAGE_DEBUG_SPLIT = "1"
+INHIBIT_PACKAGE_DEBUG_SPLIT = True
 INSANE_SKIP:${PN} += "already-stripped"
 
 # The SDK ships unversioned .so files, so keep them in the main package

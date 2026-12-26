@@ -15,7 +15,7 @@ PV = "3.5.0.349-1+git"
 
 inherit allarch
 
-CLEANBROKEN = "1"
+CLEANBROKEN = True
 
 do_compile() {
 	:

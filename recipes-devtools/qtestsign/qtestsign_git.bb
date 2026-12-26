@@ -6,7 +6,7 @@ LIC_FILES_CHKSUM = "file://COPYING;md5=b234ee4d69f5fce4486a80fdaf4a4263"
 SRC_URI = "git://github.com/msm8916-mainline/qtestsign.git;branch=main;protocol=https"
 SRCREV = "0eef3b552b1ada848f22bad38ab2e40407307c5b"
 
-INHIBIT_DEFAULT_DEPS = "1"
+INHIBIT_DEFAULT_DEPS = True
 
 inherit python3native
 

@@ -29,8 +29,8 @@ inherit python3native deploy qcom-sign-common
 DEPENDS += "sectools-native security-profiles-native"
 QCOM_FIRMWARE_SIGN_SECPROFILE[vardepvalue] = "${QCOM_FIRMWARE_SIGN_SECPROFILE}"
 
-do_configure[noexec] = "1"
-do_install[noexec] = "1"
+do_configure[noexec] = True
+do_install[noexec] = True
 
 do_compile[depends] += "qdte-lite-native:do_populate_sysroot \
                         cbsp-boot-utilities-native:do_populate_sysroot"

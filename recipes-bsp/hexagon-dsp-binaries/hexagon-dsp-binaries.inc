@@ -20,9 +20,9 @@ SRC_URI = " \
 
 inherit allarch
 
-INHIBIT_PACKAGE_DEBUG_SPLIT = "1"
+INHIBIT_PACKAGE_DEBUG_SPLIT = True
 INHIBIT_PACKAGE_STRIP = "1"
-INHIBIT_DEFAULT_DEPS = "1"
+INHIBIT_DEFAULT_DEPS = True
 
 do_install () {
 	oe_runmake install 'DESTDIR=${D}'

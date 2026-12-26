@@ -86,9 +86,9 @@ do_qcom_firmware_sign[prefuncs] += "firmware_qcom_decompress"
 do_qcom_firmware_sign[postfuncs] += "firmware_qcom_compress"
 do_qcom_firmware_sign[vardeps] += "FIRMWARE_COMPRESSION"
 
-INHIBIT_PACKAGE_DEBUG_SPLIT = "1"
+INHIBIT_PACKAGE_DEBUG_SPLIT = True
 INHIBIT_PACKAGE_STRIP = "1"
-INHIBIT_DEFAULT_DEPS = "1"
+INHIBIT_DEFAULT_DEPS = True
 
 # These pkgs are empty and when present will be pulled into SDK
 # by default and cause license conflits, so don't generate them.
