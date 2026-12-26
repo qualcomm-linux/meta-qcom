@@ -207,6 +207,12 @@ FIT_DTB_COMPATIBLE[qcom_talos-evk-lvds-auo_g133han01-el2gh-staging] = \
     "talos-evk talos-evk-lvds-auo_g133han01 talos-staging"
 FIT_DTB_COMPATIBLE[qcom_talos-evk-lvds-auo_g133han01-staging] = \
     "talos-evk talos-evk-lvds-auo_g133han01 talos-el2 talos-staging"
+FIT_DTB_COMPATIBLE[qcom_qcs615-iot-subtype6-el2gh] = \
+    "talos-evk talos-evk-lvds-auo_g133han01"
+FIT_DTB_COMPATIBLE[qcom_qcs615-iot-subtype6-el2gh-staging] = \
+    "talos-evk talos-evk-lvds-auo_g133han01 talos-staging"
+FIT_DTB_COMPATIBLE[qcom_qcs615-iot-subtype6-staging] = \
+    "talos-evk talos-evk-lvds-auo_g133han01 talos-el2 talos-staging"
 FIT_DTB_COMPATIBLE[qcom_qcs615-iot-subtype8] = \
     "talos-lyra-evk talos-el2"
 FIT_DTB_COMPATIBLE[qcom_qcs615-iot-subtype8-el2gh] = \
