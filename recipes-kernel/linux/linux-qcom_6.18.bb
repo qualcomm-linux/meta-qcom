@@ -20,8 +20,8 @@ KERNEL_PAHOLE ?= '${@bb.utils.have_layer("meta-oe", d, "1", "0")}'
 do_configure[depends] += '${@oe.utils.vartrue("KERNEL_PAHOLE", "pahole-native:do_populate_sysroot", "", d)}'
 EXTRA_OEMAKE += '${@oe.utils.vartrue("KERNEL_PAHOLE", "", "PAHOLE=false", d)}'
 
-# tag:qcom-6.18.y-20261213
-SRCREV ?= "641994f743e1905b6bbbe511967b0c0ab6e44c3f"
+# tag:qcom-6.18.y-20261224
+SRCREV ?= "76cf458bb463fa19c2666427690d3a2f46a43e1b"
 
 SRCBRANCH ?= "nobranch=1"
 SRCBRANCH:class-devupstream ?= "branch=qcom-6.18.y"
