@@ -1,0 +1,482 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Date: Sat, 12 Dec 2026 01:36:07 +0200
+Subject: [PATCH] sensor: add pressure sensor
+
+Barometric pressure sensors, such as the ICP-101xx on the Qualcomm
+Robotics RB3 navigation mezzanine, are exposed by the Sensor Core with
+the "pressure" data type, but libssc has no way to use them.
+
+Add SSCSensorPressure, reporting the pressure in hPa through the
+"measurement" signal, following the light sensor.
+
+Upstream-Status: Backport [https://codeberg.org/DylanVanAssche/libssc/commit/fd600f314cc6cfc5dded0445f74609489a333307]
+Signed-off-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+---
+ data/meson.build                              |   1 +
+ .../ssc-sensor-pressure.proto                 |  23 +-
+ libssc.map                                    |  14 +
+ src/libssc-sensor-pressure.c                  | 289 ++++++++++++++++++
+ src/libssc-sensor-pressure.h                  |  45 +++
+ src/libssc.h                                  |   1 +
+ src/meson.build                               |   2 +
+ 7 files changed, 363 insertions(+), 12 deletions(-)
+ copy src/libssc.h => data/ssc-sensor-pressure.proto (66%)
+ create mode 100644 src/libssc-sensor-pressure.c
+ create mode 100644 src/libssc-sensor-pressure.h
+
+diff --git a/data/meson.build b/data/meson.build
+index 76dc22b49e2c..5dfa15231817 100644
+--- a/data/meson.build
++++ b/data/meson.build
+@@ -27,6 +27,7 @@ msgs = [
+   'sensor-magnetometer',
+   'sensor-rotationvector',
+   'sensor-gyroscope',
++  'sensor-pressure',
+ ]
+ sources_gen = []
+ headers_gen = []
+diff --git a/src/libssc.h b/data/ssc-sensor-pressure.proto
+similarity index 66%
+copy from src/libssc.h
+copy to data/ssc-sensor-pressure.proto
+index 4b4224102c8a..a6fece9ba4b6 100644
+--- a/src/libssc.h
++++ b/data/ssc-sensor-pressure.proto
+@@ -1,6 +1,6 @@
+ /*
+  * libssc: Library to expose Qualcomm Sensor Core sensors
+- * Copyright (C) 2022-2026 Dylan Van Assche
++ * Copyright (c) 2026 Qualcomm Technologies, Inc. and/or its subsidiaries.
+  *
+  * This program is free software: you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published
+@@ -15,15 +15,14 @@
+  * You should have received a copy of the GNU General Public License
+  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  */
++syntax = "proto2";
+ 
+-#ifndef _LIBSSC_H_
+-#define _LIBSSC_H_
+-
+-#include <libssc-sensor.h>
+-#include <libssc-sensor-accelerometer.h>
+-#include <libssc-sensor-compass.h>
+-#include <libssc-sensor-light.h>
+-#include <libssc-sensor-proximity.h>
+-#include <libssc-sensor-gyroscope.h>
+-
+-#endif /* _LIBSSC_H_ */
++/*
++ * Pressure Sensor specific response data.
++ * @pressure: pressure in hPa.
++ * @accuracy: how reliable the value is [0, 3]. Higher is more accurate, 0 is unreliable.
++ */
++message SscPressureResponse {
++	repeated float pressure = 1;
++	required int32 accuracy = 2;
++}
+diff --git a/libssc.map b/libssc.map
+index d5a2ee274b5c..1f877b0a28c6 100644
+--- a/libssc.map
++++ b/libssc.map
+@@ -74,3 +74,17 @@ LIBSSC_0.4.0 {
+ 	local:
+ 		*;
+ };
++
++LIBSSC_0.5.0 {
++	global:
++		ssc_sensor_pressure_new;
++		ssc_sensor_pressure_new_finish;
++		ssc_sensor_pressure_new_sync;
++		ssc_sensor_pressure_open;
++		ssc_sensor_pressure_open_finish;
++		ssc_sensor_pressure_open_sync;
++		ssc_sensor_pressure_close;
++		ssc_sensor_pressure_close_finish;
++		ssc_sensor_pressure_close_sync;
++		ssc_sensor_pressure_get_type;
++} LIBSSC_0.4.0;
+diff --git a/src/libssc-sensor-pressure.c b/src/libssc-sensor-pressure.c
+new file mode 100644
+index 000000000000..2d366d172f5e
+--- /dev/null
++++ b/src/libssc-sensor-pressure.c
+@@ -0,0 +1,289 @@
++/*
++ * libssc: Library to expose Qualcomm Sensor Core sensors
++ * Copyright (C) 2022-2026 Dylan Van Assche
++ * Copyright (c) 2026 Qualcomm Technologies, Inc. and/or its subsidiaries.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published
++ * by the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program. If not, see <https://www.gnu.org/licenses/>.
++ */
++
++#include "libssc-client-private.h"
++#include "libssc-common-private.h"
++#include "ssc-common.pb-c.h"
++#include "ssc-sensor-pressure.pb-c.h"
++#include "libssc-sensor-pressure.h"
++
++enum {
++	SIGNAL_MEASUREMENT,
++	N_SIGNALS
++};
++static guint signals[N_SIGNALS];
++
++typedef struct _SSCSensorPressurePrivate {
++	guint report_id;
++} SSCSensorPressurePrivate;
++
++G_DEFINE_TYPE_WITH_CODE (SSCSensorPressure, ssc_sensor_pressure, SSC_TYPE_SENSOR,
++			 G_ADD_PRIVATE (SSCSensorPressure))
++
++typedef struct {
++	SSCSensorPressure *sensor;
++	gfloat pressure;
++} SignalContext;
++
++static void
++signal_context_free (SignalContext *ctx)
++{
++	g_slice_free (SignalContext, ctx);
++}
++
++/*****************************************************************************/
++
++static gboolean
++emit_signal (gpointer user_data) {
++	SignalContext *ctx = user_data;
++
++	g_signal_emit (ctx->sensor, signals[SIGNAL_MEASUREMENT], 0, ctx->pressure);
++
++	return G_SOURCE_REMOVE;
++}
++
++static void
++report_received (SSCClient *self, guint32 msg_id, guint64 uid_high, guint64 uid_low, GArray *buf, gpointer user_data)
++{
++	SscPressureResponse *msg = NULL;
++	SSCSensorPressure *sensor = SSC_SENSOR_PRESSURE (user_data);
++	SignalContext *ctx = NULL;
++	guint64 sensor_uid_low;
++	guint64 sensor_uid_high;
++	gfloat pressure;
++
++	g_object_get (sensor,
++		      SSC_SENSOR_UID_HIGH, &sensor_uid_high,
++		      SSC_SENSOR_UID_LOW, &sensor_uid_low,
++		      NULL);
++
++	if (sensor_uid_high == uid_high && sensor_uid_low == uid_low && msg_id == SSC_MSG_REPORT_MEASUREMENT) {
++		msg = ssc_pressure_response__unpack (NULL, buf->len, (const uint8_t *) buf->data);
++
++		if (msg == NULL) {
++			g_warning ("Failed to unpack pressure measurement message");
++			return;
++		}
++
++		/* Pressure in hPa */
++		if (msg->n_pressure >= 1) {
++			pressure = msg->pressure[0];
++
++			/* Emit signal in main context instead of thread's context if pressure is positive */
++			if (pressure >= 0.0) {
++				ctx = g_slice_new0 (SignalContext);
++				ctx->sensor = sensor;
++				ctx->pressure = pressure;
++				g_idle_add_full (G_PRIORITY_DEFAULT_IDLE, emit_signal, ctx, (GDestroyNotify)signal_context_free);
++			}
++		}
++
++		ssc_pressure_response__free_unpacked (msg, NULL);
++	}
++}
++
++/*****************************************************************************/
++
++static void
++pressure_close_ready (SSCSensor *sensor, GAsyncResult *result, gpointer user_data)
++{
++	g_autoptr (GTask) task = G_TASK (user_data);
++	g_autoptr (GError) error = NULL;
++
++	if (!SSC_SENSOR_CLASS (ssc_sensor_pressure_parent_class)->close_finish (sensor, result, &error)) {
++		g_task_return_error (task, g_steal_pointer (&error));
++		return;
++	}
++
++	g_task_return_boolean (task, TRUE);
++}
++
++gboolean
++ssc_sensor_pressure_close_finish (SSCSensorPressure *self, GAsyncResult *result, GError **error)
++{
++	return g_task_propagate_boolean (G_TASK (result), error);
++}
++
++void
++ssc_sensor_pressure_close (SSCSensorPressure *self, GCancellable *cancellable, GAsyncReadyCallback callback, gpointer user_data)
++{
++	GTask *task = NULL;
++	SSCClient *client = NULL;
++	SSCSensorPressurePrivate *priv = NULL;
++
++	g_assert (SSC_SENSOR_CLASS (ssc_sensor_pressure_parent_class)->close &&
++		  SSC_SENSOR_CLASS (ssc_sensor_pressure_parent_class)->close_finish);
++
++	task = g_task_new (self, cancellable, callback, user_data);
++	priv = ssc_sensor_pressure_get_instance_private (self);
++
++	/* Stop listening for reports */
++	g_object_get (SSC_SENSOR (self),
++		      SSC_SENSOR_CLIENT, &client,
++		      NULL);
++
++	if (priv->report_id)
++		g_signal_handler_disconnect (client, priv->report_id);
++
++	/* Close sensor */
++	SSC_SENSOR_CLASS (ssc_sensor_pressure_parent_class)->close (SSC_SENSOR (self), cancellable, (GAsyncReadyCallback)pressure_close_ready, task);
++}
++
++gboolean
++ssc_sensor_pressure_close_sync (SSCSensorPressure *self, GCancellable *cancellable, GError **error)
++{
++	gboolean success = FALSE;
++	SyncContext ctx;
++
++	ssc_common_init_sync_context (&ctx);
++	ssc_sensor_pressure_close (self, cancellable, ssc_common_callback_sync_context, &ctx);
++	ssc_common_wait_sync_context (&ctx);
++	success = ssc_sensor_pressure_close_finish (self, ctx.result, error);
++	ssc_common_clear_sync_context (&ctx);
++
++	return success;
++}
++
++/*****************************************************************************/
++
++static void
++pressure_open_ready (SSCSensor *sensor, GAsyncResult *result, gpointer user_data)
++{
++	g_autoptr (GTask) task = G_TASK (user_data);
++	g_autoptr (GError) error = NULL;
++
++	if (!SSC_SENSOR_CLASS (ssc_sensor_pressure_parent_class)->open_finish (sensor, result, &error)) {
++		g_task_return_error (task, g_steal_pointer (&error));
++		return;
++	}
++
++	g_task_return_boolean (task, TRUE);
++}
++
++gboolean
++ssc_sensor_pressure_open_finish (SSCSensorPressure *self, GAsyncResult *result, GError **error)
++{
++	return g_task_propagate_boolean (G_TASK (result), error);
++}
++
++void
++ssc_sensor_pressure_open (SSCSensorPressure *self, GCancellable *cancellable, GAsyncReadyCallback callback, gpointer user_data)
++{
++	SSCSensorPressurePrivate *priv = NULL;
++	SSCClient *client = NULL;
++	GTask *task = NULL;
++
++	g_assert (SSC_SENSOR_CLASS (ssc_sensor_pressure_parent_class)->open &&
++		  SSC_SENSOR_CLASS (ssc_sensor_pressure_parent_class)->open_finish);
++
++	priv = ssc_sensor_pressure_get_instance_private (SSC_SENSOR_PRESSURE (self));
++
++	task = g_task_new (self, cancellable, callback, user_data);
++
++	/* Start listening for reports */
++	g_object_get (SSC_SENSOR (self),
++		      SSC_SENSOR_CLIENT, &client,
++		      NULL);
++	priv->report_id = g_signal_connect (client,
++					    "report",
++					    G_CALLBACK (report_received),
++					    self);
++
++	/* Open sensor */
++	SSC_SENSOR_CLASS (ssc_sensor_pressure_parent_class)->open (SSC_SENSOR (self), cancellable, (GAsyncReadyCallback)pressure_open_ready, task);
++}
++
++gboolean
++ssc_sensor_pressure_open_sync (SSCSensorPressure *self, GCancellable *cancellable, GError **error)
++{
++	gboolean success = FALSE;
++	SyncContext ctx;
++
++	ssc_common_init_sync_context (&ctx);
++	ssc_sensor_pressure_open (self, cancellable, ssc_common_callback_sync_context, &ctx);
++	ssc_common_wait_sync_context (&ctx);
++	success = ssc_sensor_pressure_open_finish (self, ctx.result, error);
++	ssc_common_clear_sync_context (&ctx);
++
++	return success;
++}
++
++/*****************************************************************************/
++
++static void
++ssc_sensor_pressure_class_init (SSCSensorPressureClass *klass)
++{
++	signals[SIGNAL_MEASUREMENT] = g_signal_new ("measurement",
++		G_TYPE_FROM_CLASS (klass),
++		G_SIGNAL_RUN_FIRST,
++		0, NULL, NULL, NULL,
++		G_TYPE_NONE,
++		1, G_TYPE_FLOAT);
++}
++
++static void
++ssc_sensor_pressure_init (SSCSensorPressure *self)
++{
++}
++
++SSCSensorPressure *
++ssc_sensor_pressure_new_finish (GAsyncResult *result, GError **error)
++{
++	GObject *sensor;
++	GObject *source;
++
++	source = g_async_result_get_source_object (result);
++	sensor = g_async_initable_new_finish (G_ASYNC_INITABLE (source), result, error);
++
++	if (!sensor) {
++		g_object_unref (source);
++		return NULL;
++	}
++
++	g_object_unref (source);
++	return SSC_SENSOR_PRESSURE (sensor);
++}
++
++void
++ssc_sensor_pressure_new (GCancellable *cancellable, GAsyncReadyCallback callback, gpointer user_data)
++{
++	g_async_initable_new_async (
++			SSC_TYPE_SENSOR_PRESSURE,
++			G_PRIORITY_DEFAULT,
++			cancellable,
++			callback,
++			user_data,
++			SSC_SENSOR_DATA_TYPE, "pressure",
++			NULL);
++}
++
++SSCSensorPressure *
++ssc_sensor_pressure_new_sync (GCancellable *cancellable, GError **error)
++{
++	SSCSensorPressure *self = NULL;
++	SyncContext ctx;
++
++	ssc_common_init_sync_context (&ctx);
++	ssc_sensor_pressure_new (cancellable, ssc_common_callback_sync_context, &ctx);
++	ssc_common_wait_sync_context (&ctx);
++	self = ssc_sensor_pressure_new_finish (ctx.result, error);
++	ssc_common_clear_sync_context (&ctx);
++
++	return self;
++}
+diff --git a/src/libssc-sensor-pressure.h b/src/libssc-sensor-pressure.h
+new file mode 100644
+index 000000000000..cd92f8482dc5
+--- /dev/null
++++ b/src/libssc-sensor-pressure.h
+@@ -0,0 +1,45 @@
++/*
++ * libssc: Library to expose Qualcomm Sensor Core sensors
++ * Copyright (C) 2022-2026 Dylan Van Assche
++ * Copyright (c) 2026 Qualcomm Technologies, Inc. and/or its subsidiaries.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published
++ * by the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ */
++
++#ifndef _LIBSSC_SENSOR_PRESSURE_H_
++#define _LIBSSC_SENSOR_PRESSURE_H_
++
++#include <glib.h>
++#include <gio/gio.h>
++#include "libssc-sensor.h"
++
++#define SSC_TYPE_SENSOR_PRESSURE (ssc_sensor_pressure_get_type())
++
++typedef struct _SSCSensorPressure {
++	SSCSensor parent;
++} SSCSensorPressure;
++
++G_DECLARE_FINAL_TYPE (SSCSensorPressure, ssc_sensor_pressure, SSC, SENSOR_PRESSURE, SSCSensor);
++
++void		 ssc_sensor_pressure_new (GCancellable *cancellable, GAsyncReadyCallback callback, gpointer user_data);
++SSCSensorPressure	*ssc_sensor_pressure_new_finish (GAsyncResult *result, GError **error);
++SSCSensorPressure	*ssc_sensor_pressure_new_sync (GCancellable *cancellable, GError **error);
++void		 ssc_sensor_pressure_open (SSCSensorPressure *self, GCancellable *cancellable, GAsyncReadyCallback callback, gpointer user_data);
++gboolean	 ssc_sensor_pressure_open_finish (SSCSensorPressure *self, GAsyncResult *result, GError **error);
++gboolean	 ssc_sensor_pressure_open_sync (SSCSensorPressure *self, GCancellable *cancellable, GError **error);
++void		 ssc_sensor_pressure_close (SSCSensorPressure *self, GCancellable *cancellable, GAsyncReadyCallback callback, gpointer user_data);
++gboolean	 ssc_sensor_pressure_close_finish (SSCSensorPressure *self, GAsyncResult *result, GError **error);
++gboolean         ssc_sensor_pressure_close_sync (SSCSensorPressure *self, GCancellable *cancellable, GError **error);
++
++#endif /* _LIBSSC_SENSOR_PRESSURE_H_ */
+diff --git a/src/libssc.h b/src/libssc.h
+index 4b4224102c8a..a070cfc89bb4 100644
+--- a/src/libssc.h
++++ b/src/libssc.h
+@@ -25,5 +25,6 @@
+ #include <libssc-sensor-light.h>
+ #include <libssc-sensor-proximity.h>
+ #include <libssc-sensor-gyroscope.h>
++#include <libssc-sensor-pressure.h>
+ 
+ #endif /* _LIBSSC_H_ */
+diff --git a/src/meson.build b/src/meson.build
+index 5ea1dffc3950..b231be95a0b2 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -35,6 +35,7 @@ headers += files(
+   'libssc-sensor-magnetometer.h',
+   'libssc-sensor-compass.h',
+   'libssc-sensor-gyroscope.h',
++  'libssc-sensor-pressure.h',
+ )
+ 
+ install_headers(
+@@ -52,6 +53,7 @@ sources += files(
+   'libssc-sensor-magnetometer.c',
+   'libssc-sensor-compass.c',
+   'libssc-sensor-gyroscope.c',
++  'libssc-sensor-pressure.c',
+ )
+ 
+ cli_sources = files(
+-- 
+2.47.3
+
