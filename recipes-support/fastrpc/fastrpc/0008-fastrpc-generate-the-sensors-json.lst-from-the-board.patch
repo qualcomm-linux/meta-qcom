@@ -1,0 +1,142 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Date: Wed, 9 Dec 2026 22:35:45 +0200
+Subject: [PATCH] fastrpc: generate the sensors json.lst from the board configs
+
+The sensors firmware loads only the config files named in
+config/json.lst. The list sensinghub installs covers many SoCs, so on
+RB3 Gen2 174 of its 220 entries name files the board doesn't have, and
+each one costs a failed open on the DSP and two errors in the journal.
+Keeping a per-board list in sync with the configs by hand is easy to get
+wrong as well.
+
+Serve a list of the .json files in the board's config directory instead,
+written to the board's state directory like the registry. A json.lst
+shipped in the board directory is ignored: the configs present are what
+the board supports, and a stale or multi-SoC list only adds misses. CHRE
+stays out, as in the lists sensinghub generates.
+
+Not every firmware asks for config/json.lst: the RB2 and RB5 ones look
+for a bare json.lst along DSP_LIBRARY_PATH and scan the config directory
+when that fails. Serve the generated list for those lookups too.
+
+Assisted-by: Claude:claude-opus-5-5
+Upstream-Status: Submitted [https://github.com/qualcomm/fastrpc/pull/437]
+Signed-off-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+---
+ src/sns_paths.c | 74 +++++++++++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 72 insertions(+), 2 deletions(-)
+
+diff --git a/src/sns_paths.c b/src/sns_paths.c
+index f0d42e4e272d..b36d15e93c71 100644
+--- a/src/sns_paths.c
++++ b/src/sns_paths.c
+@@ -1,9 +1,11 @@
+ // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ // SPDX-License-Identifier: BSD-3-Clause
+ 
++#include <dirent.h>
+ #include <limits.h>
+ #include <stdbool.h>
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <string.h>
+ #include <sys/stat.h>
+ #include <unistd.h>
+@@ -96,6 +98,61 @@ static void mkdir_parents(char *path) {
+   }
+ }
+ 
++static int state_dir(const char *board, char *buf, size_t len) {
++  int n = snprintf(buf, len, "%s/sensors/%s", FASTRPC_STATE_DIR, board_id(board));
++
++  return n < 0 || (size_t)n >= len ? -1 : n;
++}
++
++static int json_filter(const struct dirent *d) {
++  size_t n = strlen(d->d_name);
++
++  /* sensinghub leaves CHRE out of the generated lists too */
++  return n > 5 && !strcmp(d->d_name + n - 5, ".json") &&
++         strcmp(d->d_name, "chre_dynamic_sensors.json");
++}
++
++static const char *json_list(const char *board, char *buf, size_t len) {
++  static bool generated;
++  char cfg[PATH_MAX], tmp[PATH_MAX];
++  struct dirent **ents;
++  const char *ret = NULL;
++  FILE *f;
++  int i, n;
++
++  if (state_dir(board, buf, len) < 0 ||
++      strlen(buf) + sizeof("/config/json.lst") > len)
++    return NULL;
++  strcat(buf, "/config/json.lst");
++  if (generated && !access(buf, F_OK))
++    return buf;
++
++  snprintf(cfg, sizeof(cfg), "%s/sensors/config", board);
++  n = scandir(cfg, &ents, json_filter, alphasort);
++  if (n < 0)
++    return NULL;
++
++  if ((size_t)snprintf(tmp, sizeof(tmp), "%s.tmp", buf) < sizeof(tmp)) {
++    mkdir_parents(tmp);
++    f = fopen(tmp, "w");
++    if (f) {
++      for (i = 0; i < n; i++)
++        fprintf(f, "%s\n", ents[i]->d_name);
++      if (!fclose(f) && !rename(tmp, buf)) {
++        generated = true;
++        ret = buf;
++      } else {
++        unlink(tmp);
++      }
++    }
++  }
++
++  for (i = 0; i < n; i++)
++    free(ents[i]);
++  free(ents);
++  return ret;
++}
++
+ const char *sns_map_path(const char *name, char *buf, size_t len, bool write) {
+   const char *board = fastrpc_get_board_dir();
+   char norm[PATH_MAX];
+@@ -106,10 +163,23 @@ const char *sns_map_path(const char *name, char *buf, size_t len, bool write) {
+   if (!name || !board || normalize_path(name, norm, sizeof(norm)))
+     return name;
+ 
++  /* Some firmware looks the list up by bare name along DSP_LIBRARY_PATH */
++  rest = path_under(norm, board);
++  if (!write && rest && (rest = strrchr(rest, '/')) && !strcmp(rest, "/json.lst")) {
++    const char *list = json_list(board, buf, len);
++
++    return list ? list : name;
++  }
++
+   for (i = 0; i < sizeof(sensors_cfg_dirs) / sizeof(sensors_cfg_dirs[0]); i++) {
+     rest = path_under(norm, sensors_cfg_dirs[i]);
+     if (!rest)
+       continue;
++    if (!write && !strcmp(rest, "/config/json.lst")) {
++      const char *list = json_list(board, buf, len);
++
++      return list ? list : name;
++    }
+     n = snprintf(buf, len, "%s/sensors%s", board, rest);
+     goto mapped;
+   }
+@@ -120,8 +190,8 @@ const char *sns_map_path(const char *name, char *buf, size_t len, bool write) {
+     rest = path_under(norm, sensors_reg_dirs[i]);
+     if (!rest)
+       continue;
+-    n = snprintf(buf, len, "%s/sensors/%s", FASTRPC_STATE_DIR, board_id(board));
+-    if (n < 0 || (size_t)n >= len)
++    n = state_dir(board, buf, len);
++    if (n < 0)
+       return name;
+     root = n;
+     n = snprintf(buf + root, len - root, "%s", rest);
