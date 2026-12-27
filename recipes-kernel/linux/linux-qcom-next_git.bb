@@ -10,7 +10,7 @@ COMPATIBLE_MACHINE = "(qcom)"
 
 LINUX_QCOM_FIT_DTB_COMPATIBLE = "conf/machine/include/fit-dtb-compatible-linux-qcom.inc"
 
-LINUX_VERSION ?= "7.3+7.4-rc4"
+LINUX_VERSION ?= "7.4"
 
 PV = "${LINUX_VERSION}+git"
 
@@ -20,8 +20,8 @@ KERNEL_PAHOLE ?= '${@bb.utils.have_layer("meta-oe", d, "1", "0")}'
 do_configure[depends] += '${@oe.utils.vartrue("KERNEL_PAHOLE", "pahole-native:do_populate_sysroot", "", d)}'
 EXTRA_OEMAKE += '${@oe.utils.vartrue("KERNEL_PAHOLE", "", "PAHOLE=false", d)}'
 
-# tag: qcom-next-7.4-rc4-20261213
-SRCREV ?= "40a0ee4d89232f6a2ff31bd2f057d0856d9836ab"
+# tag: qcom-next-7.4-20261224.1
+SRCREV ?= "8f886faff6c7fe4ef52885355ff7c32b779cd61d"
 
 SRCBRANCH ?= "nobranch=1"
 SRCBRANCH:class-devupstream ?= "branch=qcom-next"
