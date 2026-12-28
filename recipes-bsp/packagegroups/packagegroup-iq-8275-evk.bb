@@ -24,4 +24,7 @@ RDEPENDS:${PN}-hexagon-dsp-binaries = " \
     hexagon-dsp-binaries-qcom-iq8275-evk-adsp \
     hexagon-dsp-binaries-qcom-iq8275-evk-cdsp \
     hexagon-dsp-binaries-qcom-iq8275-evk-gdsp \
+    hexagon-dsp-binaries-qcom-monaco-draco-evk-adsp \
+    hexagon-dsp-binaries-qcom-monaco-draco-evk-cdsp \
+    hexagon-dsp-binaries-qcom-monaco-draco-evk-gdsp \
 "
