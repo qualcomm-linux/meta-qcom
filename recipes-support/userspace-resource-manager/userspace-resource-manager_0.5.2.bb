@@ -7,7 +7,9 @@ Linux kernel interfaces such as cgroups and sysfs."
 LICENSE = "BSD-3-Clause"
 LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=9701d0ef17353f1d05d7b74c8712ebbd"
 
-SRC_URI = "git://github.com/qualcomm/userspace-resource-manager.git;protocol=https;branch=main;tag=v${PV}"
+SRC_URI = "git://github.com/qualcomm/userspace-resource-manager.git;protocol=https;branch=main;tag=v${PV} \
+           file://0001-classifier-fix-hang-on-termination.patch \
+"
 SRCREV = "8417fe11cc623d18106d00ff25865904447e9bc5"
 
 inherit cmake pkgconfig systemd
