@@ -6,6 +6,7 @@ SRC_URI:append:qcom = " \
     file://0003-tu-enable-FDM-offset-handling-for-GMEM-attachment-fetches.patch \
     file://0001-freedreno-Add-chip-id-support-for-Adreno-X2-45.patch \
     file://0004-egl-wayland-use-the-device-given-with-EGL_DEVICE_EXT.patch \
+    file://0005-freedreno-report-YUV-dmabuf-formats-as-external-only.patch \
 "
 
 # Enable freedreno driver
