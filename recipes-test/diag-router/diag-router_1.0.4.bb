@@ -5,8 +5,8 @@ LIC_FILES_CHKSUM = "file://usr/share/doc/diag-router/LICENSE.QCOM-2.txt;md5=1652
 
 SRC_URI = "https://softwarecenter.qualcomm.com/nexus/generic/software/chip/component/core-technologies.qclinux.0.0/${PBT_BUILD_DATE}/prebuilt_yocto/diag-router_15.0+really${PV}_armv8a.tar.gz"
 
-PBT_BUILD_DATE = "260616"
-SRC_URI[sha256sum] = "88277ae47fb6febd04e2531b1e46027a3416ce540ba78c9e92d0abdbadbc9c94"
+PBT_BUILD_DATE = "261228"
+SRC_URI[sha256sum] = "857ccc43d89b4aa0a72e26c25be61931054e3c0b8186524b315641eb60eb979f"
 
 S = "${UNPACKDIR}"
 
