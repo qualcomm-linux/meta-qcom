@@ -6,7 +6,7 @@ DEPENDS = "u-boot-mkimage-native"
 
 SRC_URI = "file://boot.cmd.in"
 
-INHIBIT_DEFAULT_DEPS = "1"
+INHIBIT_DEFAULT_DEPS = True
 
 inherit deploy nopackages
 
@@ -28,7 +28,7 @@ do_compile() {
         -e "s|@FIT_CONF@|${QCOM_FIT_BOOT_CONF}|g" boot.cmd.in > boot.cmd
     mkimage -A ${UBOOT_ARCH} -T script -C none -n "Boot script" -d boot.cmd boot.scr
 }
-do_install[noexec] = "1"
+do_install[noexec] = True
 
 do_deploy() {
     install -d ${DEPLOYDIR}

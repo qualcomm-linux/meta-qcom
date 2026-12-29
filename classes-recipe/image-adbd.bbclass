@@ -19,7 +19,7 @@ enable_adbd_at_boot () {
 ROOTFS_POSTPROCESS_COMMAND += "${@bb.utils.contains('IMAGE_FEATURES', [ 'enable-adbd' ], 'enable_adbd_at_boot', '',d)}"
 
 addtask oelayer_check before do_build
-do_oelayer_check[nostamp] = "1"
+do_oelayer_check[nostamp] = True
 python do_oelayer_check() {
     if not bb.utils.have_layer('meta-oe', d):
         bb.warn("'image-adbd' is inherited but the meta-openembedded layer"

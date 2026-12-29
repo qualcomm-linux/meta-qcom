@@ -73,8 +73,8 @@ do_qcom_firmware_sign[vardeps] += "\
 # rotated in place under the same path re-sign instead of reusing the
 # previously signed images from sstate.
 addtask qcom_firmware_sign after do_install before do_deploy do_package do_populate_sysroot
-do_qcom_firmware_sign[noexec] = "1"
-do_qcom_firmware_sign[fakeroot] = "1"
+do_qcom_firmware_sign[noexec] = True
+do_qcom_firmware_sign[fakeroot] = True
 do_qcom_firmware_sign[depends] += "virtual/fakeroot-native:do_populate_sysroot"
 do_qcom_firmware_sign[file-checksums] += "${@qcom_firmware_sign_key_checksums(d)}"
 

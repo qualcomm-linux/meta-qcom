@@ -10,7 +10,7 @@ EXTRA_OEMAKE = "QCOM_PTOOL=qcom-ptool RUN="
 
 inherit deploy allarch
 
-do_install[noexec] = "1"
+do_install[noexec] = True
 
 do_deploy() {
     cd ${S}/platforms/out

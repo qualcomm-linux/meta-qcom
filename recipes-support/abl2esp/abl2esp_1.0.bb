@@ -21,9 +21,9 @@ SRCREV = "ab361526adb31d6c11034858d02b8d46dd6afa12"
 
 inherit deploy
 
-do_configure[noexec] = "1"
-do_compile[noexec] = "1"
-do_install[noexec] = "1"
+do_configure[noexec] = True
+do_compile[noexec] = True
+do_install[noexec] = True
 
 do_deploy() {
         install -m 0644 ${UNPACKDIR}/abl2esp-v5.elf -D ${DEPLOYDIR}/

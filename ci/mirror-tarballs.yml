@@ -5,4 +5,4 @@ header:
 
 local_conf_header:
   generate_mirror_tarballs: |
-    BB_GENERATE_MIRROR_TARBALLS = "1"
+    BB_GENERATE_MIRROR_TARBALLS = True

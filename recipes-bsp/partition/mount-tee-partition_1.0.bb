@@ -14,11 +14,11 @@ SRC_URI = " \
 inherit features_check systemd
 REQUIRED_DISTRO_FEATURES = "systemd"
 
-INHIBIT_DEFAULT_DEPS = "1"
+INHIBIT_DEFAULT_DEPS = True
 
 S = "${UNPACKDIR}"
 
-do_compile[noexec] = "1"
+do_compile[noexec] = True
 
 do_install() {
     install -Dm 0644 ${UNPACKDIR}/var-lib-tee.mount \

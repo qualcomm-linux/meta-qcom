@@ -10,9 +10,9 @@ SRC_URI = "git://github.com/qualcomm-linux/qcom-dtb-metadata.git;branch=main;pro
 
 SRCREV = "5b42a7a9d001a4d326e12caa4b6a73acbba0358e"
 
-INHIBIT_DEFAULT_DEPS = "1"
+INHIBIT_DEFAULT_DEPS = True
 
-do_configure[noexec] = "1"
+do_configure[noexec] = True
 
 inherit deploy
 

@@ -18,8 +18,8 @@ inherit allarch
 
 # The TAs fetched by SRC_URI are prebuilt binaries, not sources to be
 # configured or compiled; so skip both the steps.
-do_configure[noexec] = "1"
-do_compile[noexec] = "1"
+do_configure[noexec] = True
+do_compile[noexec] = True
 
 do_install() {
        install -d ${D}${nonarch_base_libdir}/qtee-tas/

@@ -13,8 +13,8 @@ FW_QCOM_NAME = "sa8775p"
 require recipes-bsp/firmware/firmware-qcom.inc
 
 # Disable configure and compile steps since this recipe uses prebuilt binaries.
-do_configure[noexec] = "1"
-do_compile[noexec] = "1"
+do_configure[noexec] = True
+do_compile[noexec] = True
 
 def fw_compr_file_suffix(d):
     compr = d.getVar('FIRMWARE_COMPRESSION')

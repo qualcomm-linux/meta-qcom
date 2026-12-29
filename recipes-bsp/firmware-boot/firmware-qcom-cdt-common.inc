@@ -9,10 +9,10 @@ S = "${UNPACKDIR}"
 
 QCOM_CDT_SUBDIR ?= "${QCOM_BOOT_FILES_SUBDIR}"
 
-INHIBIT_DEFAULT_DEPS = "1"
+INHIBIT_DEFAULT_DEPS = True
 
-do_configure[noexec] = "1"
-do_compile[noexec] = "1"
+do_configure[noexec] = True
+do_compile[noexec] = True
 
 inherit deploy
 
