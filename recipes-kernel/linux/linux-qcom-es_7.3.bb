@@ -52,8 +52,9 @@ KBUILD_DEFCONFIG ?= "defconfig"
 KBUILD_CONFIG_EXTRA = "${S}/kernel/configs/hardening.config"
 KBUILD_CONFIG_EXTRA:append = " ${S}/arch/arm64/configs/prune.config"
 KBUILD_CONFIG_EXTRA:append = " ${S}/arch/arm64/configs/qcom.config"
-KBUILD_CONFIG_EXTRA:append = " ${@oe.utils.vartrue('DEBUG_BUILD', '${S}/kernel/configs/debug.config', '', d)}"
-KBUILD_CONFIG_EXTRA:append = " ${@oe.utils.vartrue('DEBUG_BUILD', '${S}/arch/arm64/configs/qcom_debug.config', '', d)}"
+KBUILD_CONFIG_EXTRA:append = " ${@oe.utils.vartrue('LINUX_QCOM_DEBUG', '${S}/kernel/configs/debug.config', '', d)}"
+KBUILD_CONFIG_EXTRA:append = " ${@oe.utils.vartrue('LINUX_QCOM_DEBUG', '${S}/arch/arm64/configs/qcom_debug.config', '', d)}"
+KBUILD_CONFIG_EXTRA[vardeps] += "LINUX_QCOM_DEBUG"
 
 do_configure:prepend() {
     # Use a copy of the 'defconfig' from the actual repo to merge fragments

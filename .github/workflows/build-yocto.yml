@@ -363,8 +363,8 @@ jobs:
             yamlfile: ':ci/qcom-distro.yml'
           - name: qcom-distro-catchall
             yamlfile: ':ci/qcom-distro-catchall.yml'
-          - name: debug
-            yamlfile: ':ci/qcom-distro-catchall.yml:ci/debug.yml:ci/nospdx.yml'
+          - name: kernel-debug
+            yamlfile: ':ci/qcom-distro-catchall.yml:ci/kernel-debug.yml:ci/nospdx.yml'
             profile: extended
           - name: performance
             yamlfile: ':ci/qcom-distro-catchall.yml:ci/performance.yml:ci/nospdx.yml'
@@ -390,7 +390,7 @@ jobs:
             kernel:
                 type: rt-6.18
           - distro:
-                name: debug
+                name: kernel-debug
             kernel:
                 type: rt-6.18
           - distro:
@@ -692,8 +692,8 @@ jobs:
             yamlfile: ':ci/qcom-distro.yml'
           - name: qcom-distro-catchall
             yamlfile: ':ci/qcom-distro-catchall.yml'
-          - name: debug
-            yamlfile: ':ci/qcom-distro-catchall.yml:ci/debug.yml:ci/nospdx.yml'
+          - name: kernel-debug
+            yamlfile: ':ci/qcom-distro-catchall.yml:ci/kernel-debug.yml:ci/nospdx.yml'
             profile: extended
           - name: performance
             yamlfile: ':ci/qcom-distro-catchall.yml:ci/performance.yml:ci/nospdx.yml'
