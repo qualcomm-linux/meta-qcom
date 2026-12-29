@@ -8,9 +8,12 @@ reports it as skipped. A listed test that passes fails its job, and is
 reported as an unexpected pass and counted as a failure, so remove the
 entry once its issue is fixed.
 
-The top-level keys are LAVA device types, as shown in the summary table
-(for example `hamoa-iot-evk` for iq-x7181-evk), or `*` for all devices.
-Each one holds a list of test case names, either bare or as a mapping:
+The top-level keys are LAVA device types (for example `hamoa-iot-evk`
+for iq-x7181-evk), or `*` for all devices. The summary table has a
+column per machine, and the device type of each one is in its "All jobs
+summary" row. An entry therefore applies to every machine that shares
+the device type, iq-9075-evk and iq-9075-evk-open-fw among them.
+Each key holds a list of test case names, either bare or as a mapping:
 
 ```yaml
 hamoa-iot-evk:
