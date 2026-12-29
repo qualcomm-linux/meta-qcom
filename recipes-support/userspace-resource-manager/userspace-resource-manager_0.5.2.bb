@@ -16,13 +16,17 @@ inherit cmake pkgconfig systemd
 
 DEPENDS += "libyaml"
 
+# floret is provided by meta-oe, so ML inference in the classifier is only
+# enabled by default when openembedded-layer is part of the build.
 PACKAGECONFIG ??= "\
     classifier \
+    ${@bb.utils.contains('BBFILE_COLLECTIONS', 'openembedded-layer', 'floret', '', d)} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'state-detector systemd', '', d)} \
     tests \
 "
 
 PACKAGECONFIG[classifier] = "-DBUILD_CLASSIFIER=ON,-DBUILD_CLASSIFIER=OFF"
+PACKAGECONFIG[floret] = "-DENABLE_FLORET=ON,-DENABLE_FLORET=OFF,floret"
 PACKAGECONFIG[state-detector] = "-DBUILD_STATE_DETECTOR=ON,-DBUILD_STATE_DETECTOR=OFF"
 PACKAGECONFIG[systemd] = ",,systemd"
 PACKAGECONFIG[tests] = "-DBUILD_TESTS=ON,-DBUILD_TESTS=OFF"
