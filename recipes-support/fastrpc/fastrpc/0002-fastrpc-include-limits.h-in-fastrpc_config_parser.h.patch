@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Date: Wed, 9 Dec 2026 16:14:21 +0200
+Subject: [PATCH] fastrpc: include limits.h in fastrpc_config_parser.h
+
+fastrpc_config_parser.h declares DSP_LIBS_LOCATION with PATH_MAX but
+doesn't include limits.h, so it only builds when every includer happens
+to pull limits.h in first.
+
+Include it in the header.
+
+Fixes: ab185878e2af ("Support dynamic DSP path resolution via conf directory")
+Assisted-by: Claude:claude-opus-5-5
+Upstream-Status: Submitted [https://github.com/qualcomm/fastrpc/pull/437]
+Signed-off-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+---
+ inc/fastrpc_config_parser.h | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/inc/fastrpc_config_parser.h b/inc/fastrpc_config_parser.h
+index 124bc8187318..07e223811bb0 100644
+--- a/inc/fastrpc_config_parser.h
++++ b/inc/fastrpc_config_parser.h
+@@ -4,6 +4,8 @@
+ #ifndef FASTRPC_YAML_PARSER_H
+ #define FASTRPC_YAML_PARSER_H
+ 
++#include <limits.h>
++
+ #include "fastrpc_common.h"
+ 
+ // DEFAULT_DSP_SEARCH_PATHS intentionally left empty - these paths should be provided through configuration files

@@ -1,0 +1,177 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Date: Wed, 9 Dec 2026 13:05:17 +0200
+Subject: [PATCH] fastrpc: add the sns_registry skel for sensors firmware
+
+Older sensors firmware (e.g. on QRB5165 and QRB4210) asks the apps side
+for Android properties and socinfo values such as hw_platform, soc_id
+and persist.vendor.sensors.enable.* through the sns_registry interface,
+and drops every registry config it can't match. Without an apps-side
+implementation the listener fails the call and no sensors come up.
+
+Answer the queries from <board>/socinfo/<name>. Properties are flags:
+a missing file reads as "false" and an empty one as "true".
+
+Build it into the sensorspd listener only, so that no other PD can
+reach it.
+
+Assisted-by: Claude:claude-opus-5-5
+Upstream-Status: Submitted [https://github.com/qualcomm/fastrpc/pull/437]
+Signed-off-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+---
+ inc/Makefile.am             |  1 +
+ inc/sns_registry.h          | 13 +++++++
+ src/Makefile.am             |  3 +-
+ src/adsp_default_listener.c |  7 ++++
+ src/sns_registry_skel.c     | 70 +++++++++++++++++++++++++++++++++++++
+ 5 files changed, 93 insertions(+), 1 deletion(-)
+ create mode 100644 inc/sns_registry.h
+ create mode 100644 src/sns_registry_skel.c
+
+diff --git a/inc/Makefile.am b/inc/Makefile.am
+index bd1ce4ae04ea..c041bfef927e 100644
+--- a/inc/Makefile.am
++++ b/inc/Makefile.am
+@@ -67,6 +67,7 @@ noinst_HEADERS = \
+ 	sbuf.h \
+ 	sbuf_parser.h \
+ 	shared.h \
++	sns_registry.h \
+ 	std_dtoa.h \
+ 	uthash.h \
+ 	verify.h \
+diff --git a/inc/sns_registry.h b/inc/sns_registry.h
+new file mode 100644
+index 000000000000..26ec5bd54c44
+--- /dev/null
++++ b/inc/sns_registry.h
+@@ -0,0 +1,13 @@
++// Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
++// SPDX-License-Identifier: BSD-3-Clause
++
++#ifndef SNS_REGISTRY_H
++#define SNS_REGISTRY_H
++
++#include <stdint.h>
++
++#include "remote.h"
++
++int sns_registry_skel_invoke(uint32_t sc, remote_arg *pra);
++
++#endif /* SNS_REGISTRY_H */
+diff --git a/src/Makefile.am b/src/Makefile.am
+index d9daf1100a90..890ec14c6384 100644
+--- a/src/Makefile.am
++++ b/src/Makefile.am
+@@ -68,7 +68,8 @@ LIBDEFAULT_LISTENER_SOURCES = \
+ 				adsp_default_listener_stub.c \
+ 				adsp_default_listener1_stub.c
+ 
+-LIBSENSORSPD_LISTENER_SOURCES = $(LIBDEFAULT_LISTENER_SOURCES)
++LIBSENSORSPD_LISTENER_SOURCES = $(LIBDEFAULT_LISTENER_SOURCES) \
++				sns_registry_skel.c
+ 
+ if ANDROID_CC
+ USE_LOG = -llog
+diff --git a/src/adsp_default_listener.c b/src/adsp_default_listener.c
+index b35e9e4b784e..ce69765ffbae 100644
+--- a/src/adsp_default_listener.c
++++ b/src/adsp_default_listener.c
+@@ -15,7 +15,9 @@
+ #include "adsp_default_listener1.h"
+ #include "fastrpc_common.h"
+ #include "fastrpc_internal.h"
++#include "mod_table.h"
+ #include "remote.h"
++#include "sns_registry.h"
+ #include "verify.h"
+ #include <fcntl.h>
+ #include <poll.h>
+@@ -267,6 +269,11 @@ int adsp_default_listener_start(int argc, char *argv[]) {
+   (void)argc;
+   (void)argv;
+ 
++#ifdef SENSORSPD_LISTENER
++  VERIFY(AEE_SUCCESS == (nErr = mod_table_register_static(
++                             "sns_registry", sns_registry_skel_invoke)));
++#endif
++
+   /*
+    * get_domain_from_name() below only resolves a dynamic-only name (e.g.
+    * "cdsp2", "adsp1" -- anything without a legacy alias) via the Level-1
+diff --git a/src/sns_registry_skel.c b/src/sns_registry_skel.c
+new file mode 100644
+index 000000000000..ecb81e2e8c70
+--- /dev/null
++++ b/src/sns_registry_skel.c
+@@ -0,0 +1,70 @@
++// Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
++// SPDX-License-Identifier: BSD-3-Clause
++
++#include <limits.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++
++#include "AEEStdErr.h"
++#include "fastrpc_config_parser.h"
++#include "remote.h"
++#include "sns_registry.h"
++
++/*
++ * Sensors firmware asks the apps side for Android system properties and
++ * socinfo values (hw_platform, soc_id, persist.vendor.sensors.*) through the
++ * sns_registry interface. Answer them from <board>/socinfo/<name>: a missing
++ * file reads as "false", an empty one as "true", anything else as its contents.
++ */
++
++#define SNS_REGISTRY_GET_SC REMOTE_SCALARS_MAKE(0, 2, 1)
++
++static int read_value(const char *board, const char *name, char *out,
++                      size_t len) {
++  char path[PATH_MAX];
++  FILE *f;
++  size_t n;
++
++  if (snprintf(path, sizeof(path), "%s/socinfo/%s", board, name) >=
++      (int)sizeof(path))
++    return -1;
++  f = fopen(path, "r");
++  if (!f)
++    return -1;
++  n = fread(out, 1, len - 1, f);
++  fclose(f);
++  while (n && (out[n - 1] == '\n' || out[n - 1] == ' '))
++    n--;
++  out[n] = '\0';
++  return 0;
++}
++
++int sns_registry_skel_invoke(uint32_t sc, remote_arg *pra) {
++  const char *board = fastrpc_get_board_dir();
++  char name[NAME_MAX + 1];
++  char *out;
++  size_t outlen;
++
++  if (sc != SNS_REGISTRY_GET_SC || !board)
++    return AEE_EUNSUPPORTED;
++
++  if (snprintf(name, sizeof(name), "%.*s", (int)pra[1].buf.nLen,
++               (const char *)pra[1].buf.pv) >= (int)sizeof(name))
++    return AEE_EBADPARM;
++  if (!name[0] || name[0] == '.' || strchr(name, '/'))
++    return AEE_EBADPARM;
++
++  out = pra[2].buf.pv;
++  outlen = pra[2].buf.nLen;
++  if (!outlen)
++    return AEE_EBADPARM;
++
++  if (read_value(board, name, out, outlen))
++    snprintf(out, outlen, "false");
++  else if (!out[0])
++    snprintf(out, outlen, "true");
++
++  return AEE_SUCCESS;
++}

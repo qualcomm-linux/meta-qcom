@@ -1,0 +1,139 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Date: Sun, 27 Dec 2026 04:36:48 +0200
+Subject: [PATCH] fastrpc: add a separate listener for the sensors PD
+
+The sensors PD needs listener features no other PD should get: an
+apps-side skel for the firmware queries and a remapping of the Android
+paths it opens. Building them into the default listener puts that code
+into every daemon and package, and makes it impossible to ship the
+sensors support separately.
+
+Build libadsp_sensorspd_listener and libsdsp_sensorspd_listener from the
+default listener sources with SENSORSPD_LISTENER defined, and let
+adsprpcd and sdsprpcd load them when started for the sensorspd PD,
+falling back to the default listener when they aren't installed.
+
+Assisted-by: Claude:claude-opus-5-5
+Upstream-Status: Submitted [https://github.com/qualcomm/fastrpc/pull/437]
+Signed-off-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+---
+ src/Makefile.am | 18 ++++++++++++++++--
+ src/dsprpcd.c   | 23 ++++++++++++++++++++++-
+ 2 files changed, 38 insertions(+), 3 deletions(-)
+
+diff --git a/src/Makefile.am b/src/Makefile.am
+index 48be2d2cda8b..d9daf1100a90 100644
+--- a/src/Makefile.am
++++ b/src/Makefile.am
+@@ -68,6 +68,8 @@ LIBDEFAULT_LISTENER_SOURCES = \
+ 				adsp_default_listener_stub.c \
+ 				adsp_default_listener1_stub.c
+ 
++LIBSENSORSPD_LISTENER_SOURCES = $(LIBDEFAULT_LISTENER_SOURCES)
++
+ if ANDROID_CC
+ USE_LOG = -llog
+ libadsprpc_la_LIBADD = -ldl -lm $(USE_LOG)
+@@ -93,6 +95,12 @@ libadsp_default_listener_la_DEPENDENCIES = libadsprpc.la
+ libadsp_default_listener_la_LDFLAGS = libadsprpc.la -shared -module $(USE_LOG) -version-number @LT_VERSION_NUMBER@ $(LIBDSPRPC_LDFLAGS)
+ libadsp_default_listener_la_CFLAGS = $(ADSP_CFLAGS) -DUSE_SYSLOG
+ 
++lib_LTLIBRARIES += libadsp_sensorspd_listener.la
++libadsp_sensorspd_listener_la_SOURCES = $(LIBSENSORSPD_LISTENER_SOURCES)
++libadsp_sensorspd_listener_la_DEPENDENCIES = libadsprpc.la
++libadsp_sensorspd_listener_la_LDFLAGS = libadsprpc.la -shared -module $(USE_LOG) -version-number @LT_VERSION_NUMBER@ $(LIBDSPRPC_LDFLAGS)
++libadsp_sensorspd_listener_la_CFLAGS = $(ADSP_CFLAGS) -DUSE_SYSLOG -DSENSORSPD_LISTENER
++
+ CDSP_CFLAGS = $(LIBDSPRPC_CFLAGS) -DDEFAULT_DOMAIN_ID=3
+ 
+ lib_LTLIBRARIES += libcdsprpc.la
+@@ -119,11 +127,17 @@ libsdsp_default_listener_la_DEPENDENCIES = libsdsprpc.la
+ libsdsp_default_listener_la_LDFLAGS = libsdsprpc.la -shared -module $(USE_LOG) -version-number @LT_VERSION_NUMBER@ $(LIBDSPRPC_LDFLAGS)
+ libsdsp_default_listener_la_CFLAGS = $(SDSP_CFLAGS) -DUSE_SYSLOG
+ 
++lib_LTLIBRARIES += libsdsp_sensorspd_listener.la
++libsdsp_sensorspd_listener_la_SOURCES = $(LIBSENSORSPD_LISTENER_SOURCES)
++libsdsp_sensorspd_listener_la_DEPENDENCIES = libsdsprpc.la
++libsdsp_sensorspd_listener_la_LDFLAGS = libsdsprpc.la -shared -module $(USE_LOG) -version-number @LT_VERSION_NUMBER@ $(LIBDSPRPC_LDFLAGS)
++libsdsp_sensorspd_listener_la_CFLAGS = $(SDSP_CFLAGS) -DUSE_SYSLOG -DSENSORSPD_LISTENER
++
+ sbin_PROGRAMS = adsprpcd cdsprpcd sdsprpcd gdsprpcd
+ 
+ adsprpcddir = $(libdir)
+ adsprpcd_SOURCES = dsprpcd.c
+-adsprpcd_DEPENDENCIES = libadsp_default_listener.la
++adsprpcd_DEPENDENCIES = libadsp_default_listener.la libadsp_sensorspd_listener.la
+ adsprpcd_CFLAGS = -I$(top_srcdir)/inc -DDEFAULT_DOMAIN_ID=0 -DUSE_SYSLOG -DUSE_ADSP
+ adsprpcd_LDADD = -ldl $(USE_LOG)
+ 
+@@ -137,7 +151,7 @@ cdsprpcd_LDADD =  -ldl $(USE_LOG)
+ 
+ sdsprpcddir = $(libdir)
+ sdsprpcd_SOURCES = dsprpcd.c
+-sdsprpcd_DEPENDENCIES = libsdsp_default_listener.la
++sdsprpcd_DEPENDENCIES = libsdsp_default_listener.la libsdsp_sensorspd_listener.la
+ sdsprpcd_CFLAGS = -I$(top_srcdir)/inc -DDEFAULT_DOMAIN_ID=2 -DUSE_SYSLOG -DUSE_SDSP
+ sdsprpcd_LDADD =  -ldl $(USE_LOG)
+ 
+diff --git a/src/dsprpcd.c b/src/dsprpcd.c
+index 518d3d0130e2..f5acc6ccff57 100644
+--- a/src/dsprpcd.c
++++ b/src/dsprpcd.c
+@@ -28,6 +28,14 @@
+ #define SDSP_LISTENER_VERSIONED   "libsdsp_default_listener.so.1"
+ #define SDSP_LISTENER_UNVERSIONED "libsdsp_default_listener.so"
+ #endif
++#ifndef ADSP_SENSORSPD_LISTENER_VERSIONED
++#define ADSP_SENSORSPD_LISTENER_VERSIONED   "libadsp_sensorspd_listener.so.1"
++#define ADSP_SENSORSPD_LISTENER_UNVERSIONED "libadsp_sensorspd_listener.so"
++#endif
++#ifndef SDSP_SENSORSPD_LISTENER_VERSIONED
++#define SDSP_SENSORSPD_LISTENER_VERSIONED   "libsdsp_sensorspd_listener.so.1"
++#define SDSP_SENSORSPD_LISTENER_UNVERSIONED "libsdsp_sensorspd_listener.so"
++#endif
+ /* GDSP uses CDSP libraries (not a typo) */
+ #ifndef GDSP_LISTENER_VERSIONED
+ #define GDSP_LISTENER_VERSIONED   "libcdsp_default_listener.so.1"
+@@ -131,16 +139,22 @@ int main(int argc, char *argv[]) {
+   struct dlopen_result dlres = { NULL, NULL };
+   const char* lib_versioned;
+   const char* lib_unversioned;
++  const char* sensorspd_versioned = NULL;
++  const char* sensorspd_unversioned = NULL;
+   const char* dsp_name;
+   dsp_default_listener_start_t listener_start;
+ 
+   #ifdef USE_ADSP
+     lib_versioned = ADSP_LISTENER_VERSIONED;
+     lib_unversioned = ADSP_LISTENER_UNVERSIONED;
++    sensorspd_versioned = ADSP_SENSORSPD_LISTENER_VERSIONED;
++    sensorspd_unversioned = ADSP_SENSORSPD_LISTENER_UNVERSIONED;
+     dsp_name = "ADSP";
+   #elif defined(USE_SDSP)
+     lib_versioned = SDSP_LISTENER_VERSIONED;
+     lib_unversioned = SDSP_LISTENER_UNVERSIONED;
++    sensorspd_versioned = SDSP_SENSORSPD_LISTENER_VERSIONED;
++    sensorspd_unversioned = SDSP_SENSORSPD_LISTENER_UNVERSIONED;
+     dsp_name = "SDSP";
+   #elif defined(USE_CDSP)
+     lib_versioned = CDSP_LISTENER_VERSIONED;
+@@ -173,10 +187,17 @@ int main(int argc, char *argv[]) {
+     }
+   }
+ 
++  if (optind >= argc || strcmp(argv[optind], "sensorspd"))
++    sensorspd_versioned = NULL;
++
+   VERIFY_EPRINTF("%s daemon starting", dsp_name);
+   
+   while (1) {
+-        dlres = try_dlopen(lib_versioned, lib_unversioned);
++        dlres.handle = NULL;
++        if (sensorspd_versioned)
++            dlres = try_dlopen(sensorspd_versioned, sensorspd_unversioned);
++        if (NULL == dlres.handle)
++            dlres = try_dlopen(lib_versioned, lib_unversioned);
+         if (NULL != dlres.handle) {
+             if (NULL != (listener_start = (dsp_default_listener_start_t)dlsym(
+                               dlres.handle, "adsp_default_listener_start"))) {

@@ -1,0 +1,146 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Date: Wed, 9 Dec 2026 13:05:17 +0200
+Subject: [PATCH] fastrpc: start the sensors PD daemon
+
+The sensors PD needs a listener for its configuration and registry, but
+no unit starts one. Sensors live on the sDSP where there is one and on
+the aDSP otherwise, so start sensorspd on exactly one of them, with a
+state directory for the registry.
+
+Keep the udev hooks in their own rules file, so that systems which
+don't want the sensors daemon can leave it out with
+--disable-sensorspd-rules.
+
+Assisted-by: Claude:claude-opus-5-5
+Upstream-Status: Submitted [https://github.com/qualcomm/fastrpc/pull/437]
+Signed-off-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+---
+ configure.ac                        |  6 ++++++
+ files/61-fastrpc-sensorspd.rules    |  7 +++++++
+ files/Makefile.am                   | 11 +++++++++--
+ files/adsprpcd_sensorspd.service.in | 18 ++++++++++++++++++
+ files/sdsprpcd_sensorspd.service.in | 15 +++++++++++++++
+ 5 files changed, 55 insertions(+), 2 deletions(-)
+ create mode 100644 files/61-fastrpc-sensorspd.rules
+ create mode 100644 files/adsprpcd_sensorspd.service.in
+ create mode 100644 files/sdsprpcd_sensorspd.service.in
+
+diff --git a/configure.ac b/configure.ac
+index 5aa08635150b..a1be67b74a94 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -104,6 +104,12 @@ AC_ARG_WITH([udevrulesdir],
+ AC_MSG_NOTICE([udev rules directory: $udevrulesdir])
+ AC_SUBST([udevrulesdir])
+ 
++AC_ARG_ENABLE([sensorspd-rules],
++  [AS_HELP_STRING([--disable-sensorspd-rules],
++                  [Do not install udev rules starting the sensors PD daemon])],
++  [], [enable_sensorspd_rules=yes])
++AM_CONDITIONAL([SENSORSPD_RULES], [test "x$enable_sensorspd_rules" = "xyes"])
++
+ # Configure sysusers directory option (--with-sysusersdir)
+ AC_ARG_WITH([sysusersdir],
+   [AS_HELP_STRING([--with-sysusersdir=DIR],
+diff --git a/files/61-fastrpc-sensorspd.rules b/files/61-fastrpc-sensorspd.rules
+new file mode 100644
+index 000000000000..02ed343ca82d
+--- /dev/null
++++ b/files/61-fastrpc-sensorspd.rules
+@@ -0,0 +1,7 @@
++# Start the sensors PD daemon on the DSP hosting the sensors firmware.
++# Not installed with --disable-sensorspd-rules.
++
++ACTION=="add", SUBSYSTEM=="misc", KERNEL=="fastrpc-adsp",        TAG+="systemd", ENV{SYSTEMD_WANTS}+="adsprpcd_sensorspd.service"
++ACTION=="add", SUBSYSTEM=="misc", KERNEL=="fastrpc-adsp-secure", TAG+="systemd", ENV{SYSTEMD_WANTS}+="adsprpcd_sensorspd.service"
++ACTION=="add", SUBSYSTEM=="misc", KERNEL=="fastrpc-sdsp",        TAG+="systemd", ENV{SYSTEMD_WANTS}+="sdsprpcd_sensorspd.service"
++ACTION=="add", SUBSYSTEM=="misc", KERNEL=="fastrpc-sdsp-secure", TAG+="systemd", ENV{SYSTEMD_WANTS}+="sdsprpcd_sensorspd.service"
+diff --git a/files/Makefile.am b/files/Makefile.am
+index bb1b89c46c72..8a059c231ea6 100644
+--- a/files/Makefile.am
++++ b/files/Makefile.am
+@@ -20,12 +20,14 @@ systemdsystemunit_DATA = \
+ 	adsprpcd@.service \
+ 	adsprpcd_audiopd.service \
+ 	adsprpcd_audiopd@.service \
++	adsprpcd_sensorspd.service \
+ 	cdsprpcd.service \
+ 	cdsp1rpcd.service \
+ 	cdsprpcd@.service \
+ 	gdsp0rpcd.service \
+ 	gdsp1rpcd.service \
+-	sdsprpcd.service
++	sdsprpcd.service \
++	sdsprpcd_sensorspd.service
+ 
+ # Service template files
+ EXTRA_DIST = \
+@@ -33,12 +35,14 @@ EXTRA_DIST = \
+ 	adsprpcd@.service.in \
+ 	adsprpcd_audiopd.service.in \
+ 	adsprpcd_audiopd@.service.in \
++	adsprpcd_sensorspd.service.in \
+ 	cdsprpcd.service.in \
+ 	cdsp1rpcd.service.in \
+ 	cdsprpcd@.service.in \
+ 	gdsp0rpcd.service.in \
+ 	gdsp1rpcd.service.in \
+-	sdsprpcd.service.in
++	sdsprpcd.service.in \
++	sdsprpcd_sensorspd.service.in
+ 
+ # Generate service files from templates with sed substitution
+ %.service: %.service.in Makefile
+@@ -56,3 +60,6 @@ dist_sysusers_DATA = fastrpc.conf
+ # udev rules
+ udevrulesdir = @udevrulesdir@
+ dist_udevrules_DATA = 60-fastrpc.rules
++if SENSORSPD_RULES
++dist_udevrules_DATA += 61-fastrpc-sensorspd.rules
++endif
+diff --git a/files/adsprpcd_sensorspd.service.in b/files/adsprpcd_sensorspd.service.in
+new file mode 100644
+index 000000000000..70a45d3702da
+--- /dev/null
++++ b/files/adsprpcd_sensorspd.service.in
+@@ -0,0 +1,18 @@
++[Unit]
++Description=sensorspd aDSP RPC daemon
++After=dev-fastrpc\x2dadsp.device dev-fastrpc\x2dadsp\x2dsecure.device
++ConditionPathExists=|/dev/fastrpc-adsp
++ConditionPathExists=|/dev/fastrpc-adsp-secure
++# Sensors run on the sDSP where there is one
++ConditionPathExists=!/dev/fastrpc-sdsp
++ConditionPathExists=!/dev/fastrpc-sdsp-secure
++
++[Service]
++Type=exec
++ExecStart=@sbindir@/adsprpcd sensorspd adsp
++StateDirectory=fastrpc/sensors
++Restart=on-failure
++RestartSec=5
++RestartForceExitStatus=SIGTERM
++# AEE_ENOMEMORY AEE_EUNSUPPORTED AEE_EITEMBUSY
++RestartPreventExitStatus=2 20 32
+diff --git a/files/sdsprpcd_sensorspd.service.in b/files/sdsprpcd_sensorspd.service.in
+new file mode 100644
+index 000000000000..fcdfff92c680
+--- /dev/null
++++ b/files/sdsprpcd_sensorspd.service.in
+@@ -0,0 +1,15 @@
++[Unit]
++Description=sensorspd sDSP RPC daemon
++After=dev-fastrpc\x2dsdsp.device dev-fastrpc\x2dsdsp\x2dsecure.device
++ConditionPathExists=|/dev/fastrpc-sdsp
++ConditionPathExists=|/dev/fastrpc-sdsp-secure
++
++[Service]
++Type=exec
++ExecStart=@sbindir@/sdsprpcd sensorspd sdsp
++StateDirectory=fastrpc/sensors
++Restart=on-failure
++RestartSec=5
++RestartForceExitStatus=SIGTERM
++# AEE_ENOMEMORY AEE_EUNSUPPORTED AEE_EITEMBUSY
++RestartPreventExitStatus=2 20 32

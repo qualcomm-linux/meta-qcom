@@ -1,0 +1,105 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Date: Sat, 12 Dec 2026 01:36:07 +0200
+Subject: [PATCH] libssc-cli: add pressure sensor
+
+Allow streaming the pressure sensor with --sensor pressure.
+
+Assisted-by: Claude:claude-opus-5-5
+Upstream-Status: Backport [https://codeberg.org/DylanVanAssche/libssc/commit/cbc717593c6f7b8c3c1c8cf7530803e750ed3e65]
+Signed-off-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+---
+ src/libssc-cli-private.h |  1 +
+ src/libssc-cli.c         | 42 ++++++++++++++++++++++++++++++++++++++--
+ 2 files changed, 41 insertions(+), 2 deletions(-)
+
+diff --git a/src/libssc-cli-private.h b/src/libssc-cli-private.h
+index e21016758571..4864195f10b2 100644
+--- a/src/libssc-cli-private.h
++++ b/src/libssc-cli-private.h
+@@ -36,6 +36,7 @@
+ #include "libssc-sensor-magnetometer.h"
+ #include "libssc-sensor-compass.h"
+ #include "libssc-sensor-gyroscope.h"
++#include "libssc-sensor-pressure.h"
+ 
+ typedef struct {
+ 	GMainLoop *loop;
+diff --git a/src/libssc-cli.c b/src/libssc-cli.c
+index d8d7d3e78ff1..d647d2a57112 100644
+--- a/src/libssc-cli.c
++++ b/src/libssc-cli.c
+@@ -1,6 +1,7 @@
+ /*
+  * libssc: Library to expose Qualcomm Sensor Core sensors
+  * Copyright (C) 2022-2026 Dylan Van Assche
++ * Copyright (c) 2026 Qualcomm Technologies, Inc. and/or its subsidiaries.
+  *
+  * This program is free software: you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published
+@@ -156,6 +157,28 @@ static void gyroscope_measurement (SSCSensorGyroscope *sensor, gfloat velocity_x
+ 
+ /*****************************************************************************/
+ 
++static gboolean
++pressure_close_cb (SSCSensorPressure *self)
++{
++	g_autoptr (GError) err = NULL;
++
++	if (!ssc_sensor_pressure_close_sync (self, NULL, &err))
++		g_printf ("Unable to close pressure sensor: %s\n", err ? err->message : "UNKNOWN");
++
++	g_debug ("Pressure sensor disabled");
++	exit(0);
++
++	return G_SOURCE_REMOVE;
++}
++
++static void pressure_measurement (SSCSensorPressure *sensor, gfloat pressure, gpointer user_data)
++{
++	g_printf ("Pressure sensor measurement: %f hPa\n", pressure);
++	fflush(stdout);
++}
++
++/*****************************************************************************/
++
+ int main(int argc, char *argv[])
+ {
+ 	g_autoptr(GOptionContext) opt_context = NULL;
+@@ -168,7 +191,7 @@ int main(int argc, char *argv[])
+ 	const GOptionEntry options[] = {
+ 		{ "version", 0, 0, G_OPTION_ARG_NONE, &print_version, "Print version information and exit.", NULL },
+ 		{ "debug", 'v', 0, G_OPTION_ARG_NONE, &debug, "Enable debug logs.", NULL },
+-		{ "sensor", 0, 0, G_OPTION_ARG_STRING, &sensor_str, "Enable a sensor. Supported sensors: 'proximity', 'light', 'accelerometer', 'magnetometer', 'compass', 'gyroscope'", NULL },
++		{ "sensor", 0, 0, G_OPTION_ARG_STRING, &sensor_str, "Enable a sensor. Supported sensors: 'proximity', 'light', 'accelerometer', 'magnetometer', 'compass', 'gyroscope', 'pressure'", NULL },
+ 		{ "timeout", 0, 0, G_OPTION_ARG_INT64, &timeout, "Number of seconds before this will timeout [default 10]", NULL },
+ 		{ NULL, 0, 0, G_OPTION_ARG_NONE, NULL, NULL, NULL }
+ 	};
+@@ -289,8 +312,23 @@ int main(int argc, char *argv[])
+ 			return OPEN_FAIL_EXIT_CODE;
+ 		}
+ 		g_timeout_add_seconds (timeout, (GSourceFunc)gyroscope_close_cb, gyroscope);
++	} else if (g_strcmp0 (sensor_str, "pressure") == 0) {
++		SSCSensorPressure *pressure = ssc_sensor_pressure_new_sync (NULL, &err);
++		if (!pressure) {
++			g_printf ("Unable to initialize pressure sensor: %s\n", err ? err->message : "UNKNOWN");
++			return INIT_FAIL_EXIT_CODE;
++		}
++		g_signal_connect (pressure,
++				  "measurement",
++				  G_CALLBACK (pressure_measurement),
++				  NULL);
++		if (!ssc_sensor_pressure_open_sync (pressure, NULL, &err)) {
++			g_printf ("Unable to open pressure sensor: %s\n", err ? err->message : "UNKNOWN");
++			return OPEN_FAIL_EXIT_CODE;
++		}
++		g_timeout_add_seconds (timeout, (GSourceFunc)pressure_close_cb, pressure);
+ 	} else {
+-		g_printf ("Specify a supported sensor: 'proximity', 'light', 'accelerometer', 'magnetometer', 'compass', 'gyroscope'\n");
++		g_printf ("Specify a supported sensor: 'proximity', 'light', 'accelerometer', 'magnetometer', 'compass', 'gyroscope', 'pressure'\n");
+ 		return GENERAL_FAIL_EXIT_CODE;
+ 	}
+ 
+-- 
+2.47.3
+

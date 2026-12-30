@@ -12,6 +12,15 @@ SRC_URI = "\
     git://github.com/qualcomm/fastrpc.git;branch=main;protocol=https;tag=v${PV} \
     file://run-ptest \
     file://0001-apps_std-fall-back-to-shared-DSP-family-directory-fo.patch \
+    file://0002-fastrpc-include-limits.h-in-fastrpc_config_parser.h.patch \
+    file://0003-fastrpc-expose-the-board-directory-to-listeners.patch \
+    file://0004-fastrpc-add-a-separate-listener-for-the-sensors-PD.patch \
+    file://0005-fastrpc-add-the-sns_registry-skel-for-sensors-firmwa.patch \
+    file://0006-fastrpc-let-listeners-remap-apps_std-file-names.patch \
+    file://0007-fastrpc-serve-sensors-firmware-paths-from-the-board-.patch \
+    file://0008-fastrpc-generate-the-sensors-json.lst-from-the-board.patch \
+    file://0009-fastrpc-report-a-missing-sensors-PD-as-unsupported.patch \
+    file://0010-fastrpc-start-the-sensors-PD-daemon.patch \
 "
 
 inherit autotools systemd ptest pkgconfig useradd
@@ -56,8 +65,9 @@ RDEPENDS:${PN}-ptest += "${PN}-tests"
 
 # We need to include lib*dsprpc.so into fastrpc for compatibility with Hexagon SDK
 INSANE_SKIP:${PN} = "dev-so"
+INSANE_SKIP:${PN}-sensors = "dev-so"
 
-PACKAGE_BEFORE_PN += "${PN}-tests"
+PACKAGE_BEFORE_PN += "${PN}-tests ${PN}-sensors"
 
 FILES:${PN}-tests += " \
     ${bindir}/fastrpc-healthcheck \
@@ -65,6 +75,17 @@ FILES:${PN}-tests += " \
     ${libdir}/fastrpc_test/*.so \
     ${datadir}/fastrpc_test \
 "
+
+SUMMARY:${PN}-sensors = "FastRPC daemons serving the Qualcomm sensors firmware"
+FILES:${PN}-sensors = " \
+    ${systemd_system_unitdir}/adsprpcd_sensorspd.service \
+    ${systemd_system_unitdir}/sdsprpcd_sensorspd.service \
+    ${nonarch_base_libdir}/udev/rules.d/61-fastrpc-sensorspd.rules \
+    ${libdir}/lib*_sensorspd_listener.so* \
+"
+RDEPENDS:${PN}-sensors = "${PN}"
+# qcom-sensors-binaries runs its own daemon (sscrpcd) on the sensors PD
+RCONFLICTS:${PN}-sensors = "qcom-sensors-binaries"
 
 USERADD_PACKAGES = "${PN}"
 GROUPADD_PARAM:${PN} = "--system fastrpc"

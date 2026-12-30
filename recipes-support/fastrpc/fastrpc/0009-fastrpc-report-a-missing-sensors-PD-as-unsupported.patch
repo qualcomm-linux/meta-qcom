@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Date: Sun, 27 Dec 2026 06:33:15 +0200
+Subject: [PATCH] fastrpc: report a missing sensors PD as unsupported
+
+On a DSP without a sensors PD, the sensors PD daemon never stops
+restarting: the DSP refuses the attach, remote_init() reports that as a
+generic AEE_ERPC, and dsprpcd restarts the listener every 100 ms, around
+200 times in 30 s.
+
+The kernel fails the attach ioctl with -1 and errno set; any other
+non-zero value is the DSP's own return code, meaning it has no sensors
+PD. Report that as AEE_EUNSUPPORTED, on which dsprpcd exits instead of
+restarting.
+
+Assisted-by: Claude:claude-opus-5-5
+Upstream-Status: Submitted [https://github.com/qualcomm/fastrpc/pull/437]
+Signed-off-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+---
+ src/fastrpc_apps_user.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/fastrpc_apps_user.c b/src/fastrpc_apps_user.c
+index 0720a6f8fbc6..bccc272e4ad5 100644
+--- a/src/fastrpc_apps_user.c
++++ b/src/fastrpc_apps_user.c
+@@ -4284,6 +4284,8 @@ static int remote_init(int domain) {
+            __func__, domain);
+       flags = FASTRPC_INIT_ATTACH_SENSORS;
+       ioErr = ioctl_init(dev, flags, 0, (unsigned char *)0, 0, -1, 0, 0, 0, 0);
++      /* Not -1 means the DSP itself refused the attach: it has no sensors PD */
++      VERIFYC(ioErr == 0 || ioErr == -1, AEE_EUNSUPPORTED);
+       VERIFYC((!ioErr || errno == ENOTTY || errno == ENXIO || errno == EINVAL),
+               AEE_ERPC);
+     } else if (pd_type == USERPD) {

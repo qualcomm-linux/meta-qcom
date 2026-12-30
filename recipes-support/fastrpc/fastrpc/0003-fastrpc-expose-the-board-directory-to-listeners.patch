@@ -1,0 +1,94 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Date: Wed, 9 Dec 2026 13:02:03 +0200
+Subject: [PATCH] fastrpc: expose the board directory to listeners
+
+Board data other than the DSP libraries, such as the sensors
+configuration, lives next to the dsp/ directory picked by the machine
+YAML, but nothing in the listener can find it.
+
+Record the parent of the matched DSP_LIBRARY_PATH as the board
+directory. The getter is a new exported function, so bump the minor
+library version.
+
+Assisted-by: Claude:claude-opus-5-5
+Upstream-Status: Submitted [https://github.com/qualcomm/fastrpc/pull/437]
+Signed-off-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+---
+ configure.ac                |  2 +-
+ inc/fastrpc_config_parser.h |  2 ++
+ src/fastrpc_config_parser.c | 26 ++++++++++++++++++++++++++
+ 3 files changed, 29 insertions(+), 1 deletion(-)
+
+diff --git a/configure.ac b/configure.ac
+index 0abb47b15c7d..5aa08635150b 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -23,7 +23,7 @@ AM_CONDITIONAL([ANDROID_CC],
+ 
+ # Add shared object versioning
+ m4_define([LT_MAJOR], [1])
+-m4_define([LT_MINOR], [0])
++m4_define([LT_MINOR], [1])
+ m4_define([LT_PATCH], [0])
+ 
+ AC_SUBST([LT_VERSION], LT_MAJOR.LT_MINOR)
+diff --git a/inc/fastrpc_config_parser.h b/inc/fastrpc_config_parser.h
+index 07e223811bb0..7c2c042a4b3f 100644
+--- a/inc/fastrpc_config_parser.h
++++ b/inc/fastrpc_config_parser.h
+@@ -27,8 +27,10 @@ void configure_dsp_paths();
+ 
+ #ifndef __ANDROID__
+ const char *get_dsp_arch_from_yaml(int domain);
++const char *fastrpc_get_board_dir(void);
+ #else
+ static inline const char *get_dsp_arch_from_yaml(int domain) { return NULL; }
++static inline const char *fastrpc_get_board_dir(void) { return NULL; }
+ #endif
+ 
+ #endif /*FASTRPC_YAML_PARSER_H*/
+diff --git a/src/fastrpc_config_parser.c b/src/fastrpc_config_parser.c
+index e6dde8cde596..cc35ff2a8bf4 100644
+--- a/src/fastrpc_config_parser.c
++++ b/src/fastrpc_config_parser.c
+@@ -156,6 +156,31 @@ static void get_dsp_lib_path(const char *machine_name, const char *filepath, cha
+   fclose(file);
+ }
+ 
++static char board_dir[PATH_MAX];
++
++/* The board directory is the parent of the first DSP_LIBRARY_PATH entry */
++static void set_board_dir(const char *dsp_lib_paths) {
++  char dir[PATH_MAX];
++  char *p;
++  int len;
++
++  len = snprintf(dir, sizeof(dir), "%s/%.*s", CONFIG_BASE_DIR,
++                 (int)strcspn(dsp_lib_paths, ";"), dsp_lib_paths);
++  if (len < 0 || len >= (int)sizeof(dir))
++    return;
++  while (len > 1 && dir[len - 1] == '/')
++    dir[--len] = '\0';
++  p = strrchr(dir, '/');
++  if (!p || p == dir)
++    return;
++  *p = '\0';
++  strlcpy(board_dir, dir, sizeof(board_dir));
++}
++
++const char *fastrpc_get_board_dir(void) {
++  return board_dir[0] ? board_dir : NULL;
++}
++
+ static void parse_config_dir(char *machine_name) {
+   DIR *dir = opendir(CONFIG_DIR);
+   struct dirent *entry;
+@@ -185,6 +210,7 @@ static void parse_config_dir(char *machine_name) {
+   }
+ 
+   if (dsp_lib_paths[0] != '\0') {
++    set_board_dir(dsp_lib_paths);
+     strlcpy(DSP_LIBS_LOCATION, CONFIG_BASE_DIR, sizeof(DSP_LIBS_LOCATION));
+     //append slash in case user passed config base dir doesn't end with slash '/'
+     strlcat(DSP_LIBS_LOCATION, "/", sizeof(DSP_LIBS_LOCATION));
