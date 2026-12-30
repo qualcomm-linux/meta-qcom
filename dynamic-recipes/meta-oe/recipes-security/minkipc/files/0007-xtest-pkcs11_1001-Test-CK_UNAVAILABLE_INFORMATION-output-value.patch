@@ -1,0 +1,70 @@
+From 99d5c298ff033241d9400d83440a61a4cd9e2d6a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Vesa=20J=C3=A4=C3=A4skel=C3=A4inen?=
+ <vesa.jaaskelainen@vaisala.com>
+Date: Wed, 6 Dec 2023 13:36:55 +0200
+Subject: [PATCH] xtest: pkcs11_1001: Test CK_UNAVAILABLE_INFORMATION output
+ value
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+OP-TEE's PKCS#11 TA TEE<->REE interface treats CK_ULONG's as 32 bit.
+
+In 64 bit machines this creates a problem for CK_ULONG values that are
+architecture dependent.
+
+One of those defines is CK_UNAVAILABLE_INFORMATION.
+
+This adds test case to make sure that when OP-TEE's PKCS#11 TA should give
+CK_UNAVAILABLE_INFORMATION it actually does that.
+
+Upstream-Status: Backport [https://github.com/OP-TEE/optee_test/commit/99d5c298ff033241d9400d83440a61a4cd9e2d6a]
+
+Signed-off-by: Vesa Jääskeläinen <vesa.jaaskelainen@vaisala.com>
+Reviewed-by: Etienne Carriere <etienne.carriere@foss.st.com>
+Signed-off-by: Ashish Agrawal <asag@qti.qualcomm.com>
+---
+ host/xtest/pkcs11_1000.c | 30 ++++++++++++++++++++++++++++++
+ 1 file changed, 30 insertions(+)
+
+diff --git a/host/xtest/pkcs11_1000.c b/host/xtest/pkcs11_1000.c
+index 03b73e138..88726d965 100644
+--- a/host/xtest/pkcs11_1000.c
++++ b/host/xtest/pkcs11_1000.c
+@@ -309,6 +309,36 @@ static void xtest_pkcs11_test_1001(ADBG_Case_t *c)
+ 		if (!ADBG_EXPECT_CK_OK(c, rv))
+ 			goto out;
+ 
++		/**
++		 * OP-TEE's PKCS#11 implementaion always responds with
++		 * CK_UNAVAILABLE_INFORMATION for fields:
++		 *
++		 * - ulMaxSessionCount
++		 * - ulMaxRwSessionCount
++		 * - ulTotalPublicMemory
++		 * - ulFreePublicMemory
++		 *
++		 * Verify that CK_UNAVAILABLE_INFORMATION is correctly
++		 * translated (32 bit vs 64 bit difference).
++		 */
++
++		if (!ADBG_EXPECT_COMPARE_UNSIGNED(c,
++				token_info.ulMaxSessionCount, ==,
++				CK_UNAVAILABLE_INFORMATION))
++			goto out;
++		if (!ADBG_EXPECT_COMPARE_UNSIGNED(c,
++				token_info.ulMaxRwSessionCount, ==,
++				CK_UNAVAILABLE_INFORMATION))
++			goto out;
++		if (!ADBG_EXPECT_COMPARE_UNSIGNED(c,
++				token_info.ulTotalPublicMemory, ==,
++				CK_UNAVAILABLE_INFORMATION))
++			goto out;
++		if (!ADBG_EXPECT_COMPARE_UNSIGNED(c,
++				token_info.ulFreePublicMemory, ==,
++				CK_UNAVAILABLE_INFORMATION))
++			goto out;
++
+ 		if (max_slot_id < slot)
+ 			max_slot_id = slot;
+ 	}

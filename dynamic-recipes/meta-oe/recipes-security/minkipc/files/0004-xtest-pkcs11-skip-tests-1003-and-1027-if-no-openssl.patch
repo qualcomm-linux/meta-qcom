@@ -1,0 +1,100 @@
+From 6c03fb5241505d7e89b5c31ff4358396baa2caa5 Mon Sep 17 00:00:00 2001
+From: Vincent Mailhol <mailhol.vincent@wanadoo.fr>
+Date: Tue, 31 Oct 2023 03:15:57 +0900
+Subject: [PATCH] xtest: pkcs11: skip tests 1003 and 1027 if no openssl
+
+If OPENSSL_FOUND is not defined, compilation fails with below error:
+
+  optee-test/host/xtest/pkcs11_1000.c: In function 'init_user_test_token_acl_auth':
+  optee-test/host/xtest/pkcs11_1000.c:848:11: error: implicit declaration of function 'xtest_uuid_v5' [-Werror=implicit-function-declaration]
+    848 |  result = xtest_uuid_v5(&expected_client_uuid, &uuid_ns, uuid_name,
+        |           ^~~~~~~~~~~~~
+  optee-test/host/xtest/pkcs11_1000.c:848:11: error: nested extern declaration of 'xtest_uuid_v5' [-Werror=nested-externs]
+
+To reproduce the above, pass "WITH_OPENSSL=n" to make or
+"-DCMAKE_DISABLE_FIND_PACKAGE_OpenSSL=TRUE" to cmake.
+
+Add preprocessor directives to skip tests 1003 and 1027 if openssl is
+not present. Also exclude their unique dependencies to avoid getting
+some -Wunused-function alerts.
+
+Upstream-Status: Backport [https://github.com/OP-TEE/optee_test/commit/6c03fb5241505d7e89b5c31ff4358396baa2caa5]
+
+Signed-off-by: Vincent Mailhol <mailhol.vincent@wanadoo.fr>
+Reviewed-by: Etienne Carriere <etienne.carriere@foss.st.com>
+Acked-by: Jens Wiklander <jens.wiklander@linaro.org>
+Signed-off-by: Ashish Agrawal <asag@qti.qualcomm.com>
+---
+ host/xtest/pkcs11_1000.c | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/host/xtest/pkcs11_1000.c b/host/xtest/pkcs11_1000.c
+index 2f2098188..9dccd1f04 100644
+--- a/host/xtest/pkcs11_1000.c
++++ b/host/xtest/pkcs11_1000.c
+@@ -684,6 +684,7 @@ static CK_RV init_user_test_token_pin_auth(CK_SLOT_ID slot)
+ 	return rv;
+ }
+ 
++#ifdef OPENSSL_FOUND
+ static CK_RV test_already_initialized_token(ADBG_Case_t *c, CK_SLOT_ID slot)
+ {
+ 	CK_RV rv = CKR_GENERAL_ERROR;
+@@ -1079,9 +1080,11 @@ static CK_RV test_set_pin(ADBG_Case_t *c, CK_SLOT_ID slot,
+ 
+ 	return rv;
+ }
++#endif /*OPENSSL_FOUND*/
+ 
+ static void xtest_pkcs11_test_1003(ADBG_Case_t *c)
+ {
++#ifdef OPENSSL_FOUND
+ 	CK_RV rv = CKR_GENERAL_ERROR;
+ 	CK_FUNCTION_LIST_PTR ckfunc_list = NULL;
+ 	CK_SLOT_ID slot = 0;
+@@ -1138,6 +1141,11 @@ static void xtest_pkcs11_test_1003(ADBG_Case_t *c)
+ out:
+ 	rv = close_lib();
+ 	ADBG_EXPECT_CK_OK(c, rv);
++#else /*!OPENSSL_FOUND*/
++	UNUSED(c);
++	/* xtest_uuid_v5() depends on OpenSSL */
++	Do_ADBG_Log("OpenSSL not available, skipping test 1003");
++#endif /*OPENSSL_FOUND*/
+ }
+ ADBG_CASE_DEFINE(pkcs11, 1003, xtest_pkcs11_test_1003,
+ 		 "PKCS11: Login to PKCS#11 token with PIN based authentication");
+@@ -8625,6 +8633,7 @@ static void xtest_pkcs11_test_1026(ADBG_Case_t *c)
+ ADBG_CASE_DEFINE(pkcs11, 1026, xtest_pkcs11_test_1026,
+ 		 "PKCS11: RSA AES Key Wrap/Unwrap tests");
+ 
++#ifdef OPENSSL_FOUND
+ static CK_RV test_login_logout_acl_auth(ADBG_Case_t *c, CK_SLOT_ID slot)
+ {
+ 	CK_FLAGS session_flags = CKF_SERIAL_SESSION | CKF_RW_SESSION;
+@@ -8658,11 +8667,13 @@ static CK_RV test_login_logout_acl_auth(ADBG_Case_t *c, CK_SLOT_ID slot)
+ 	Do_ADBG_EndSubCase(c, "Test C_Login()/C_Logout() with ACL based authentication");
+ 	return rv;
+ }
++#endif /*OPENSSL_FOUND*/
+ 
+ #define GID_STR_LEN  13
+ 
+ static void xtest_pkcs11_test_1027(ADBG_Case_t *c)
+ {
++#ifdef OPENSSL_FOUND
+ 	CK_RV rv = CKR_GENERAL_ERROR;
+ 	CK_FUNCTION_LIST_PTR ckfunc_list = NULL;
+ 	CK_SLOT_ID slot = 0;
+@@ -8734,6 +8745,11 @@ static void xtest_pkcs11_test_1027(ADBG_Case_t *c)
+ out_unsetenv:
+ 	ADBG_EXPECT_TRUE(c, !unsetenv("CKTEEC_LOGIN_TYPE"));
+ 	ADBG_EXPECT_TRUE(c, !unsetenv("CKTEEC_LOGIN_GID"));
++#else /*!OPENSSL_FOUND*/
++	UNUSED(c);
++	/* xtest_uuid_v5() depends on OpenSSL */
++	Do_ADBG_Log("OpenSSL not available, skipping test 1027");
++#endif /*OPENSSL_FOUND*/
+ }
+ ADBG_CASE_DEFINE(pkcs11, 1027, xtest_pkcs11_test_1027,
+ 		 "PKCS11: Login to PKCS#11 token with ACL based authentication");
