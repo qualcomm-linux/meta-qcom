@@ -6,12 +6,12 @@ DESCRIPTION = "Collection of prebuilt User Mode libraries to support OpenGL ES, 
 
 LICENSE = "LicenseRef-LICENSE.qcom-2"
 LIC_FILES_CHKSUM = "file://NO.LOGIN.BINARY.LICENSE.QTI.pdf;md5=4ceffe94cb40cdce6d2f4fb93cc063d1 \
-                    file://NOTICE;md5=356106e5f0928f95d25f52304574ba35 "
+                    file://NOTICE;md5=3e8e6111a97986df66c3975a48183822 "
 
 # no top-level dir in the archive, unpack to subdir to prevent UNPACKDIR pollution
 SRC_URI = "https://softwarecenter.qualcomm.com/nexus/generic/software/chip/component/gfx-adreno.le.0.0/${PBT_BUILD_DATE}/prebuilt_yocto/${BPN}_${PV}_armv8a.tar.gz;subdir=${BP}"
-PBT_BUILD_DATE = "261215.1"
-SRC_URI[sha256sum] = "30327807481c0b91400f37171a475f52effd787ad49b754a49d79a0f8bd87007"
+PBT_BUILD_DATE = "261229"
+SRC_URI[sha256sum] = "57e2f0663aa0fcd33e667cea677298dd2297d07e862473f2d9112288ad044b65"
 
 # These are listed here in order to identify RDEPENDS
 DEPENDS += " glib-2.0 libdrm \
