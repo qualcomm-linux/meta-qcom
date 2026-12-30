@@ -12,3 +12,28 @@ sm8750-mtp:
   # fastrpc-healthcheck needs a CRM build ID, which 00080 images lack
   - test: fastrpc_test_adsp
     comment: https://github.com/qualcomm/fastrpc/pull/430
+
+hamoa-iot-evk:
+  # ath12k WiFi and MHI QRTR fail to resume (WoW wakeup timeout, mac80211 WARNINGs)
+  - test: Resume_Check_s2idle_button
+    comment: https://github.com/qualcomm-linux/kernel/issues/1831
+    kernels:
+      - linux-qcom-6.18
+  - test: Resume_Check_deep_button
+    comment: https://github.com/qualcomm-linux/kernel/issues/1831
+    kernels:
+      - linux-qcom-6.18
+
+purwa-iot-evk:
+  # mac80211 WARNING in ieee80211_resume after every s2idle resume
+  - test: Resume_Check_s2idle_button
+    comment: https://github.com/qualcomm-linux/kernel/issues/1832
+    kernels:
+      - linux-qcom-6.18
+
+qcs6490-rb3gen2:
+  # USB device fails to resume (-107) after deep suspend, then ax88179 times out
+  - test: Resume_Check_deep_button
+    comment: https://github.com/qualcomm-linux/kernel/issues/1833
+    kernels:
+      - linux-qcom-6.18
