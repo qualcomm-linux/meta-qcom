@@ -15,9 +15,6 @@ QCOM_UBOOT_SPL_FIT_TEE ?= "optee-os-qcom-shikra"
 QCOM_UBOOT_SPL_FIT_FIRMWARE ?= "firmware-qcom-boot-shikra"
 QCOM_UBOOT_SPL_FIT_XBL_SEC ?= "qc_sec.mbn"
 
-# BL31 spans IMEM and DDR, so it comes from bl31.elf
-QCOM_UBOOT_SPL_FIT_ATF_ELF ?= "1"
-
 # The SPL loads the image data stored after the FIT
 UBOOT_FIT_MKIMAGE_EXTRA_OPTS ?= "-E"
 
