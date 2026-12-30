@@ -32,7 +32,7 @@ on:
         description: "Token used to submit jobs to the LAVA lab"
 env:
   # git sha, tag or branch in lava-test-plans repository
-  LAVA_TEST_PLANS_REF: "b359250da40afea3bb220a7f0baa48792589a12f"
+  LAVA_TEST_PLANS_REF: "8b870a1b7c0c5b19d11ce736d87b61ac3f5e067b"
   # CalVer tag in qcom-linux-testkit repository (format: testkit-YYYY.MM.DD)
   TESTKIT_REF: "testkit-2026.11.13"
 
