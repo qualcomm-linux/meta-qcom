@@ -78,6 +78,8 @@ FIT_DTB_COMPATIBLE[qcom_qcs615-adp] = "qcs615-ride talos-el2"
 FIT_DTB_COMPATIBLE[qcom_qcs615-iot] = "talos-evk talos-evk-camera-imx577 talos-el2"
 FIT_DTB_COMPATIBLE[qcom_talos-evk-lvds-auo_g133han01] = \
     "talos-evk talos-evk-lvds-auo_g133han01 talos-el2"
+FIT_DTB_COMPATIBLE[qcom_qcs615-iot-subtype6] = \
+    "talos-evk talos-evk-lvds-auo_g133han01 talos-el2"
 
 # ---------- kodiak ----------
 FIT_DTB_COMPATIBLE[qcom_qcm6490-idp] = "qcm6490-idp"
