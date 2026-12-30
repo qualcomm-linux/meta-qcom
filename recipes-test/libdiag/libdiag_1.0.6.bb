@@ -5,8 +5,8 @@ LIC_FILES_CHKSUM = "file://${UNPACKDIR}/usr/share/doc/diag/LICENSE.QCOM-2.txt;md
 
 SRC_URI = "https://softwarecenter.qualcomm.com/nexus/generic/software/chip/component/core-technologies.qclinux.0.0/${PBT_BUILD_DATE}/prebuilt_yocto/diag_15.0.qcom+really${PV}_armv8a.tar.gz"
 
-PBT_BUILD_DATE = "260616"
-SRC_URI[sha256sum] = "6f064a43f6e2682ff9201f403cc10168f50846a2c7f402711667b0ee46d50d86"
+PBT_BUILD_DATE = "261228"
+SRC_URI[sha256sum] = "acd54d8edcf43427175cf70d24aa38df21a2c53218a0d04f7891addad1195c19"
 
 S = "${UNPACKDIR}"
 
