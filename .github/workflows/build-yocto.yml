@@ -509,6 +509,22 @@ jobs:
                 type: default
                 dirname: ""
                 yamlfile: ""
+          - machine: shikra-evk
+            distro:
+                name: qcom-distro-dpdk
+                yamlfile: ':ci/qcom-distro.yml:ci/dpdk.yml'
+            kernel:
+                type: default
+                dirname: ""
+                yamlfile: ""
+          - machine: shikra-evk-open-fw
+            distro:
+                name: qcom-distro-dpdk
+                yamlfile: ':ci/qcom-distro.yml:ci/dpdk.yml'
+            kernel:
+                type: default
+                dirname: ""
+                yamlfile: ""
           - machine: rb3gen2-core-kit
             distro:
                 name: qcom-distro-sota-cfs
