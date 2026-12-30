@@ -23,3 +23,5 @@ QCOM_XBL_CONFIG = "xbl_config.elf"
 
 # the KVM variant must land on the uefi_dtbs partition when kvm is enabled.
 QCOM_UEFI_DTB = "${@bb.utils.contains('MACHINE_FEATURES', 'kvm', 'uefi_dtbs_kvm.elf', 'uefi_dtbs.elf', d)}"
+
+QCOM_FIRMWARE_SIGN_SECPROFILE ?= "shikra_security_profile.xml"

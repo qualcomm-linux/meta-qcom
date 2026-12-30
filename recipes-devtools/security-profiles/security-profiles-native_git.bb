@@ -5,7 +5,7 @@ LICENSE = "BSD-3-Clause-Clear"
 LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=2998c54c288b081076c9af987bdf4838"
 
 SRC_URI = "git://github.com/qualcomm/security-profiles.git;protocol=https;branch=main"
-SRCREV = "bb3e8c735d6b7fee25227395249f9ec674867464"
+SRCREV = "c16740df1271a3e741a6466bda3ca28386d40b13"
 
 inherit native
 
