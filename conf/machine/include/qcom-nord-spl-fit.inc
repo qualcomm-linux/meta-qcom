@@ -11,7 +11,7 @@ UBOOT_FIT_UBOOT_ENTRYPOINT ?= "0xd8d00000"
 
 # Recipes providing BL31, OP-TEE and the boot firmware
 QCOM_UBOOT_SPL_FIT_ATF ?= "trusted-firmware-a-qcom-nord"
-QCOM_UBOOT_SPL_FIT_TEE ?= "optee-os-qcom-nord"
+QCOM_UBOOT_SPL_FIT_TEE ?= "optee-os-qcom"
 QCOM_UBOOT_SPL_FIT_FIRMWARE ?= "firmware-qcom-boot-nord"
 
 # The SPL loads the image data stored after the FIT

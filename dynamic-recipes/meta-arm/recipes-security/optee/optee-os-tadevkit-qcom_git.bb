@@ -1,5 +1,4 @@
 require optee-os-qcom.inc
-require optee-qcom.inc
 
 SUMMARY = "OP-TEE Trusted OS TA devkit"
 DESCRIPTION = "OP-TEE TA devkit for build TAs"
