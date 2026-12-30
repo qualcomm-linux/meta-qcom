@@ -1,10 +1,10 @@
 require optee-os-qcom.inc
 
-# Copy of do_deploy from meta-arm until we get it fixed to support configurable deploy dir
-do_deploy() {
-    install -d ${DEPLOYDIR}/${MLPREFIX}${OPTEE_DEPLOY}
-    install -m 644 ${D}${nonarch_base_libdir}/firmware/* ${DEPLOYDIR}/${MLPREFIX}${OPTEE_DEPLOY}
+PV = "4.11.0-qcom-20261209+g0ed4e2d+git"
 
-    install -d ${DEPLOYDIR}/${MLPREFIX}${OPTEE_DEPLOY}/ta
-    install -m 644 ${B}/ta/*/*.elf ${DEPLOYDIR}/${MLPREFIX}${OPTEE_DEPLOY}/ta
-}
+SRC_TAG = "tag=qcom-next-4.11+g0ed4e2d-20261209"
+SRC_URI = "git://github.com/qualcomm-linux/optee_os.git;protocol=https;name=optee;nobranch=1;${SRC_TAG}"
+SRCREV_optee = "10359a900523d24e1783e55156bff985fda256cc"
+
+# Not a release recipe, try our hardest to not pull this in implicitly
+DEFAULT_PREFERENCE = "-1"

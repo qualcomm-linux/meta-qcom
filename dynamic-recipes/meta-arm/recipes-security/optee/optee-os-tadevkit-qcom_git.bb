@@ -1,4 +1,4 @@
-require optee-os-qcom.inc
+require optee-os-qcom_git.bb
 
 SUMMARY = "OP-TEE Trusted OS TA devkit"
 DESCRIPTION = "OP-TEE TA devkit for build TAs"
@@ -25,3 +25,6 @@ FILES:${PN} = "${includedir}/optee/"
 
 # Build paths are currently embedded
 INSANE_SKIP:${PN}-dev += "buildpaths"
+
+# Not a release recipe, try our hardest to not pull this in implicitly
+DEFAULT_PREFERENCE = "-1"
