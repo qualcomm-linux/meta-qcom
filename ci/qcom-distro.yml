@@ -12,6 +12,10 @@ defaults:
 repos:
   meta-qcom-distro:
     url: https://github.com/qualcomm-linux/meta-qcom-distro
+    patches:
+      001-refpolicy-drop-merged-patches:
+        repo: meta-qcom
+        path: patches/meta-qcom-distro/0001-refpolicy-targeted-drop-patches-merged-in-meta-selin.patch
 
   meta-openembedded:
     url: https://github.com/openembedded/meta-openembedded
