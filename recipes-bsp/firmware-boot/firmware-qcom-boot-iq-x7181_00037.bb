@@ -1,0 +1,2 @@
+SRC_URI[bootbinaries.sha256sum] = "129a810497c6381646a40426fc34451c65046c0e6476d8bdb39a5b456bc1df33"
+SRC_URI[bootbinaries-immutable.sha256sum] = "d9ab68f35f1683b37bf8cea8e84785631059eb90493cfc93b662f9f177804898"
