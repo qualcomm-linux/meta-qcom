@@ -208,6 +208,12 @@ uboot_assemble_fitimage_helper:append() {
 }
 
 uboot_deploy_config:append() {
+    # Unstripped ELFs, for debugging
+    install -m 0644 ${B}/${builddir}/u-boot ${DEPLOYDIR}/u-boot-${type}.elf
+    if [ -f ${B}/${builddir}/spl/u-boot-spl ]; then
+        install -m 0644 ${B}/${builddir}/spl/u-boot-spl ${DEPLOYDIR}/u-boot-spl-${type}.elf
+    fi
+
     if [ "${QCOM_UBOOT_SPL_FIT}" = "1" ]; then
         if [ -f ${B}/${builddir}/u-boot-spl.mbn ]; then
             install -m 0644 ${B}/${builddir}/u-boot-spl.mbn ${DEPLOYDIR}/u-boot-spl-${type}.mbn

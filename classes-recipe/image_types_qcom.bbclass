@@ -20,6 +20,8 @@ QCOM_TFA_RECIPE ?= ""
 QCOM_TFA_FIP_IMAGE ?= "fip.elf"
 QCOM_TFA_TZ_IMAGE ?= "bl2.mbn"
 
+QCOM_OPTEE_RECIPE ?= ""
+
 QCOM_ESP_IMAGE ?= "${@bb.utils.contains("MACHINE_FEATURES", "efi", "esp-qcom-image", "", d)}"
 QCOM_ESP_FILE ?= "${@'${DEPLOY_DIR_IMAGE}/${QCOM_ESP_IMAGE}-${MACHINE}${IMAGE_NAME_SUFFIX}.vfat' if d.getVar('QCOM_ESP_IMAGE') else ''}"
 
@@ -58,7 +60,8 @@ do_image_qcomflash[depends] += "${@ ['', '${QCOM_PARTITION_CONF}:do_deploy'][d.g
 				${@'virtual/kernel:do_qcom_img_deploy' if 'linux-qcom-bootimg' in (d.getVar('KERNEL_CLASSES') or '').split() else ''} \
 				${@'virtual/bootloader:do_deploy' if d.getVar('PREFERRED_PROVIDER_virtual/bootloader') else  ''} \
 				${@'${QCOM_ESP_IMAGE}:do_image_complete' if d.getVar('QCOM_ESP_IMAGE') != '' else  ''} \
-				${@'${QCOM_TFA_RECIPE}:do_deploy' if d.getVar('QCOM_TFA_FIP_FLASH') == '1' else  ''} \
+				${@'${QCOM_TFA_RECIPE}:do_deploy' if d.getVar('QCOM_TFA_RECIPE') else  ''} \
+				${@'${QCOM_OPTEE_RECIPE}:do_deploy' if d.getVar('QCOM_OPTEE_RECIPE') else  ''} \
 				${@'abl2esp:do_deploy' if d.getVar('ABL_SIGNATURE_VERSION') else  ''}"
 IMAGE_TYPEDEP:qcomflash += "${IMAGE_QCOMFLASH_FS_TYPE}"
 
@@ -84,6 +87,12 @@ deploy_partition_files() {
     fi
 }
 
+install_debug_elf() {
+    if [ -f "$1" ] && [ ! -e "$2" ]; then
+        install -m 0644 "$1" "$2"
+    fi
+}
+
 create_qcomflash_pkg() {
     # esp image
     [ -n "${QCOM_ESP_FILE}" ] && cp -l -L ${QCOM_ESP_FILE} efi.bin
@@ -103,6 +112,19 @@ create_qcomflash_pkg() {
     [ -e "${DEPLOY_DIR_IMAGE}/vmlinux" -a \
         ! -e "vmlinux" ] && \
         install -m 0644 "${DEPLOY_DIR_IMAGE}/vmlinux" vmlinux
+
+    # Unstripped U-Boot, TF-A and OP-TEE ELFs, for debugging
+    if [ -n "${UBOOT_CONFIG_DEFAULT}" ]; then
+        install_debug_elf "${DEPLOY_DIR_IMAGE}/u-boot-${UBOOT_CONFIG_DEFAULT}.elf" u-boot.elf
+        install_debug_elf "${DEPLOY_DIR_IMAGE}/u-boot-spl-${UBOOT_CONFIG_DEFAULT}.elf" u-boot-spl.elf
+    fi
+    if [ -n "${QCOM_TFA_RECIPE}" ]; then
+        install_debug_elf "${DEPLOY_DIR_IMAGE}/${QCOM_TFA_RECIPE}/bl2.elf" bl2.elf
+        install_debug_elf "${DEPLOY_DIR_IMAGE}/${QCOM_TFA_RECIPE}/bl31.elf" bl31.elf
+    fi
+    if [ -n "${QCOM_OPTEE_RECIPE}" ]; then
+        install_debug_elf "${DEPLOY_DIR_IMAGE}/${QCOM_OPTEE_RECIPE}/tee.elf" tee.elf
+    fi
 
     # Legacy boot images
     if [ -n "${QCOM_DTB_DEFAULT}" ]; then
