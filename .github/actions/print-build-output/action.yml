@@ -12,21 +12,17 @@ runs:
   steps:
     # actions/download-artifact requests every matching artifact at once,
     # which trips the GitHub API secondary rate limit with one build URL
-    # artifact per compile job; gh downloads them one at a time.
+    # artifact per compile job. A composite action cannot use the
+    # download-artifacts action at its own ref, so run its script, which the
+    # runner fetches with the rest of this repository.
     - name: 'Download build URLs'
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.github-token }}
         INPUTS_PATTERN: ${{ inputs.pattern }}
       run: |
-        if ! out=$(gh run download "${GITHUB_RUN_ID}" --repo "${GITHUB_REPOSITORY}" \
-            --pattern "${INPUTS_PATTERN}" --dir urlfiles 2>&1); then
-          echo "${out}"
-          case "${out}" in
-            *"no valid artifacts found"*|*"no artifact matches"*) ;;
-            *) exit 1 ;;
-          esac
-        fi
+        python3 "${GITHUB_ACTION_PATH}/../download-artifacts/download-artifacts.py" \
+            "${INPUTS_PATTERN}" urlfiles
 
     - name: Detect whether any artifacts were downloaded
       id: has_artifacts
@@ -53,7 +49,7 @@ runs:
                 oslist.add(o)
                 machinelist.add(m)
                 url = ""
-                # gh stores each artifact in a directory of the same name
+                # each artifact is stored in a directory of the same name
                 with open(f"./urlfiles/{fname}/{fname}", "r") as urlfile:
                     url = urlfile.read()
                 if not o in ftable:

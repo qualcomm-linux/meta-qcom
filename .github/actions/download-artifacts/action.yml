@@ -1,0 +1,25 @@
+name: Download artifacts
+description: "Download the artifacts of the current run that match a pattern, retrying each one"
+inputs:
+  pattern:
+    description: Glob matched against the artifact names
+    required: true
+  path:
+    description: Directory to download into, one subdirectory per artifact
+    required: true
+  github-token:
+    description: Token used to list and download the artifacts
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Download artifacts
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        INPUTS_PATTERN: ${{ inputs.pattern }}
+        INPUTS_PATH: ${{ inputs.path }}
+      run: |
+        python3 "${GITHUB_ACTION_PATH}/download-artifacts.py" "${INPUTS_PATTERN}" "${INPUTS_PATH}"
