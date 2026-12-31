@@ -5,7 +5,6 @@ SRC_URI:append:qcom = " \
 "
 
 KERNEL_DEVICETREE:remove = " \
-    qcom/hamoa-iot-evk-camera-imx577.dtbo \
     qcom/lemans-el2.dtbo \
     qcom/monaco-el2.dtbo \
     qcom/monaco-evk-camera-imx577.dtbo \
