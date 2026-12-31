@@ -1,0 +1,39 @@
+From c42ba3e97e77264fb0953fddad5b5c0db210c5f2 Mon Sep 17 00:00:00 2001
+From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Date: Sun, 27 Dec 2026 13:33:03 +0200
+Subject: [PATCH] diag_cntl: send every range when all message masks are
+ enabled
+
+A "set all message masks" request with a non-zero mask crashes
+diag-router: the handler broadcasts the change with a NULL SSID range,
+and for an enabled status diag_cntl_send_msg_mask() looks the mask up
+by that range and copies it into the packet.
+
+Send the mask of every range instead, as on a new peripheral.
+
+Fixes: 266bfc4a4fa1 ("diag: router: Add handling of Extended Message Configuration (cmd_id=125)")
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Upstream-Status: Submitted [https://github.com/linux-msm/diag/pull/27]
+---
+ router/diag_cntl.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/router/diag_cntl.c b/router/diag_cntl.c
+index 7c94ac96250a..5bb14152f92d 100644
+--- a/router/diag_cntl.c
++++ b/router/diag_cntl.c
+@@ -387,6 +387,10 @@ void diag_cntl_send_msg_mask(struct peripheral *peripheral, struct diag_ssid_ran
+ 		range = &DUMMY_RANGE;
+ 		num_items = 0;
+ 	} else if (status == DIAG_CTRL_MASK_ALL_ENABLED) {
++		if (!range) {
++			diag_cntl_send_masks(peripheral);
++			return;
++		}
+ 		diag_cmd_get_msg_mask(range, &mask);
+ 		num_items = 1;
+ 	}
+-- 
+2.47.3
+
