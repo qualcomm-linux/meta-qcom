@@ -9,7 +9,10 @@ inherit allarch
 
 QCOM_RAW_PARTITIONS_RULES = "${B}/55-qcom-raw-partitions-noblkid.rules"
 
-SRC_URI += "file://56-qcom-raw-partitions-systemd-unready.rules"
+SRC_URI += " \
+    file://56-qcom-raw-partitions-systemd-unready.rules \
+    file://99-zz-qcom-raw-partitions-systemd-untag.rules \
+"
 
 do_compile() {
     cd ${S}
@@ -22,9 +25,12 @@ do_install() {
         ${D}${nonarch_libdir}/udev/rules.d/55-qcom-raw-partitions-noblkid.rules
     install -Dm 0644 ${UNPACKDIR}/56-qcom-raw-partitions-systemd-unready.rules \
         ${D}${nonarch_libdir}/udev/rules.d/56-qcom-raw-partitions-systemd-unready.rules
+    install -Dm 0644 ${UNPACKDIR}/99-zz-qcom-raw-partitions-systemd-untag.rules \
+        ${D}${nonarch_libdir}/udev/rules.d/99-zz-qcom-raw-partitions-systemd-untag.rules
 }
 
 FILES:${PN} = " \
     ${nonarch_libdir}/udev/rules.d/55-qcom-raw-partitions-noblkid.rules \
     ${nonarch_libdir}/udev/rules.d/56-qcom-raw-partitions-systemd-unready.rules \
+    ${nonarch_libdir}/udev/rules.d/99-zz-qcom-raw-partitions-systemd-untag.rules \
 "
