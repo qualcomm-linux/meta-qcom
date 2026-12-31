@@ -1,6 +1,6 @@
 require trusted-firmware-a-qcom.inc
 
-DEPENDS += "optee-os-qcom-nord"
+DEPENDS += "optee-os-qcom"
 
 TFA_PLATFORM = "nord"
 FIP_ELF_ADDR = "0xaf000000"

@@ -1,6 +1,6 @@
 require trusted-firmware-a-qcom.inc
 
-DEPENDS += "optee-os-qcom-kodiak"
+DEPENDS += "optee-os-qcom"
 
 TFA_PLATFORM = "rb3gen2"
 QTISECLIB_SOC = "sc7280"
