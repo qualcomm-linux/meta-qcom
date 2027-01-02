@@ -94,6 +94,34 @@ jobs:
       testkit_ref: "${{ needs.prepare-env.outputs.testkit-ref }}"
       pr_number: "${{ inputs.pr_number }}"
       pr_url: "${{ inputs.pr_url }}"
+  test-qcom-distro-proprietary:
+    needs: [prepare-env]
+    name: "Test qcom-distro proprietary"
+    permissions:
+      contents: read
+      actions: read
+      checks: write
+      pull-requests: write
+    uses: $/.github/workflows/test-distro.yml
+    secrets:
+      LAVATOKEN: ${{ secrets.LAVATOKEN }}
+    with:
+      build_id: "${{ inputs.build_id }}"
+      # qcom-distro builds both qcom-multimedia-image and this one, so the two
+      # lanes share a build and this list is maintained on its own. No
+      # devices_premerge yet: add the boards whose boot comes out green.
+      devices: "iq-9075-evk,iq-x7181-evk"
+      project_name: "meta-qcom"
+      distro_name: "qcom-distro"
+      image_type: "qcom-multimedia-proprietary-image"
+      kernel: "linux-qcom-next"
+      known_failures_file: "ci/known-failures/qcom-distro-proprietary.yml"
+      known_failures_ref: "${{ inputs.pr_head_sha }}"
+      known_failures_base: "${{ inputs.pr_base_sha }}"
+      lava_test_plans_ref: "${{ needs.prepare-env.outputs.lava-test-plans-ref }}"
+      testkit_ref: "${{ needs.prepare-env.outputs.testkit-ref }}"
+      pr_number: "${{ inputs.pr_number }}"
+      pr_url: "${{ inputs.pr_url }}"
   test-qcom-distro_linux-qcom-6-18:
     needs: [prepare-env]
     name: "Test qcom-distro_linux-qcom-6.18"
@@ -198,7 +226,7 @@ jobs:
 
   collect-ids:
     name: "Collect Summary artifact IDs"
-    needs: [test-nodistro, test-qcom-distro, test-qcom-distro_linux-qcom-6-18, test-qcom-distro_linux-qcom-7-3-es, test-qcom-distro_kernel-fit, test-qcom-distro-sota-cfs]
+    needs: [test-nodistro, test-qcom-distro, test-qcom-distro-proprietary, test-qcom-distro_linux-qcom-6-18, test-qcom-distro_linux-qcom-7-3-es, test-qcom-distro_kernel-fit, test-qcom-distro-sota-cfs]
     if: |
       always()
       && contains(needs.*.result, 'success')
@@ -215,9 +243,10 @@ jobs:
         env:
           NODISTRO_SUMMARY_ID: ${{ needs.test-nodistro.outputs.summary_id }}
           QCOM_DISTRO_SUMMARY_ID: ${{ needs.test-qcom-distro.outputs.summary_id }}
+          QCOM_DISTRO_PROPRIETARY_SUMMARY_ID: ${{ needs.test-qcom-distro-proprietary.outputs.summary_id }}
           QCOM_DISTRO_6_18_SUMMARY_ID: ${{ needs.test-qcom-distro_linux-qcom-6-18.outputs.summary_id }}
           QCOM_DISTRO_7_3_ES_SUMMARY_ID: ${{ needs.test-qcom-distro_linux-qcom-7-3-es.outputs.summary_id }}
           QCOM_DISTRO_KERNEL_FIT_SUMMARY_ID: ${{ needs.test-qcom-distro_kernel-fit.outputs.summary_id }}
           QCOM_DISTRO_SOTA_CFS_SUMMARY_ID: ${{ needs.test-qcom-distro-sota-cfs.outputs.summary_id }}
         run: |
-          echo "artifact_ids=${NODISTRO_SUMMARY_ID},${QCOM_DISTRO_SUMMARY_ID},${QCOM_DISTRO_6_18_SUMMARY_ID},${QCOM_DISTRO_7_3_ES_SUMMARY_ID},${QCOM_DISTRO_KERNEL_FIT_SUMMARY_ID},${QCOM_DISTRO_SOTA_CFS_SUMMARY_ID}" >> $GITHUB_OUTPUT
+          echo "artifact_ids=${NODISTRO_SUMMARY_ID},${QCOM_DISTRO_SUMMARY_ID},${QCOM_DISTRO_PROPRIETARY_SUMMARY_ID},${QCOM_DISTRO_6_18_SUMMARY_ID},${QCOM_DISTRO_7_3_ES_SUMMARY_ID},${QCOM_DISTRO_KERNEL_FIT_SUMMARY_ID},${QCOM_DISTRO_SOTA_CFS_SUMMARY_ID}" >> $GITHUB_OUTPUT
